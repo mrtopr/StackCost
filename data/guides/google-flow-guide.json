@@ -1,0 +1,191 @@
+{
+  "id": "guide-google-flow-guide",
+  "slug": "google-flow-guide",
+  "title": "How to Use Google Flow: AI Filmmaking with Veo",
+  "excerpt": "A director-style workflow for Google Flow: script the beat, build shots with ingredients, control the camera, extend scenes, fix continuity and finish with sound. Includes prompt templates and credit-saving tactics.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-12-04T09:00:00.000Z",
+  "updatedAt": "2026-12-04T09:00:00.000Z",
+  "readingTimeMin": 12,
+  "coverImage": "/images/blog/guide-google-flow-guide.svg",
+  "coverAlt": "Google Flow AI filmmaking cover showing a shot pipeline from script to sound",
+  "keywords": [
+    "Google Flow",
+    "Flow tutorial",
+    "Veo video generation",
+    "AI filmmaking",
+    "text to video"
+  ],
+  "highlights": [
+    "Flow is a filmmaking workspace around Veo, not a one-shot video generator: the quality comes from shot planning, ingredients and selective regeneration.",
+    "Write each shot as a mini screenplay line: subject, action, location, camera, lighting, style and sound.",
+    "Ingredients (reference images and descriptions) are the main tool for character, product and location consistency across shots.",
+    "Generate more variations than you need and keep only the best take; credits disappear faster than patience.",
+    "AI video is best at 5-8 second moments. Plan coverage like an editor, not like a single continuous scene."
+  ],
+  "bodyParagraphs": [
+    "Google Flow is an AI filmmaking tool built around Veo, Google's video generation model. Instead of a single prompt box, Flow gives you a project workspace: shots, scene building, reference ingredients, camera controls, extension and editing tools. That structure is the point. A generated clip is rarely the final product; a sequence of coherent clips with sound and pacing is.",
+    "This guide covers the workflow that produces usable short films, ads and social videos: planning the beat, writing shot prompts, maintaining continuity, editing with Flow's tools, and knowing when to stop regenerating and fix it in post. Access, models and credits change frequently, so treat the specifics as directional and check the official Flow site for current availability."
+  ],
+  "sections": [
+    {
+      "id": "what-flow-is",
+      "heading": "What Flow Actually Is",
+      "paragraphs": [
+        "Flow combines text-to-video and image-to-video generation with a lightweight editing surface. You create a project, add shots, generate takes, pick one, then extend or adjust it. Reference images and descriptions can be attached as ingredients so a character or product looks consistent from shot to shot.",
+        "Think of it as a storyboard that moves. You are directing coverage: wide establishing shot, medium action shot, close-up reaction, insert detail. The model fills in pixels; you decide what the scene needs to communicate."
+      ]
+    },
+    {
+      "id": "setup",
+      "heading": "Access and Project Setup",
+      "paragraphs": [
+        "Flow is available through Google Labs in supported countries, typically with a Google AI subscription tier that determines credits and model access. Sign in, create a project and pick an aspect ratio before you generate anything; vertical 9:16 for shorts, 16:9 for film-style scenes, 1:1 rarely.",
+        "Write a one-line logline and a three-beat outline before touching the prompt box. The outline is what keeps ten clips from looking like ten unrelated demos."
+      ],
+      "bullets": [
+        "Logline: who wants what, and what stands in the way?",
+        "Three beats: setup, turn, payoff.",
+        "Shot list: 4-8 shots for a 30-second piece.",
+        "Asset folder: character reference, product photo, location reference.",
+        "Aspect ratio and target length decided up front."
+      ]
+    },
+    {
+      "id": "workflow",
+      "heading": "The Flow Workflow",
+      "paragraphs": [
+        "The workflow below is the one that wastes the fewest credits. The important step is the middle: generate a small batch, judge it against the script, keep one, and move on. Perfectionism on a single shot is how projects die.",
+        "If a shot keeps failing after three attempts, the prompt is usually trying to do too much. Split it into two shots or simplify the action."
+      ],
+      "diagram": {
+        "title": "From idea to finished scene in Flow",
+        "caption": "Generate selectively, keep a shot only when it serves the edit, and fix continuity with ingredients rather than luck.",
+        "nodes": [
+          { "id": "script", "label": "Write the beat and shot list", "detail": "logline · 3 beats · 4-8 shots", "kind": "start" },
+          { "id": "ingredients", "label": "Prepare ingredients", "detail": "character · product · location references", "kind": "step" },
+          { "id": "prompt", "label": "Prompt one shot at a time", "detail": "subject · action · camera · light · style · audio", "kind": "step" },
+          { "id": "generate", "label": "Generate 2-4 takes", "detail": "same seed of intent, slight variations", "kind": "step" },
+          { "id": "judge", "label": "Judge against the script", "detail": "blocking · continuity · motion quality", "kind": "decision" },
+          { "id": "extend", "label": "Extend, trim or reframe", "detail": "keep the usable seconds", "kind": "step" },
+          { "id": "edit", "label": "Assemble and add sound", "detail": "pacing · music · foley · captions", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "script", "to": "ingredients" },
+          { "from": "ingredients", "to": "prompt" },
+          { "from": "prompt", "to": "generate" },
+          { "from": "generate", "to": "judge" },
+          { "from": "judge", "to": "extend", "label": "keep" },
+          { "from": "judge", "to": "prompt", "label": "reject" },
+          { "from": "extend", "to": "edit" }
+        ]
+      }
+    },
+    {
+      "id": "ad-walkthrough",
+      "heading": "A 30-Second Ad, Shot by Shot",
+      "paragraphs": [
+        "Here is a concrete sequence for a 30-second ad for a fictional ceramic studio, using six shots. Shot one, the establishing shot: a wide of the sunlit studio, slow push-in, dust in the light. Prompt: 'Wide shot of a small ceramics studio at golden hour, shelves of pots, dust motes, slow dolly forward, warm natural light, documentary style.' Shot two, the hands: close-up of wet clay on the wheel, water dripping, no camera move. Shot three, the maker: medium profile of the ceramicist concentrating, rack focus from her hands to her face.",
+        "Shot four, the product: a finished bowl on a wooden table, soft window light, slow orbit. Shot five, the human moment: she sets the bowl down and exhales, a small smile, static camera. Shot six, the call to action: a wide return to the studio with the bowl in the foreground, gentle pull-back. Record the same room tone for every shot and add it under the whole edit; continuity of sound does more for the illusion of a single scene than continuity of pixels.",
+        "Generate three takes per shot, keep the best half-second of each if necessary, and cut on motion. The whole ad is six shots and maybe twelve seconds of usable footage; the edit stretches it with a title card and a product still. That is normal. Plan for coverage, not for long generations.",
+        "Write the shot list before you write any prompt, and keep it in the project as a text note. When a take fails, you want to know whether the idea was wrong or the prompt was; the shot list tells you which."
+      ]
+    },
+    {
+      "id": "prompt-structure",
+      "heading": "How to Write a Shot Prompt",
+      "paragraphs": [
+        "A reliable shot prompt reads like a sentence from a screenplay with camera notes. Put the subject first, then the action, then the environment, then the camera, then light and style. Add audio instructions separately if the model supports sound.",
+        "Specific verbs beat adjectives. 'She slides the letter across the table and lets go' gives the model a motion to animate; 'emotional scene' does not. Keep one dominant action per clip: models handle a single clear motion much better than a chain of events."
+      ],
+      "code": {
+        "language": "text",
+        "filename": "shot-prompt-template.txt",
+        "snippet": "Subject: a 30-year-old ceramicist in a linen apron\nAction: lifts a wet bowl off the wheel, inspects the rim, sets it down\nSetting: sunlit studio, shelves of unfinished pots behind her\nCamera: slow push-in from medium shot to close-up on the bowl\nLight: warm afternoon window light, soft shadows\nStyle: naturalistic documentary, shallow depth of field\nAudio: quiet studio room tone, clay squelch, distant birds"
+      },
+      "callout": "One action, one camera move, one mood. If you need two actions, you need two shots."
+    },
+    {
+      "id": "ingredients",
+        "heading": "Ingredients and Continuity",
+        "paragraphs": [
+          "Continuity is the hardest problem in AI video. A character's jacket changes color, a product label mutates, a street becomes a different street. Ingredients reduce that drift by anchoring the model to references: upload a character sheet, a product photo or a location still, and describe the invariant traits in the prompt as well.",
+          "Use the same reference set across every shot in a scene, and name the invariants explicitly: 'same red canvas jacket, same silver hoop earrings, same overcast light'. When a shot still drifts, regenerate with a stronger reference rather than adding more adjectives."
+        ],
+        "bullets": [
+          "Character: one clear front-facing image plus a short trait list.",
+          "Product: clean packshot on white; describe the label text exactly.",
+          "Location: a wide still that establishes geometry and light.",
+          "Style: one reference frame for grade and lens character.",
+          "Avoid mixing references from different lighting conditions."
+        ]
+      },
+      {
+        "id": "editing-tools",
+        "heading": "Extend, Jump, Frames and Object Edits",
+        "paragraphs": [
+          "Flow's editing tools are what turn a clip into a scene. Extension continues motion past the generated window; use it when the action is mid-motion at the cut point, not when the shot has already resolved. Frame-to-video lets you define a start or end still, which is ideal for matching a cut or landing a specific composition.",
+          "Object insertion and removal are great for fixing small continuity problems and terrible for fixing bad blocking. If the actor is facing the wrong way, regenerate the shot; do not spend credits patching it."
+        ]
+      },
+      {
+        "id": "sound",
+        "heading": "Sound, Pacing and the Finish",
+        "paragraphs": [
+          "Generated audio is a starting point, not a mix. Layer music, foley and a clean voiceover in an editor, and cut picture to the rhythm rather than the other way around. A mediocre clip with great sound reads as intentional; a beautiful clip with mismatched audio reads as fake.",
+          "Keep shots short. Two to four seconds per cut is normal for social video; five to eight works for cinematic sequences. If a clip is only good for one second, use one second."
+        ]
+      },
+      {
+        "id": "limits",
+        "heading": "Credits, Limits and When Not to Use Flow",
+        "paragraphs": [
+          "Video generation is credit-hungry. A 30-second piece with five shots and three takes each is fifteen generations before you have edited anything. Budget takes per shot, keep a reject folder, and do not regenerate a clip that you can trim into shape.",
+          "Flow is a poor fit for precise dialogue sync, complex hand interactions, text-heavy graphics and anything that must match a real product exactly. For those, combine live footage, motion graphics or a talking-head tool with AI b-roll."
+        ],
+        "table": {
+          "headers": ["Use case", "Flow fit", "Better alternative"],
+          "rows": [
+            ["Cinematic b-roll / mood pieces", "Excellent", "Flow"],
+            ["Explainer with accurate text", "Weak", "Motion graphics + screen recording"],
+            ["Talking head with lip sync", "Limited", "Avatar or live footage"],
+            ["Product demo with exact UI", "Weak", "Screen capture"],
+            ["Social hook in 5 seconds", "Strong", "Flow + captions"]
+          ]
+        }
+      }
+  ],
+  "faqs": [
+    {
+      "question": "Is Google Flow free?",
+      "answer": "Flow is tied to Google AI subscription tiers and credit allowances; availability and pricing change often. Check the official Flow site for current plans before budgeting a project."
+    },
+    {
+      "question": "Which model does Flow use?",
+      "answer": "Flow is built around Google's Veo video models. The exact model versions available in Flow change over time, so the practical advice is to check the model selector in your project."
+    },
+    {
+      "question": "How long can a Flow clip be?",
+      "answer": "Base generations are short (single-digit seconds) and can be extended in increments. For anything longer than a few seconds, plan on extending and cutting rather than one long generation."
+    },
+    {
+      "question": "Why do my characters change between shots?",
+      "answer": "Continuity drift is normal. Anchor each shot with the same ingredient references, repeat invariant traits in the prompt, and keep lighting and framing similar across the scene."
+    },
+    {
+      "question": "Can I use Flow outputs commercially?",
+      "answer": "That depends on your Google subscription terms and the content. Read the current terms for your plan and region before publishing commercial work."
+    }
+  ],
+  "references": [
+    { "title": "Google Flow", "url": "https://labs.google/flow", "publisher": "Google Labs" },
+    { "title": "Veo Video Models", "url": "https://deepmind.google/models/veo/", "publisher": "Google DeepMind" },
+    { "title": "Google Labs", "url": "https://labs.google/", "publisher": "Google" }
+  ],
+  "relatedLinks": [
+    { "label": "More AI Tool Guides", "href": "/blog" },
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" }
+  ]
+}

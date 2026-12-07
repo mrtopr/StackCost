@@ -1,0 +1,166 @@
+{
+  "id": "guide-fiverr-ai-gigs",
+  "slug": "fiverr-ai-gigs",
+  "title": "Selling AI Services on Fiverr and Upwork: A Practical Playbook",
+  "excerpt": "How to package, price and deliver AI services on Fiverr and Upwork without racing to the bottom: the offers buyers actually search for, a delivery workflow that protects quality, and the client habits that turn one order into recurring work.",
+  "category": "Tech Guide",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-10-21T09:00:00.000Z",
+  "updatedAt": "2026-10-21T09:00:00.000Z",
+  "readingTimeMin": 9,
+  "coverImage": "/images/blog/guide-fiverr-ai-gigs.svg",
+  "coverAlt": "Freelance AI service workflow from buyer brief to delivery and repeat client",
+  "keywords": [
+    "sell AI services",
+    "Fiverr AI gigs",
+    "Upwork AI freelancing",
+    "AI automation freelancer",
+    "productized AI services"
+  ],
+  "highlights": [
+    "Buyers search for outcomes like chatbot setup, content repurposing or resume tailoring, not for the model you use, so name the gig after the result and the turnaround.",
+    "A repeatable delivery workflow with a QA rubric and an evidence pack matters more than prompt cleverness: it is what keeps revisions low and reviews high.",
+    "Price the outcome, not the minutes: an automation that saves a client ten hours a month can justify far more than an hourly rate suggests.",
+    "Platform fees, revision policy and scope creep decide your real margin, so model them before you set a $50 price.",
+    "Disclose AI use honestly, never paste client data into consumer chatbots, and keep a human review step on anything a client will publish."
+  ],
+  "bodyParagraphs": [
+    "Selling AI services on Fiverr and Upwork is not about listing yourself as an 'AI expert' and waiting for orders. It is about packaging a narrow, repeatable outcome that a buyer understands in five seconds, delivering it with a workflow that survives review, and pricing it so the work is still worth doing after platform fees. The freelancers who do well are rarely the best prompt writers; they are the best at scoping small problems and showing evidence that the problem was solved.",
+    "This playbook covers what actually sells in 2026, how to design an offer, how to deliver without revision spirals, how to price, and how to handle the trust questions that come with using AI in client work. It is written for solo freelancers and developers who want productized services rather than a second job writing custom proposals all day."
+  ],
+  "sections": [
+    {
+      "id": "what-sells",
+      "heading": "What Actually Sells in 2026",
+      "paragraphs": [
+        "The AI services market on freelance platforms has split into two tiers. The saturated tier is generic generation: twenty AI-written blog posts, AI art, 'humanize my text'. Buyers now own those tools themselves, so they only pay when the tool is hard to use well or the output needs professional judgment. The durable tier is narrow operations: wiring a support chatbot to a company's own documentation, cleaning a messy spreadsheet, automating invoice parsing, repurposing a webinar into clips and posts, tailoring resumes to a specific job description.",
+        "Look for buyers who have data but no time or skill to turn it into a system: a small e-commerce owner with 300 product descriptions, a recruiter with 200 resumes, a consultant with 40 hours of call recordings. They are not shopping for 'AI'; they are shopping for relief from a backlog. Name the backlog in your gig title and the buyer recognizes themselves immediately.",
+        "Upwork skews toward larger, project-shaped contracts. A post that says 'we need a RAG chatbot over our help center' suits a technical freelancer better than an open-ended 'AI expert needed'. On Fiverr, the productized version of the same skill is 'I will build a support chatbot trained on your docs', with a fixed timeline and a fixed price."
+      ]
+    },
+    {
+      "id": "offer-design",
+      "heading": "Design an Offer a Buyer Can Understand in Five Seconds",
+      "paragraphs": [
+        "A good gig title has three parts: the outcome, the input, and the turnaround. 'I will build a customer support chatbot trained on your help center in 5 days' beats 'I will do AI chatbot work' because the buyer can check all three boxes without reading further. The description then does one job: remove uncertainty. What do you need from them, what exactly do they get, when do they get it, and what does done look like?",
+        "Write the scope as three lists. Included: the deliverables, the number of revisions, the walkthrough. Not included: ongoing hosting, content writing, integrations beyond the named platform. Requirements: the files or access you need before the clock starts. Putting boundaries in writing on day one is the cheapest scope-creep insurance you can buy."
+      ],
+      "bullets": [
+        "Input: your help-center export (CSV or 50 pages max) and brand tone notes.",
+        "Output: a working chatbot, a test transcript, and a one-page handover doc.",
+        "Timeline: 5 business days from the moment all assets arrive.",
+        "Proof: 20 test questions answered correctly before delivery.",
+        "Boundary: one revision round; new features are a new order."
+      ]
+    },
+    {
+      "id": "delivery-workflow",
+      "heading": "A Delivery Workflow That Survives Review",
+      "paragraphs": [
+        "Most bad reviews are process failures, not talent failures. The client expected something you never agreed to, or you delivered without evidence, or you accepted a vague brief and guessed. A repeatable workflow fixes all three. It starts with a requirements form that forces the buyer to state the goal, the audience, the source material and the definition of success before you do any work.",
+        "Then you build, but you do not deliver the first draft you produced. You test against a rubric you wrote in advance: does it answer the top 20 real questions, does it refuse safely when it does not know, is the tone right, are there broken links or invented facts? The evidence pack (test transcript, screenshots, notes on known limits) is what turns 'trust me' into 'check for yourself'.",
+        "Revisions are for defects against the agreed brief, not for new requirements. When a client asks for something new during revision, say yes and quote it as an add-on. That one sentence protects both the relationship and your hourly rate."
+      ],
+      "diagram": {
+        "title": "The delivery loop",
+        "caption": "Scope problems go back to the brief; quality defects go back to the build. New requirements are quoted separately.",
+        "nodes": [
+          { "id": "brief", "label": "Buyer brief and requirements form", "detail": "goal, audience, assets, success criteria", "kind": "start" },
+          { "id": "scope", "label": "Scope check", "detail": "assets complete? request feasible?", "kind": "decision" },
+          { "id": "build", "label": "Build the deliverable", "detail": "draft, integrate, document", "kind": "step" },
+          { "id": "qa", "label": "QA against the rubric", "detail": "accuracy, safety, tone, edge cases", "kind": "decision" },
+          { "id": "evidence", "label": "Assemble the evidence pack", "detail": "tests, screenshots, known limits", "kind": "step" },
+          { "id": "deliver", "label": "Deliver, walk through, pitch the retainer", "detail": "handover doc plus review request", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "brief", "to": "scope" },
+          { "from": "scope", "to": "build", "label": "assets ready" },
+          { "from": "scope", "to": "brief", "label": "missing information" },
+          { "from": "build", "to": "qa" },
+          { "from": "qa", "to": "build", "label": "defects found" },
+          { "from": "qa", "to": "evidence", "label": "rubric passes" },
+          { "from": "evidence", "to": "deliver" }
+        ]
+      },
+      "callout": "Deliver with a short walkthrough video or a written summary that maps each deliverable to the acceptance criteria. Clients approve what they can verify."
+    },
+    {
+      "id": "pricing",
+      "heading": "Pricing, Fees and the Margin Trap",
+      "paragraphs": [
+        "Price the outcome, not the minutes. If an automation saves a client ten hours a month, a $400 build is cheap even if it took you two hours. Anchor packages in value and use effort only as a floor. A simple three-tier structure works: Basic for the single deliverable, Standard for the deliverable plus integration and a walkthrough, Premium for the deliverable plus a month of support.",
+        "Then do the fee math. Platform commissions, currency conversion, withdrawal fees and revision time all come out of the headline price. A $100 order can net closer to $70 after a 20% commission and a revision hour. Raise the price or shrink the scope until the effective hourly rate clears your minimum; otherwise you are buying reviews with your evenings.",
+        "Retainers are the real goal. After a successful delivery, offer a monthly maintenance package: monitoring, small updates, a set number of new questions or workflows. Ten clients at $150 a month is more stable than ten one-off orders at $300."
+      ]
+    },
+    {
+      "id": "platform-choice",
+      "heading": "Fiverr, Upwork or Direct: Choose the Right Channel",
+      "paragraphs": [
+        "The platforms reward different behaviors. Fiverr rewards a sharp productized listing, fast response time and conversion from impressions to clicks. Upwork rewards proposals that prove you read the post, a portfolio that matches the contract, and reliability across long engagements. Direct outreach rewards a niche reputation and referrals, but it takes longer to start.",
+        "Run two channels at most while you are starting. A weak presence on four platforms is worse than a strong presence on one plus a simple portfolio site that you actually send to prospects."
+      ],
+      "table": {
+        "headers": ["Channel", "What it rewards", "Best for", "Watch out for"],
+        "rows": [
+          ["Fiverr", "Sharp gig titles, fast replies, strong first reviews", "Productized, fixed-scope deliverables", "Price competition and 20% commissions"],
+          ["Upwork", "Targeted proposals, verified portfolio, long-term reliability", "Larger projects and ongoing contracts", "Connects cost and a slower first contract"],
+          ["Direct / referrals", "A visible niche and proof of results", "Retainers and repeat clients", "No built-in payments or dispute system"]
+        ]
+      }
+    },
+    {
+      "id": "trust-and-safety",
+      "heading": "Trust, Disclosure and Client Data",
+      "paragraphs": [
+        "AI does not change the fundamentals of professional trust, but it raises the stakes. Never paste client documents, code or personal data into a consumer chatbot that trains on inputs. Use business or API tiers, read the data-retention terms, and prefer tools that let you turn training off. If the client's data is regulated (health, finance, legal), ask before using any external model and document what you used.",
+        "Be honest about your process. Most clients care about the outcome and the review step, not whether a model drafted the first pass, but hiding AI use when it matters (voice work, published content, code with license implications) destroys trust when it surfaces. Keep a human review step on anything a client will publish, and say so in your delivery notes.",
+        "Respect the platform rules as well: both marketplaces have policies about misrepresentation and off-platform communication. Read them once, then keep client conversations where they belong."
+      ]
+    },
+    {
+      "id": "thirty-day-plan",
+      "heading": "A 30-Day Plan to Your First Repeat Client",
+      "paragraphs": [
+        "Week one: pick one offer, write the gig, and create a requirements form. Week two: build two sample deliverables for imaginary clients so you have proof even without reviews. Week three: publish on one platform and send five tailored Upwork proposals a day. Week four: deliver, collect feedback, and pitch the retainer.",
+        "The first order is the hardest and the least profitable. Treat it as paid market research: the questions, objections and requests you hear will shape the offer that actually sells."
+      ],
+      "bullets": [
+        "Days 1-3: choose a niche you can serve credibly (support bots, resume tailoring, data cleanup).",
+        "Days 4-7: write the offer, the requirements form and the QA rubric.",
+        "Days 8-14: produce two portfolio samples with before/after evidence.",
+        "Days 15-21: publish, respond within an hour, send five proposals daily.",
+        "Days 22-30: deliver fast, over-communicate, ask for the review and the retainer."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Do I need to tell clients I use AI?",
+      "answer": "Follow both the platform rules and the client's context. Be explicit when AI affects authorship, licensing or personal data, and never claim work you did not do. Most buyers care that you reviewed and own the output; many will ask directly, and a straight answer builds more trust than a vague one."
+    },
+    {
+      "question": "How much can I charge for AI services?",
+      "answer": "It ranges from $25 for a simple resume rewrite to several thousand dollars for a deployed internal tool. Start low enough to get reviews, then raise prices every three to five orders until conversion drops. Price the outcome and the risk, not the minutes."
+    },
+    {
+      "question": "What if I have no portfolio or reviews?",
+      "answer": "Create sample work. Build a chatbot over a public documentation site, redesign a public resume, clean a sample dataset and publish before/after results. Then offer a small, fixed-scope first gig so the buyer risks little."
+    },
+    {
+      "question": "Which platform is better, Fiverr or Upwork?",
+      "answer": "Fiverr is faster to a first order if your offer is productized and searchable; Upwork is better for larger, relationship-driven contracts. Try one for 30 days before adding the other."
+    }
+  ],
+  "references": [
+    { "title": "Fiverr Help Center", "url": "https://help.fiverr.com/", "publisher": "Fiverr" },
+    { "title": "Upwork Support", "url": "https://support.upwork.com/", "publisher": "Upwork" },
+    { "title": "OpenAI Platform Documentation", "url": "https://platform.openai.com/docs", "publisher": "OpenAI" },
+    { "title": "Anthropic Documentation", "url": "https://docs.anthropic.com/", "publisher": "Anthropic" }
+  ],
+  "relatedLinks": [
+    { "label": "More Career and Business Guides", "href": "/blog" },
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" }
+  ]
+}

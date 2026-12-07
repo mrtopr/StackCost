@@ -1,0 +1,176 @@
+{
+  "id": "guide-veed-ai-guide",
+  "slug": "veed-ai-guide",
+  "title": "How to Use VEED AI for Online Video Editing",
+  "excerpt": "A practical VEED AI guide: browser-based editing, auto subtitles, translation, text-to-speech and cleanup tools, plus export settings and the limits that matter when the timeline gets heavy.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-08-13T09:00:00.000Z",
+  "updatedAt": "2026-08-13T09:00:00.000Z",
+  "readingTimeMin": 9,
+  "coverImage": "/images/blog/guide-veed-ai-guide.svg",
+  "coverAlt": "VEED AI cover: a browser timeline with subtitles and AI editing panels",
+  "keywords": [
+    "VEED AI tutorial",
+    "online video editor",
+    "VEED subtitles",
+    "AI video editing",
+    "browser video editor"
+  ],
+  "highlights": [
+    "VEED is a browser-first editor: the AI features are conveniences layered on a normal timeline, not a replacement for editing decisions.",
+    "Auto subtitles are the strongest feature; generate them early, correct the transcript, then style once.",
+    "Do the heavy cutting before adding effects -- browser editors slow down as layers, stock assets and 4K footage pile up.",
+    "Export an H.264 MP4 at 1080p for social and 4K only when the source and platform justify the file size.",
+    "The free tier is for testing; the watermark and export limits are the real reasons to upgrade, not the AI labels."
+  ],
+  "bodyParagraphs": [
+    "VEED is an online video editor that runs in the browser, with a timeline for cutting and assembling clips plus a set of AI utilities: automatic subtitles, translation, text-to-speech, avatars, background removal, eye-contact correction and noise cleanup. It is aimed at people who want to edit without installing a desktop suite -- social teams, course creators, founders making product demos, and anyone who works from a laptop with limited storage.",
+    "The appeal is convenience, and the constraint is the browser. Understanding what VEED is good at -- quick turnarounds, captioned deliverables, simple branded edits -- and what it is not -- frame-accurate color grading or huge multi-cam projects -- is the difference between a smooth workflow and an afternoon of loading spinners."
+  ],
+  "sections": [
+    {
+      "id": "mental-model",
+      "heading": "The Mental Model: A Normal Timeline with AI Utilities",
+      "paragraphs": [
+        "Under the AI branding, VEED is a conventional non-linear editor: media bin, preview, timeline, layers, text overlays, audio tracks and export settings. Every AI feature writes into that structure. Auto subtitles create a text layer you can edit; text-to-speech creates an audio clip; background removal creates an effect on a video layer. Once you know that, the tool stops feeling like magic and starts feeling predictable.",
+        "That is good news for learning it. If you can edit in CapCut or Premiere, you already know the concepts; you are just learning where VEED hides them. The browser adds two constraints to respect: upload time depends on your connection, and playback performance depends on how many layers and effects are active at once."
+      ]
+    },
+    {
+      "id": "setup",
+      "heading": "Setup: Browser, Account and Project",
+      "paragraphs": [
+        "Use a current Chrome or Edge build and a stable connection; Safari and Firefox work but some effects and codecs are less reliable. Sign in, create a project, and choose the right canvas ratio up front: 16:9 for YouTube and demos, 9:16 for Shorts and Reels, 1:1 for feeds. Changing ratio late reflows every text layer you placed.",
+        "Before uploading, trim your source locally if it is huge. A 20-minute 4K file will upload slowly and strain playback; a 3-minute 1080p file will not. Keep the original on disk, upload a working copy, and name the project clearly so the export is findable later."
+      ],
+      "bullets": [
+        "Current Chrome or Edge, wired or strong Wi-Fi connection.",
+        "Set the canvas ratio before adding any overlays.",
+        "Upload 1080p working copies, not 4K masters.",
+        "Keep source files on disk; the browser project is not a backup.",
+        "Close other heavy tabs while editing."
+      ]
+    },
+    {
+      "id": "editing-workflow",
+      "heading": "The Editing Workflow, Step by Step",
+      "paragraphs": [
+        "Start with the assembly: upload, drag clips to the timeline, and cut for story before anything else. Get the rough duration right -- a 90-second demo that says one thing beats a 4-minute one that says five. Delete dead air and failed takes first; AI cleanup is better at polish than at structure.",
+        "Then generate subtitles. Correct the transcript, decide line length, and style once. After that, run the cleanup pass: noise removal, normalize volume, and cut silences if the tool offers it. Only then add the AI extras -- background removal, eye-contact correction, text-to-speech for a scratch track -- because each one adds render weight and review surface.",
+        "Finish with branding: logo, lower thirds, intro card if you need one, and an end screen. Export to MP4, watch the file on a phone, and re-export only if something is actually broken."
+      ],
+      "diagram": {
+        "title": "VEED project flow",
+        "caption": "Cut first, caption second, effects last. The order keeps the browser responsive and the edit honest.",
+        "nodes": [
+          { "id": "upload", "label": "Upload working copies", "detail": "1080p, pre-trimmed", "kind": "start" },
+          { "id": "assemble", "label": "Assemble and cut", "detail": "story first, dead air out", "kind": "step" },
+          { "id": "subtitles", "label": "Generate and correct subtitles", "detail": "transcript fix, style once", "kind": "step" },
+          { "id": "cleanup", "label": "Clean audio and silences", "detail": "noise removal, normalize", "kind": "step" },
+          { "id": "effects", "label": "Add AI effects and branding", "detail": "background removal, logo, lower thirds", "kind": "step" },
+          { "id": "export", "label": "Export MP4 and phone-check", "detail": "1080p H.264 first", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "upload", "to": "assemble" },
+          { "from": "assemble", "to": "subtitles" },
+          { "from": "subtitles", "to": "cleanup" },
+          { "from": "cleanup", "to": "effects" },
+          { "from": "effects", "to": "export" }
+        ]
+      }
+    },
+    {
+      "id": "ai-features",
+      "heading": "Which AI Features Are Worth Using",
+      "paragraphs": [
+        "Auto subtitles are the clear winner: fast, editable and genuinely useful for social and accessibility. Translation is close behind if you publish in multiple languages, but treat the output as a draft -- idioms and product terms need a native review. Text-to-speech is good for scratch voiceovers and internal demos; for a published piece, a human voice or a dedicated voice tool still sounds better.",
+        "Background removal and eye-contact correction are situational. Background removal works best on clean, well-lit shots with a simple background and worst on hair, fast motion and busy scenes. Eye-contact correction is subtle enough to be uncanny if overused; apply it lightly to a talking-head clip, not to a performance. Noise removal is the quiet hero -- fix the audio even if you skip every other AI feature."
+      ],
+      "callout": "Run every AI effect on a short test range before applying it to the whole timeline. The undo is cheaper than the re-render."
+    },
+    {
+      "id": "walkthrough",
+      "heading": "A Real Walkthrough: 3-Minute Demo to 90-Second Cut",
+      "paragraphs": [
+        "Take a 3-minute screen-recorded product demo with voiceover: 1080p, decent mic, a few 'ums' and a two-second pause where the presenter finds a menu. The goal is a 90-second version for the landing page plus a 45-second vertical cut for social.",
+        "First pass: cut the menu fumble, the repeated sentence and the intro. That brings it to 100 seconds. Subtitles are generated and corrected -- the product name is consistently wrong, so a replace-all fixes it. Noise removal tidies the room tone, and the volume is normalized. No background removal, because the screen recording is the point.",
+        "Export 1080p 16:9 for the landing page. Then duplicate the project, switch to 9:16, reposition the screen crop and captions, and cut a 45-second version around the single strongest feature reveal. Two exports, one source, about 40 minutes of work."
+      ],
+      "table": {
+        "headers": ["Deliverable", "Ratio", "Length", "Key settings"],
+        "rows": [
+          ["Landing page demo", "16:9", "90 sec", "1080p, captions off, normalized audio"],
+          ["Social cut", "9:16", "45 sec", "1080p, burned captions, zoomed screen area"],
+          ["Internal archive", "16:9", "3 min", "Original cut kept in the project"]
+        ]
+      }
+    },
+    {
+      "id": "pricing-and-limits",
+      "heading": "Pricing, Limits and Who Should Skip It",
+      "paragraphs": [
+        "VEED uses a freemium model: a free tier with export limits and a watermark, then subscription tiers that raise export resolution, minutes and storage, with separate plans for teams and API access. Check the pricing page for exact numbers, because they change. The practical upgrade triggers are usually export resolution, watermark removal and project storage, not the AI features themselves.",
+        "Skip VEED if you are grading color, mixing multi-cam footage, or working with long-form projects that need proxy workflows. Skip it if your internet is unreliable or your laptop struggles with video playback. It fits best when the deliverable is short, captioned and social, and when speed matters more than precision."
+      ],
+      "table": {
+        "headers": ["Tool", "Best for", "Watch out for"],
+        "rows": [
+          ["VEED", "Quick browser edits with subtitles and translation", "Performance on heavy timelines"],
+          ["CapCut", "Free full timeline with strong social presets", "Desktop install, more manual"],
+          ["Descript", "Text-based editing of talking-head and podcast footage", "Different mental model, can be slower for visual edits"],
+          ["Premiere or DaVinci", "Frame-accurate, large projects", "Steep learning curve, hardware demands"]
+        ]
+      }
+    },
+    {
+      "id": "mistakes",
+      "heading": "Mistakes and Quality Checks",
+      "paragraphs": [
+        "The biggest mistake is uploading a huge master and expecting the browser to behave like a workstation. Trim first, work in 1080p, and keep layers few. The second is letting AI subtitles run without a transcript review -- the errors cluster on names, numbers and jargon, which are exactly the words that matter.",
+        "The third is applying every AI effect because it is there. Background removal plus eye contact plus noise removal plus avatar plus translation produces a clip that is technically processed and visually uncanny. Pick the two effects the clip actually needs.",
+        "The fourth is exporting once and trusting it. Watch the final file on a phone, check the audio at both quiet and loud moments, and confirm the captions do not collide with platform UI."
+      ],
+      "bullets": [
+        "Working copy uploaded, master kept on disk.",
+        "Story cut before any effect was added.",
+        "Transcript corrected, captions styled once.",
+        "Audio normalized and noise removed.",
+        "Export watched on a phone, not just in the browser.",
+        "Project named and source files archived."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is VEED free?",
+      "answer": "Yes, there is a free tier with a watermark and export limits. Paid plans raise resolution, minutes and storage and remove the watermark. Check the official pricing page for current details."
+    },
+    {
+      "question": "Does VEED work without installing anything?",
+      "answer": "Yes. It runs in the browser, so you can edit from any modern machine. You still need a stable connection and enough local bandwidth to upload the footage."
+    },
+    {
+      "question": "Can VEED automatically add subtitles?",
+      "answer": "Yes. Auto subtitles are one of its strongest features. Generate them, correct the transcript, then style -- the automatic text is a draft, especially for names and technical terms."
+    },
+    {
+      "question": "What export resolution can I get?",
+      "answer": "It depends on your plan. Free exports are limited and watermarked; paid tiers reach 1080p and 4K. For social video, 1080p is usually enough."
+    },
+    {
+      "question": "Can I record my screen in VEED?",
+      "answer": "The tool includes screen and webcam recording, which is convenient for demos and tutorials. Record in a quiet room and keep the recording short -- editing a long raw recording in the browser is painful."
+    }
+  ],
+  "references": [
+    { "title": "VEED", "url": "https://www.veed.io/", "publisher": "VEED" },
+    { "title": "VEED Help Center", "url": "https://help.veed.io/", "publisher": "VEED" },
+    { "title": "VEED Pricing", "url": "https://www.veed.io/pricing", "publisher": "VEED" }
+  ],
+  "relatedLinks": [
+    { "label": "More AI Tool Guides", "href": "/blog" },
+    { "label": "Compare SaaS Tool Pricing", "href": "/saas-tools" }
+  ]
+}

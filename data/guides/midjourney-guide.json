@@ -1,0 +1,187 @@
+{
+  "id": "guide-midjourney-guide",
+  "slug": "midjourney-guide",
+  "title": "How to Use Midjourney: Parameters, Styles and Consistency",
+  "excerpt": "A working guide to Midjourney prompts and parameters: what --ar, --stylize, --chaos, --seed, --sref and --cref actually do, how to build a consistent style, and when to upscale or edit.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-10-27T09:00:00.000Z",
+  "updatedAt": "2026-10-27T09:00:00.000Z",
+  "readingTimeMin": 12,
+  "coverImage": "/images/blog/guide-midjourney-guide.svg",
+  "coverAlt": "Midjourney cover showing a prompt with parameter chips branching into a four-image grid",
+  "keywords": [
+    "Midjourney tutorial",
+    "Midjourney parameters",
+    "Midjourney style reference",
+    "character consistency",
+    "AI image generation"
+  ],
+  "highlights": [
+    "Midjourney is controlled by prompt grammar plus parameters; the parameter tail is often worth more than another twenty adjectives.",
+    "--ar sets composition, --stylize trades prompt adherence for polish, --chaos widens the grid, and --seed makes a lucky result repeatable.",
+    "--sref transfers a look, --cref transfers a character, and moodboards combine several references into a reusable style direction.",
+    "Upscale only after you have chosen the strongest grid image, and use Vary (Region) or the editor for targeted fixes instead of rerolling the whole prompt.",
+    "Consistency comes from locking references plus seed plus wording, then changing one variable at a time and keeping a lookbook of what worked."
+  ],
+  "bodyParagraphs": [
+    "Midjourney is the image generator that taught a generation of designers to think in prompt grammar. The core is simple: describe the image, then append parameters that change how the model interprets the description. The difference between a hobbyist and a working Midjourney user is usually not a secret word; it is knowing which parameter to change when the grid is almost right.",
+    "This guide walks through the prompt structure, the parameters that actually matter, style and character references, a repeatable consistency workflow, and the post-processing tools. Midjourney ships new model versions and parameter behavior regularly, so test any specific range against your current account and check the official documentation for the latest list."
+  ],
+  "sections": [
+    {
+      "id": "mental-model",
+      "heading": "The Mental Model: Prompt Grammar, Not Prompt Poetry",
+      "paragraphs": [
+        "A Midjourney prompt has two parts: the description and the parameter tail. The description should read like an art director's note: subject, action or pose, setting, composition, lighting, medium, style, mood. Order matters, especially near the front. The parameter tail is a set of instructions: aspect ratio, stylization, chaos, seed, exclusions, references.",
+        "Most beginners over-write the description and under-use the tail. Adding 'masterpiece, 8k, hyperdetailed' rarely changes the result; adding --ar 3:2, --stylize 150 and a style reference can change it completely. Write the description for content, and use parameters for control.",
+        "Think in grids, too. Midjourney returns several variations at once. Your job is not to judge one image; it is to compare four and decide whether the idea is working, then steer the next grid with one deliberate change."
+      ],
+      "callout": "If the grid is wrong in four different ways, the prompt is too vague. If it is wrong in the same way four times, the prompt is too specific. Adjust in the opposite direction."
+    },
+    {
+      "id": "setup",
+      "heading": "Setup: Web App, Discord and a Lookbook",
+      "paragraphs": [
+        "Midjourney runs in its web app and in Discord. The web app is the better place for organizing, searching and editing your own images; Discord is faster for rapid iteration and for seeing how other people prompt. Sign in, pick a plan and check what the current plan includes before a big batch: the tiers differ mainly in fast GPU time, stealth mode and concurrency.",
+        "Build a lookbook before you build anything else. One folder per project, with the best grids, the prompts that produced them, the references and the upscales. Midjourney is a slot machine with a memory problem: the perfect result from yesterday is hard to recreate unless you keep the prompt, seed and reference set together."
+      ],
+      "bullets": [
+        "One project folder with prompts saved as text.",
+        "A references folder for --sref and --cref images.",
+        "A rejects folder so you can compare without clutter.",
+        "The exact parameter tail saved next to every keeper.",
+        "A note on the model version, because behavior changes between versions."
+      ]
+    },
+    {
+      "id": "workflow",
+      "heading": "The Core Loop",
+      "paragraphs": [
+        "The loop is: write a specific prompt, generate a grid, judge it against the brief, then choose between remix, vary, upscale or a parameter change. The decision in the middle is where skill lives. Remix when the idea is right but the execution is off; vary when you want the same composition with a different detail; upscale when you have a winner; change a parameter when the whole grid is drifting in the same direction.",
+        "Do not upscale the first grid. It feels productive and it locks you into a mediocre idea at higher resolution. Choose the best image from the grid first, then upscale, then edit."
+      ],
+      "diagram": {
+        "title": "Midjourney consistency loop",
+        "caption": "The drift check is what keeps a set coherent: compare each new image against the lookbook, not against your memory.",
+        "nodes": [
+          { "id": "brief", "label": "Define the look", "detail": "subject · mood · era · medium", "kind": "start" },
+          { "id": "refs", "label": "Choose references", "detail": "style · character · moodboard", "kind": "step" },
+          { "id": "prompt", "label": "Write prompt + parameters", "detail": "description · --ar · --stylize · --seed", "kind": "step" },
+          { "id": "grid", "label": "Generate the grid", "detail": "four variations", "kind": "step" },
+          { "id": "judge", "label": "Judge against the brief", "detail": "idea · composition · artifacts", "kind": "decision" },
+          { "id": "vary", "label": "Vary, remix or upscale", "detail": "change one thing", "kind": "step" },
+          { "id": "drift", "label": "Drift check against lookbook", "detail": "same palette · same lens · same subject", "kind": "decision" },
+          { "id": "keep", "label": "Save keeper + prompt", "detail": "seed · references · notes", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "brief", "to": "refs" },
+          { "from": "refs", "to": "prompt" },
+          { "from": "prompt", "to": "grid" },
+          { "from": "grid", "to": "judge" },
+          { "from": "judge", "to": "vary", "label": "close" },
+          { "from": "judge", "to": "prompt", "label": "wrong idea" },
+          { "from": "vary", "to": "drift" },
+          { "from": "drift", "to": "keep", "label": "consistent" },
+          { "from": "drift", "to": "refs", "label": "drifted" }
+        ]
+      }
+    },
+    {
+      "id": "parameters",
+      "heading": "Parameters That Actually Change the Image",
+      "paragraphs": [
+        "You do not need every parameter. Start with five: --ar for composition, --stylize for polish versus adherence, --chaos for variety, --seed for repeatability and --no for exclusions. Add style and character references when consistency matters, and --weird only when you want deliberate strangeness.",
+        "Ranges matter less than direction. --stylize goes from literal to stylized; a low value follows your prompt closely, a high value makes a prettier image that may ignore details. --chaos goes from coherent to varied; it is useful for exploration and terrible for a locked look. --seed does not guarantee an identical image across model versions, but it helps within the same version and prompt.",
+        "--style raw reduces the model's default beautification, which is often what you want for product, editorial and photographic work. --no removes an element, but it is a nudge, not a guarantee: if a hand keeps appearing, change the composition instead of adding --no hand."
+      ],
+      "table": {
+        "headers": ["Parameter", "What it changes", "Use it when"],
+        "rows": [
+          ["--ar", "Aspect ratio and composition", "You know the placement, e.g. 9:16 or 3:2"],
+          ["--stylize", "Polish vs prompt adherence", "The grid is too literal or too generic"],
+          ["--chaos", "Variation across the grid", "Exploring an idea, not locking a look"],
+          ["--seed", "Repeatability within a version", "You found something worth reproducing"],
+          ["--no", "Removes or reduces an element", "One recurring distraction"],
+          ["--style raw", "Less default beautification", "Editorial, product or documentary looks"],
+          ["--sref", "Transfers a visual style", "You have a reference image for the look"],
+          ["--cref", "Transfers a character", "The same person appears across images"]
+        ]
+      }
+    },
+    {
+      "id": "references",
+      "heading": "Style References, Character References and Moodboards",
+      "paragraphs": [
+        "Style references (--sref) are the fastest way to make a set look like one set. Give it an image with the palette, texture and lighting you want, then describe the content separately. You can combine several style references and weight them; moodboards do the same job more permanently by curating a collection of images into a reusable direction. Use moodboards for a brand or a project, --sref for a one-off match.",
+        "Character references (--cref) are for identity rather than style. Give it a clear, well-lit face and use --cw to control how much of the character (face only versus face plus clothing) is carried. They work best when the new image is a similar kind of shot; a tiny full-body figure will not preserve a face as well as a portrait.",
+        "References are not magic. Conflicting references average into mush, and a style reference with strong composition can override your prompt. Test one reference at a time, and keep a note of which reference produced which effect."
+      ]
+    },
+    {
+      "id": "consistency",
+      "heading": "A Consistency Workflow for a Set of Images",
+      "paragraphs": [
+        "Consistency is a process, not a parameter. First define the invariants in words: same subject, same wardrobe, same palette, same lens, same light direction. Then lock the references and the seed. Then generate one image at a time, changing only the content that must change, and compare each new image against the lookbook before accepting it.",
+        "When drift appears, decide which kind it is. Palette drift: change the style reference. Identity drift: change the character reference or the framing. Composition drift: restore the aspect ratio and camera language. Do not fix all three at once, or you will not know what worked.",
+        "For a client set, it helps to produce a hero image first and use it as the canonical reference for everything else. The hero defines the grade; the rest of the set follows."
+      ]
+    },
+    {
+      "id": "post-processing",
+      "heading": "Upscaling, Vary (Region) and the Editor",
+      "paragraphs": [
+        "Upscaling increases resolution and adds detail, but it cannot invent a better idea. Upscale the chosen image, then inspect at 100% for artifacts: extra fingers, melted text, texture that turns to noise. If the artifact is small and local, Vary (Region) is the right tool: select the bad area, keep the rest, and regenerate just that patch.",
+        "The editor handles the rest: inpainting, outpainting, panning and zooming to extend a composition, and erasing unwanted objects. These are the tools that turn a good square image into a deliverable at the right aspect ratio or with the right background. They are also where you should spend time before generating another twenty grids.",
+        "Keep the final file organized: upscale, edited version, prompt and references together. Future you will want to make one more variation."
+      ]
+    },
+    {
+      "id": "pricing-mistakes",
+      "heading": "Pricing, Limits and the Mistakes That Show",
+      "paragraphs": [
+        "Midjourney is subscription-based, with tiers that differ in fast generation time, relaxation mode, stealth and concurrency. Check the official site for current prices; the important planning question is how many usable images a project needs, not how many grids you can generate. A set of ten final images might take a hundred grids, and that is normal.",
+        "The mistakes that show are consistent: prompts stuffed with quality adjectives, parameters changed three at a time, upscaling too early, references that fight each other, and no record of the prompt that worked. Fix the process and the images improve."
+      ],
+      "bullets": [
+        "Do not judge a grid by one image; compare all four.",
+        "Do not change style, seed and prompt in the same retry.",
+        "Do not use --cref for a full-body shot and expect a portrait match.",
+        "Do not upscale before choosing.",
+        "Do not lose the prompt and seed for a keeper."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is Midjourney free?",
+      "answer": "Midjourney is subscription-based with no permanent free tier in most periods. Plans differ in fast GPU time, relaxation, stealth mode and concurrency; check the official site for current pricing."
+    },
+    {
+      "question": "What does --stylize do in Midjourney?",
+      "answer": "It controls how much the model's aesthetic interpretation is allowed to override the literal prompt. Lower values follow your description more closely; higher values produce more polished, stylized images that may drop details. Adjust it before adding more adjectives."
+    },
+    {
+      "question": "How do I keep the same character across Midjourney images?",
+      "answer": "Use --cref with a clear reference face, control the carry with --cw, keep the framing and light similar, and repeat invariant traits in the prompt. Character references help but do not guarantee identity, especially across very different shot types."
+    },
+    {
+      "question": "What is the difference between --sref and --cref?",
+      "answer": "--sref transfers style: palette, texture, lighting and rendering. --cref transfers a character's identity, primarily the face and optionally clothing. Use --sref for a look and --cref for a person, and avoid stacking conflicting references."
+    },
+    {
+      "question": "Does Midjourney work in Discord only?",
+      "answer": "No. Midjourney has a web app as well as a Discord bot. The web app is better for organizing and editing; Discord is faster for iteration and community examples."
+    }
+  ],
+  "references": [
+    { "title": "Midjourney Documentation", "url": "https://docs.midjourney.com/", "publisher": "Midjourney" },
+    { "title": "Midjourney", "url": "https://www.midjourney.com/", "publisher": "Midjourney" },
+    { "title": "Midjourney Discord", "url": "https://discord.gg/midjourney", "publisher": "Midjourney" }
+  ],
+  "relatedLinks": [
+    { "label": "More AI Tool Guides", "href": "/blog" },
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" }
+  ]
+}

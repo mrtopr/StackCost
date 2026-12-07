@@ -1,0 +1,200 @@
+{
+  "id": "guide-google-veo-guide",
+  "slug": "google-veo-guide",
+  "title": "How to Use Google Veo: Prompting Cinematic AI Video",
+  "excerpt": "A director-style guide to Google Veo: structure cinematic prompts, speak the camera's language, write audio and dialogue cues, use ingredients and extension, and keep 8-second shots coherent.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-10-26T09:00:00.000Z",
+  "updatedAt": "2026-10-26T09:00:00.000Z",
+  "readingTimeMin": 12,
+  "coverImage": "/images/blog/guide-google-veo-guide.svg",
+  "coverAlt": "Google Veo cover showing a cinematic prompt broken into subject, camera, light and audio",
+  "keywords": [
+    "Google Veo tutorial",
+    "Veo prompting",
+    "AI video generation",
+    "Veo 3.1",
+    "cinematic AI video"
+  ],
+  "highlights": [
+    "Veo generates short cinematic shots with native audio; write picture and sound as one prompt instead of treating audio as post-production.",
+    "A reliable prompt order is subject, action, setting, camera, lighting, style, then audio and dialogue in a separate sentence.",
+    "Use ingredients and reference images for identity, first and last frames for transitions, and scene extension for continuous action.",
+    "Camera controls are strongest when you ask for one motivated move; outpainting and object insertion are finishing tools, not fixes for bad blocking.",
+    "Every shot should have an audio plan: room tone, effects, music and dialogue compete for the same mix, so choose what the viewer must hear."
+  ],
+  "bodyParagraphs": [
+    "Google Veo is DeepMind's video generation model, and its defining feature is that it generates sound with the picture: ambience, effects, music and spoken dialogue in the same pass. That changes the craft. A Veo prompt is not just a visual description; it is a tiny screenplay with a soundtrack, and the shots that work are the ones where the sound and the image are telling the same story.",
+    "This guide covers the practical side: where to run Veo, how to structure a cinematic prompt, how to direct the camera, how to write audio cues that survive generation, and how to use ingredients, keyframes and extension for a coherent sequence. Veo is available through several Google surfaces and the lineup changes often, so check the official DeepMind and Flow pages for current model versions and limits."
+  ],
+  "sections": [
+    {
+      "id": "what-veo-is",
+      "heading": "What Veo Is: A Cinematic Shot With a Soundtrack",
+      "paragraphs": [
+        "Veo is optimized for short cinematic shots rather than long scenes. The current generation handles text-to-video, image-to-video, ingredients from reference images, first and last frame transitions, scene extension, camera controls, object insertion and removal, outpainting, style references and character controls. Resolution goes up to 1080p and 4K depending on the surface, and native audio is part of the output.",
+        "The mental model that helps most is a very capable commercial director who has never read your brief: give them a clear frame, a motivated camera move, a specific performance and a sound plan, and they will deliver. Give them a mood board of adjectives and they will improvise something beautiful and irrelevant. Specificity is the whole game.",
+        "Veo outputs carry SynthID watermarking, and the model applies safety filters to prompts and results. That is worth knowing before you plan a project around sensitive content or assume an output is undetectable."
+      ]
+    },
+    {
+      "id": "access-setup",
+      "heading": "Access and Setup: Gemini, Flow, AI Studio and the API",
+      "paragraphs": [
+        "Veo shows up in several places, and they are not interchangeable. Gemini and the Gemini app are the casual surface. Google Flow is the filmmaking workspace: projects, shots, ingredients, camera controls, extension and editing. AI Studio and the Gemini API are for developers who want parameters and batch generation. Vertex AI is the enterprise path. Pick the surface that matches the job rather than the one with the most buttons.",
+        "For a first project, use Flow. It keeps shots together, makes references reusable and gives you a timeline to assemble. For repeatable generation, use the API and store the model name, prompt, reference images and seed-like settings with every output. For a quick idea test, the Gemini app is fine.",
+        "Before generating, set the aspect ratio, decide the target duration and gather references: a character image, a product shot, a location still, a style frame. Veo can use them, but only if you have them ready."
+      ],
+      "bullets": [
+        "Casual test: Gemini app.",
+        "Shot planning and assembly: Google Flow.",
+        "Developer or batch work: Gemini API or AI Studio.",
+        "Enterprise governance: Vertex AI.",
+        "Have references ready before the first prompt."
+      ]
+    },
+    {
+      "id": "prompt-structure",
+      "heading": "Prompt Structure for Cinematic Video",
+      "paragraphs": [
+        "Write the visual sentence first, in this order: subject, action, setting, camera, lighting, style. Then write a second sentence for audio: ambience, effects, music and dialogue. Keeping them separate makes it easier to debug which half failed. 'A woman in a wool coat crosses a wet street, camera tracks beside her, overcast blue hour, muted film grade. Audio: rain on pavement, distant traffic, no music, she says: I thought you were gone.' That is a shot with a point of view.",
+        "Specific verbs and physical details do the heavy lifting. 'She hesitates, then steps off the curb' gives the model a beat to animate; 'emotional' gives it nothing. One dominant action per shot, one camera move, one lighting idea. If you want a second action, write a second shot.",
+        "Dialogue needs to be short, attributable and plain. One speaker per shot, one breath per line, and a voice description if the character matters: 'a tired man in his fifties, close mic, quiet kitchen reverb'. Long lines are where lip sync and audio coherence fall apart."
+      ],
+      "code": {
+        "language": "text",
+        "filename": "veo-shot-prompt.txt",
+        "snippet": "Visual: a ceramicist in a red apron lifts a wet bowl off the wheel and inspects the rim.\nSetting: sunlit studio, shelves of unfinished pots behind her.\nCamera: slow push-in from medium shot to close-up, eye level.\nLight: warm afternoon window light, soft shadows, shallow depth of field.\nStyle: naturalistic documentary, 35mm film grade.\nAudio: quiet room tone, wheel hum, clay squelch, no music.\nDialogue: none."
+      },
+      "callout": "Write the audio sentence even when you plan to replace it. It forces you to decide what the shot should sound like, and a good scratch track makes the edit faster."
+    },
+    {
+      "id": "camera-language",
+      "heading": "Camera Language and Blocking",
+      "paragraphs": [
+        "Veo understands the vocabulary of film grammar: push-in, pull-back, tracking, orbit, crane, handheld, dolly zoom, low angle, overhead. Use one motivated move per shot. A push-in says 'notice this'. A pull-back says 'here is the context'. An orbit says 'this object is worth circling'. A handheld follow says 'we are inside the action'. If you cannot say why the camera moves, do not move it.",
+        "Blocking is the other half: where the subject is, where they move, what the camera can see. Describe the start and end of the action rather than the middle. 'She starts at the window and turns toward the table' gives the model a trajectory. 'She moves around the room' does not.",
+        "When a shot fails, simplify in this order: remove the camera move, remove background action, shorten the duration, tighten the framing. Most failures are the model trying to do three things at once."
+      ],
+      "diagram": {
+        "title": "A Veo shot from brief to cut",
+        "caption": "The review gate asks two separate questions: is the picture right, and is the sound right? They fail differently.",
+        "nodes": [
+          { "id": "brief", "label": "Write the shot brief", "detail": "story purpose · duration · audio plan", "kind": "start" },
+          { "id": "refs", "label": "Gather ingredients", "detail": "character · product · location · style", "kind": "step" },
+          { "id": "prompt", "label": "Write visual + audio prompt", "detail": "subject · camera · light · sound", "kind": "step" },
+          { "id": "generate", "label": "Generate takes", "detail": "same intent · one variable", "kind": "step" },
+          { "id": "review", "label": "Review picture and sound", "detail": "artifacts · sync · continuity", "kind": "decision" },
+          { "id": "extend", "label": "Extend or edit the shot", "detail": "scene extension · insert · remove", "kind": "step" },
+          { "id": "assemble", "label": "Assemble and mix", "detail": "cut · music · captions", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "brief", "to": "refs" },
+          { "from": "refs", "to": "prompt" },
+          { "from": "prompt", "to": "generate" },
+          { "from": "generate", "to": "review" },
+          { "from": "review", "to": "extend", "label": "keep" },
+          { "from": "review", "to": "prompt", "label": "wrong picture or sound" },
+          { "from": "extend", "to": "assemble" }
+        ]
+      }
+    },
+    {
+      "id": "audio-prompting",
+      "heading": "Audio Prompting: Dialogue, SFX and Score",
+      "paragraphs": [
+        "Native audio is a gift and a source of false confidence. Veo can produce convincing ambience and surprisingly good dialogue, but it is mixing several elements at once, and they compete. Decide what the viewer must hear in each shot. If it is dialogue, keep the music out. If it is a sound effect, describe it in physical terms: 'a ceramic lid settles on a wooden counter, one soft clack'. If it is score, describe instrumentation and tempo rather than mood alone: 'sparse piano, slow, minor key'.",
+        "Dialogue and lip sync are strongest in close or medium shots with a single speaker and a short line. They weaken with two speakers, off-screen voices, fast delivery or a face that is small in frame. Write around those limits: cut to a reaction instead of showing every line.",
+        "Treat generated audio as a scratch mix. Replace dialogue with a real voice actor when it matters, layer foley in an editor, and keep the generated ambience if it fits. The final mix should have one clear foreground at a time."
+      ]
+    },
+    {
+      "id": "ingredients-extension",
+      "heading": "Ingredients, Keyframes and Scene Extension",
+      "paragraphs": [
+        "Ingredients are reference images for identity: a character, a product, a location, a style. They are the main consistency tool. Keep the set small and visually consistent, and repeat the invariant traits in the prompt. If the references disagree on lighting, the output will average them into something nobody shot.",
+        "First and last frames are for transitions and precise landings: give the model where the shot starts and where it must end, and let it bridge the motion. Scene extension continues a shot from its last second, which is ideal when the action is mid-motion and terrible when the shot has already resolved. Chain extension with a plan, because each generation adds drift.",
+        "Outpainting, object insertion and object removal are finishing tools. Use them to fit a shot to a different aspect ratio, add a practical element the scene needed or remove a distraction. Do not use them to fix bad blocking; that is a regeneration problem."
+      ]
+    },
+    {
+      "id": "walkthrough",
+      "heading": "An 8-Second Cinematic Shot Walkthrough",
+      "paragraphs": [
+        "Brief: an 8-second opening for a fictional short about a late-night bakery. One shot, one character, one sound plan. Visual prompt: a baker in a flour-dusted apron slides a tray of bread into an oven, then wipes her forehead with the back of her wrist; warm tungsten light, steam, tight medium shot, slow push-in. Audio: oven roar, tray clatter, quiet radio in the next room, no music. Dialogue: none.",
+        "I generate four takes with the same prompt and vary only the framing note: tight medium, medium, slightly wider, and a version with the camera static. The static version usually wins for a human performance because the model has one less thing to do. I keep the take where the hands read correctly and the steam moves naturally, trim the last half-second, and extend if the oven door closes too early. Then I add a music bed in the editor and cut to the title.",
+        "Total: four generations, one extension, one edit. The lesson is that an 8-second shot with a clear action and a clear sound plan is more useful than a 30-second generation with a vague one."
+      ],
+      "table": {
+        "headers": ["Element", "Prompt", "Why it works"],
+        "rows": [
+          ["Subject", "Baker in a flour-dusted apron", "Specific, visual, one person"],
+          ["Action", "Slides tray in, wipes forehead", "Two connected beats, same body"],
+          ["Camera", "Tight medium, slow push-in", "One move, motivated by intimacy"],
+          ["Light", "Warm tungsten, steam in the beam", "Concrete source and effect"],
+          ["Audio", "Oven roar, clatter, distant radio", "Physical, layered, no music"],
+          ["Dialogue", "None", "Removes the hardest element"]
+        ]
+      }
+    },
+    {
+      "id": "limits-mistakes",
+      "heading": "Limits, Safety and the Mistakes That Show",
+      "paragraphs": [
+        "Veo generations are short and credit-based, and access depends on your Google plan or API tier. The exact prices and model versions change frequently; check the official Veo page and Flow for current limits. There is no local GPU requirement, but there is a real cost per finished second once you account for rejects and extensions.",
+        "Safety filters can refuse prompts or alter outputs, and SynthID marks what is generated. Plan for that in sensitive or commercial work, and read Google's terms for what you can do with outputs. The mistakes that show are the usual ones: too many camera moves, dialogue that is too long, audio with three foregrounds, references that disagree, and extending a shot past its natural end."
+      ],
+      "table": {
+        "headers": ["Need", "Veo fit", "Alternative"],
+        "rows": [
+          ["Cinematic b-roll with sound", "Excellent", "Veo in Flow"],
+          ["Dialogue close-up", "Good, short lines", "Veo or live footage"],
+          ["Exact product text", "Weak", "Photography plus motion graphics"],
+          ["Long continuous scene", "Limited", "Multiple shots plus an edit"],
+          ["Batch or API work", "Strong", "Gemini API"]
+        ]
+      },
+      "bullets": [
+        "Do not ask for a compound camera move.",
+        "Do not write a paragraph of dialogue for one shot.",
+        "Do not let music, dialogue and effects compete.",
+        "Do not use ingredients with contradictory lighting.",
+        "Do not extend a resolved shot; cut to the next idea."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is Google Veo free?",
+      "answer": "Veo is available through some Google consumer surfaces and paid plans, and through the Gemini API with usage-based pricing. Allowances change, so check the official DeepMind Veo page and Flow for what your account includes."
+    },
+    {
+      "question": "Which is better, Veo or Sora?",
+      "answer": "They target similar work with different strengths. Veo is known for cinematic quality and native audio inside Google's ecosystem. Sora's standalone product was discontinued in 2026, so for new work compare Veo with active alternatives such as Runway, Kling and Pika on your own shots rather than on brand reputation."
+    },
+    {
+      "question": "Does Veo generate audio?",
+      "answer": "Yes. Current Veo models generate sound, ambience, music and dialogue alongside video. Treat the result as a strong scratch track and plan a final mix."
+    },
+    {
+      "question": "How long can a Veo clip be?",
+      "answer": "Base generations are around eight seconds, with scene extension available to continue a shot. For longer pieces, generate multiple shots and edit them together rather than relying on one continuous generation."
+    },
+    {
+      "question": "What is Google Flow?",
+      "answer": "Flow is Google's AI filmmaking workspace built around Veo. It organizes a project into shots, holds ingredients and references, and gives you camera controls, extension and editing tools for assembling a sequence."
+    }
+  ],
+  "references": [
+    { "title": "Veo", "url": "https://deepmind.google/models/veo/", "publisher": "Google DeepMind" },
+    { "title": "Google Flow", "url": "https://labs.google/flow", "publisher": "Google Labs" },
+    { "title": "Gemini API Video Documentation", "url": "https://ai.google.dev/gemini-api/docs/video", "publisher": "Google" },
+    { "title": "Google Labs", "url": "https://labs.google/", "publisher": "Google" }
+  ],
+  "relatedLinks": [
+    { "label": "More AI Tool Guides", "href": "/blog" },
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" }
+  ]
+}

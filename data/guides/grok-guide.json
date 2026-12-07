@@ -1,0 +1,165 @@
+{
+  "id": "guide-grok-guide",
+  "slug": "grok-guide",
+  "title": "How to Use Grok for Real-Time Research",
+  "excerpt": "A working method for Grok as a live research assistant: scoping by time window and source type, pulling dated posts and links from X and the web, separating claims from facts and keeping a verification trail.",
+  "category": "Tech Guide",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-09-24T09:00:00.000Z",
+  "updatedAt": "2026-09-24T09:00:00.000Z",
+  "readingTimeMin": 9,
+  "coverImage": "/images/blog/guide-grok-guide.svg",
+  "coverAlt": "A live research loop: question, live search, dated sources, primary-source check, synthesis",
+  "keywords": [
+    "Grok tutorial",
+    "how to use Grok",
+    "Grok real-time search",
+    "Grok X integration",
+    "Grok research tips"
+  ],
+  "highlights": [
+    "Grok's differentiator is live access to X posts and the web, which makes it strong for breaking events, sentiment and product chatter and weak for anything that needs a stable, citable answer.",
+    "Scope every research prompt with a time window, a source type and an output format, or you will get a confident narrative built from whatever was easiest to retrieve.",
+    "Ask for dated links for every claim and open them: recency is not accuracy, and a viral post is evidence of attention, not of truth.",
+    "Separate fact, claim and opinion in the output, and ask explicitly for counter-evidence before you summarize.",
+    "Treat screenshots and reposts as leads, not sources; trace each important number back to a primary document, filing or official statement."
+  ],
+  "bodyParagraphs": [
+    "Grok is xAI's assistant, and it is the one major assistant with native access to X's firehose of posts. That single fact defines its best use: research where the state of the world is still changing and where what people are saying is itself part of the answer, such as incident response, launches, market chatter or public reaction.",
+    "Real-time research is not the same as searching. You need a question worth asking, a time window, a way to separate claims from facts, and a verification trail. This guide walks through that loop and then through the places Grok's live data helps most and misleads most."
+  ],
+  "sections": [
+    {
+      "id": "mental-model",
+      "heading": "The Mental Model: A Live Wire With a Narrator",
+      "paragraphs": [
+        "Grok combines a general model with live search over the web and X. The search layer decides what is available; the model layer decides what story to tell about it. Most research errors happen when the second layer hides the weaknesses of the first: a handful of recent posts becomes 'users are reporting', and one screenshot becomes 'confirmed'.",
+        "Think of Grok as a live wire with a narrator attached. The wire is genuinely useful: it carries posts, replies, announcements and news within minutes. The narrator is an optimist who wants a coherent answer. Your job is to keep the two separated: demand sources, dates and links, then judge the evidence yourself.",
+        "This is also why Grok is a poor fit for settled questions. For a stable topic, a documentation site or a book chapter beats a stream of posts. Use Grok when recency is the point, and switch tools when it is not."
+      ]
+    },
+    {
+      "id": "setup",
+      "heading": "Setup: Where Grok Lives and What It Can See",
+      "paragraphs": [
+        "Grok is available at grok.com, in the X apps and on mobile, with API access for developers through xAI. If you are using it inside X, your subscription tier affects limits and features; if you are using grok.com, there are separate plans. Capabilities and names change quickly, so check x.ai for the current lineup instead of relying on a guide.",
+        "Decide up front whether the task needs X access, web access, or both. A product outage may be best tracked on X first and official status pages second; a regulatory change is the reverse. Grok can use both, but your prompt should say which one counts as primary.",
+        "Finally, keep a scratch document open. Real-time research produces a stream of half-verified claims, and the document is where you mark each one as verified, contradicted or unknown before it becomes part of a report."
+      ]
+    },
+    {
+      "id": "workflow",
+      "heading": "The Live Research Loop",
+      "paragraphs": [
+        "A good real-time question is narrow enough to check: 'What did developers report about the API outage between 14:00 and 16:00 UTC, and what did the company say officially?' A bad one is 'What is happening with the API?', which invites a summary of vibes.",
+        "Run the loop in passes. First pass: collect. Ask Grok for a timeline with timestamps, links and a one-line claim per item. Second pass: challenge. Ask which claims are contradicted by other posts or by official statements, and what the strongest counter-evidence is. Third pass: synthesize. Only now ask for a short summary with confidence labels and open questions.",
+        "Keep the raw passes. When a number turns out to be wrong, you want to see whether the error came from a bad source, a misread post or your own summary."
+      ],
+      "diagram": {
+        "title": "Real-time research loop",
+        "caption": "Collection, challenge and synthesis are separate passes. Collapsing them into one prompt is how a rumor becomes a finding.",
+        "nodes": [
+          { "id": "question", "label": "Define a checkable question", "detail": "entity · event · time window", "kind": "start" },
+          { "id": "scope", "label": "Set sources and recency", "detail": "X posts · web · official statements", "kind": "step" },
+          { "id": "collect", "label": "Collect dated items with links", "detail": "timestamp · claim · author", "kind": "step" },
+          { "id": "classify", "label": "Fact, claim or opinion?", "detail": "primary source available?", "kind": "decision" },
+          { "id": "challenge", "label": "Ask for counter-evidence", "detail": "contradictions · corrections · silence", "kind": "step" },
+          { "id": "verify", "label": "Trace key numbers to a primary source", "detail": "filing · status page · official post", "kind": "decision" },
+          { "id": "synthesize", "label": "Write the brief with confidence labels", "detail": "verified · likely · unknown", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "question", "to": "scope" },
+          { "from": "scope", "to": "collect" },
+          { "from": "collect", "to": "classify" },
+          { "from": "classify", "to": "challenge", "label": "needs checking" },
+          { "from": "challenge", "to": "verify" },
+          { "from": "verify", "to": "synthesize", "label": "traced" },
+          { "from": "verify", "to": "collect", "label": "untraceable, gather more" }
+        ]
+      }
+    },
+    {
+      "id": "prompting",
+      "heading": "Prompting for Live Evidence",
+      "paragraphs": [
+        "Always specify time, source and format. 'Search X posts from the last 48 hours about the pricing change. For each, give the date, the author's handle, a link and the exact claim. Then list official statements separately.' That prompt is checkable. 'What do people think about the pricing change?' is not.",
+        "Ask for the shape of the evidence, not just the conclusion: how many distinct posts, whether they share a source, whether any are replies to the same thread, and whether accounts look like real users. Volume on X is cheap to manufacture, and a model summarizing ten reposts may believe it has ten witnesses.",
+        "Use reasoning and deep-search modes for multi-hop questions, and plain search for quick lookups. Deep modes are slower and better at stitching a timeline; they are also more likely to produce a polished narrative, so require inline citations and review them one by one."
+      ],
+      "bullets": [
+        "Pin the window: 'last 24 hours', 'since the announcement on Monday'.",
+        "Name the source hierarchy: official statement, then news, then posts.",
+        "Require links and timestamps for every claim.",
+        "Ask what would falsify the current picture.",
+        "Request a short 'what we do not know' section.",
+        "Re-run the query later: a live picture has a shelf life of hours."
+      ]
+    },
+    {
+      "id": "x-integration",
+      "heading": "X Integration: Thread Summaries, Sentiment and Composition",
+      "paragraphs": [
+        "Inside X, Grok is most useful for compressing a messy thread, explaining why something is trending, translating slang and context, and drafting replies or posts in your voice. It can also read images, which helps when a screenshot is part of the conversation, though you should open the original post before trusting the reading.",
+        "Sentiment analysis is a good use with a caveat: ask for representative quotes with links, not a single score. 'Summarize the main clusters of complaint, with two linked examples each' is far more useful than 'is sentiment positive?'. The first gives you evidence; the second gives you a number with no provenance.",
+        "For composition, keep the check on yourself. Grok can draft a reply that is fluent, confident and wrong about a number in the thread. Quote the source post, check the figure, then write.",
+        "One more X-specific habit: use lists and saved searches instead of one-off queries. If you track a sector, build a list of accounts that actually break news, then ask Grok to summarize that list's last day. It lowers the noise floor and gives you a consistent source set you can compare across days."
+      ]
+    },
+    {
+      "id": "walkthrough",
+      "heading": "Walkthrough: Tracking an Outage While It Happens",
+      "paragraphs": [
+        "Input: at 14:05 UTC your team notices API errors. You ask Grok: 'From 13:30 UTC today, what are developers reporting about errors from this API on X, and what has the provider said officially? Return a timeline with timestamps, links and a one-line claim per item. Separate official statements from user reports.'",
+        "The first output gives you a rough timeline: scattered reports at 13:40, a status-page update at 14:02, a spike of replies at 14:10. The useful next prompt is adversarial: 'Which items are contradicted or unconfirmed? For each number, say who reported it and whether a primary source exists.' You will often find that a widely shared error code came from one screenshot.",
+        "Output: a timeline with three tiers, verified (status page), reported (multiple independent developers with links) and unconfirmed (single post). Send that to your team, then re-run the search in 30 minutes. The second run is where Grok earns its keep, because the situation really did change."
+      ]
+    },
+    {
+      "id": "verification",
+      "heading": "Verification and the Mistakes That Bite",
+      "paragraphs": [
+        "The failure mode of live research is mistaking freshness for truth. A post can be recent, specific, confident and completely wrong, and a model summarizing a cluster of such posts will produce a confident report. Your only defense is the source trail: date, link, author, and a primary document for anything that matters.",
+        "Watch for the usual distortions: engagement as a proxy for prevalence, coordinated posts that look organic, screenshots stripped of context, deleted posts that survive in summaries, and answers that quietly mix yesterday's news into today's timeline. Ask about each explicitly when the stakes are high.",
+        "A practical stopping rule: when three independent sources, at least one primary, agree on a number and no credible source contradicts it, you can label it verified. Anything less stays 'reported' or 'unknown'. Write those labels into the brief itself so a reader knows which sentences to trust."
+      ],
+      "table": {
+        "headers": ["Tool", "Strongest at", "Pick it when"],
+        "rows": [
+          ["Grok", "Live X posts, breaking events, public reaction", "The situation is changing hour by hour"],
+          ["Perplexity", "Cited web research with source lists", "You need a sourced answer on a stable topic"],
+          ["ChatGPT", "General analysis, files, data work", "You have documents to process, not a live event"],
+          ["Gemini", "Workspace context and long multimodal inputs", "The evidence lives in Gmail, Docs and Drive"]
+        ]
+      }
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is Grok free?",
+      "answer": "There are free tiers with limits, paid subscriptions on X and at grok.com, and API pricing for developers. The lineup changes often, so check x.ai for current plans."
+    },
+    {
+      "question": "Can Grok search the web, or only X?",
+      "answer": "Grok can search both the web and X, but what is enabled depends on the surface, plan and mode. Say explicitly which source should count as primary in your prompt."
+    },
+    {
+      "question": "How do I stop it from hallucinating links?",
+      "answer": "You cannot fully. Ask for links inline, spot-check every important one, and mark any claim without a working link as unverified. Cross-check numbers against a primary source before repeating them."
+    },
+    {
+      "question": "Is Grok good for academic research?",
+      "answer": "It can be useful for finding recent discussion and preprints, but it is not a substitute for a literature database. For papers and citations, use a dedicated research index and verify each DOI or publisher link."
+    }
+  ],
+  "references": [
+    { "title": "Grok", "url": "https://grok.com/", "publisher": "xAI" },
+    { "title": "xAI", "url": "https://x.ai/", "publisher": "xAI" },
+    { "title": "xAI API Documentation", "url": "https://docs.x.ai/", "publisher": "xAI" },
+    { "title": "X Help Center", "url": "https://help.x.com/", "publisher": "X" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

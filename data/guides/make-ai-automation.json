@@ -1,0 +1,159 @@
+{
+  "id": "guide-make-ai-automation",
+  "slug": "make-ai-automation",
+  "title": "How to Use Make.com with AI Steps",
+  "excerpt": "How to add AI to Make.com scenarios: modules, bundles and operations, routers and filters, native AI steps versus HTTP calls to a model API, a lead-enrichment build, and cost control.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-10-08T09:00:00.000Z",
+  "updatedAt": "2026-10-08T09:00:00.000Z",
+  "readingTimeMin": 11,
+  "coverImage": "/images/blog/guide-make-ai-automation.svg",
+  "coverAlt": "Make.com scenario with a trigger module, a router splitting into AI and enrichment branches, and an aggregator",
+  "keywords": [
+    "Make.com AI",
+    "Make automation AI steps",
+    "Make scenario tutorial",
+    "AI workflow automation",
+    "Make.com operations"
+  ],
+  "highlights": [
+    "Make bills by operations, not runs: each module execution per bundle counts, so a loop over 100 rows with six modules is 600 operations, not one.",
+    "Use native AI modules for quick drafting and classification, but call a model API over HTTP when you need control over model choice, temperature, JSON mode or token cost.",
+    "A router with filters is the control-flow primitive: build one branch per outcome and always give the fallback branch no filter so nothing silently disappears.",
+    "Aggregators are how you keep AI costs sane: batch 20 rows into one prompt instead of making 20 model calls, then split the structured answer back into items.",
+    "Error handlers should be deliberate: Break to retry with incomplete executions, Resume to continue with a fallback value, Rollback to undo partial writes, Ignore only for truly optional modules."
+  ],
+  "bodyParagraphs": [
+    "Make.com, formerly Integromat, is a visual automation platform where a scenario is a chain of modules. Each module does one thing: watch a mailbox, read a spreadsheet row, call an API, parse JSON, send a message. Between them you branch with routers, filter with conditions and reshape data with aggregators. AI fits naturally as another set of modules, but the cost model and the data model are what separate a working scenario from an expensive one.",
+    "This guide covers the mental model, a first scenario, the two ways to add AI (native modules versus an HTTP call to a model API), routers and aggregators, a lead-enrichment example, operations and error handling, and how Make compares with n8n and Zapier."
+  ],
+  "sections": [
+    {
+      "id": "mental-model",
+      "heading": "The Mental Model: Scenarios, Bundles and Operations",
+      "paragraphs": [
+        "A scenario starts with a trigger and runs modules in order. Data moves as bundles: a search module that finds 25 rows emits 25 bundles, and every downstream module processes each bundle separately unless you aggregate them first. That fan-out is Make's defining behavior; most confusing scenarios are really a bundling problem.",
+        "Operations are the billing unit. Each module execution on each bundle counts as one operation, so a 25-bundle loop through four modules costs 100 operations. AI modules are often priced at more than one operation per call, and an HTTP request to a model API costs operations only for the HTTP module but real money for the tokens. Track both."
+      ],
+      "bullets": [
+        "Scenario = the workflow; modules = the steps.",
+        "Bundle = one item of data flowing through; operations = billing units per module per bundle.",
+        "Router = branch into parallel paths; filter = condition on a path.",
+        "Aggregator = collapse many bundles into one array; iterator = expand an array back into bundles.",
+        "Scheduling interval decides how often a scenario can run, from minutes to days."
+      ]
+    },
+    {
+      "id": "setup",
+      "heading": "Setup: Connections, Scheduling and a First Scenario",
+      "paragraphs": [
+        "Create a scenario from a blank blueprint, add a trigger (Webhook, Gmail, Google Sheets, or a schedule), then add modules by clicking the plus on the path. Each app asks for a connection: authorize it once, give it a descriptive name such as Gmail Support (read-only), and reuse it. Connections are where most security mistakes happen, so scope them per mailbox or per project rather than using one admin account everywhere.",
+        "Run the scenario once with Run once to see real bundles, then inspect each module's input and output. The output panel is the ground truth for the expressions you will write downstream. When the shape is right, enable scheduling and set the interval conservatively; a scenario that polls every minute burns operations even when nothing happened, depending on the app.",
+        "Use folders and blueprints deliberately: export a blueprint before a risky edit, and keep a staging scenario next to production. Make has no true version control inside the editor, so the blueprint file is your rollback."
+      ]
+    },
+    {
+      "id": "ai-steps",
+      "heading": "Adding AI Steps: Native Modules vs HTTP",
+      "paragraphs": [
+        "Make offers AI modules and AI agents for drafting text, classifying input, extracting structured data and chatting with tools. They are the fastest path: connect a provider, write a prompt, map fields. Use them for low-stakes transforms such as summarizing a ticket or tagging a message, and check which model and settings sit behind the module before you trust it with anything important.",
+        "The HTTP module gives you full control. You send a POST to the provider's chat completions endpoint with your own model, temperature, max tokens and JSON mode, then parse the response with a Parse JSON module. This is worth the extra setup when you need a specific model, reproducible settings, structured output or per-call token accounting.",
+        "Whichever route you choose, keep prompts in one place. Put them in a Data Store, a Google Doc or scenario variables instead of scattering them across modules, so you can change wording without hunting through a canvas."
+      ],
+      "code": {
+        "language": "json",
+        "filename": "http-module-body.json",
+        "snippet": "{\n  \"model\": \"<your-model-id>\",\n  \"temperature\": 0.2,\n  \"max_tokens\": 500,\n  \"response_format\": { \"type\": \"json_object\" },\n  \"messages\": [\n    { \"role\": \"system\", \"content\": \"Classify the lead. Return JSON: {tier, reason, next_action}.\" },\n    { \"role\": \"user\", \"content\": \"{{1.company}} - {{1.notes}}\" }\n  ]\n}"
+      }
+    },
+    {
+      "id": "routers",
+      "heading": "Routers, Filters and Aggregators",
+      "paragraphs": [
+        "A router splits the flow into parallel branches. Each branch can carry a filter, a condition such as `{{1.score}} > 80` or `{{1.category}} = \"billing\"`. Branches without a filter always run, which is what you want for a fallback path but not for three branches that should be mutually exclusive. Order matters: put the specific filters first and the catch-all last.",
+        "Aggregators solve the opposite problem: they take many bundles and produce one. Use a Text Aggregator to build a single prompt from 20 rows, an Array Aggregator to collect IDs before one bulk API call, or a JSON aggregator to assemble a payload. Then send one AI call instead of twenty, parse the answer, and use an Iterator to fan the structured result back into bundles.",
+        "This batching pattern is the most important cost lever in AI scenarios. Twenty small calls cost twenty times the overhead and often produce worse answers than one prompt with the full context, as long as you stay within the context window and validate the output schema."
+      ]
+    },
+    {
+      "id": "worked-example",
+      "heading": "Worked Example: Lead Enrichment and Outreach Drafts",
+      "paragraphs": [
+        "Goal: when a form submission arrives, enrich the company, score the lead, draft a personalized first email and push high-value leads to a human for review. Trigger: Webhook. Step 1: HTTP call to your enrichment provider, then Parse JSON. Step 2: an AI HTTP call that returns `{tier, reason, hook}` as JSON, with the company summary and the form notes as input. Step 3: a router sends tier A to a draft-and-review branch and tier B to a nurture list. Step 4: in the review branch, an AI call writes a three-sentence email using the hook, then creates a Gmail draft and posts to Slack with the draft link.",
+        "The failure points are predictable: enrichment returns 404 for small companies, the model wraps JSON in markdown fences, and the Slack message is sent twice when the scenario retries. Handle each explicitly: an error handler on enrichment that resumes with a default object, a Parse JSON module with a fallback, and an idempotency key stored in a Data Store before the Slack call.",
+        "Keep a sample of real inputs and outputs in a test sheet. After any prompt or model change, run the scenario against the samples and diff the outputs before enabling it for live traffic."
+      ],
+      "diagram": {
+        "title": "Lead enrichment scenario with a quality router",
+        "caption": "The router is the decision point. The fallback branch has no filter, and the human review step sits before any outbound send.",
+        "nodes": [
+          { "id": "webhook", "label": "Form webhook", "detail": "name · company · notes", "kind": "start" },
+          { "id": "enrich", "label": "Enrich company", "detail": "HTTP + Parse JSON", "kind": "step" },
+          { "id": "score", "label": "AI score and hook", "detail": "JSON output · tier", "kind": "step" },
+          { "id": "router", "label": "Tier A?", "detail": "router with filter", "kind": "decision" },
+          { "id": "draft", "label": "Draft email", "detail": "AI + Gmail draft", "kind": "step" },
+          { "id": "review", "label": "Human review in Slack", "detail": "approve before send", "kind": "step" },
+          { "id": "nurture", "label": "Add to nurture list", "detail": "fallback branch", "kind": "end" },
+          { "id": "log", "label": "Log to sheet", "detail": "tokens · tier · timestamp", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "webhook", "to": "enrich" },
+          { "from": "enrich", "to": "score" },
+          { "from": "score", "to": "router" },
+          { "from": "router", "to": "draft", "label": "tier A" },
+          { "from": "router", "to": "nurture", "label": "tier B" },
+          { "from": "draft", "to": "review" },
+          { "from": "review", "to": "log" },
+          { "from": "nurture", "to": "log" }
+        ]
+      }
+    },
+    {
+      "id": "operations-and-errors",
+      "heading": "Operations, Error Handling and Cost Control",
+      "paragraphs": [
+        "Error handlers are attached per module and should be intentional. Break stops the scenario and stores an incomplete execution you can retry after fixing the cause. Resume continues with a fallback value. Rollback undoes changes made earlier in the same transaction, which is what you want when a later write fails. Ignore skips the error and is only appropriate for genuinely optional modules such as an analytics ping.",
+        "For cost, watch three numbers: operations per run, model tokens per run, and runs per day. Reduce operations by aggregating before loops and by filtering at the trigger when the app supports it. Reduce tokens by trimming context, capping max tokens and using a cheaper model for classification. Reduce runs by using webhooks instead of polling where possible.",
+        "Make's execution log keeps inputs and outputs for a limited window, and that data may contain personal information. Set a retention habit, avoid logging full prompts with customer data to Slack, and redact before sharing a scenario bundle with support."
+      ],
+      "table": {
+        "headers": ["Platform", "Strengths", "Tradeoffs"],
+        "rows": [
+          ["Make.com", "Visual branching, huge connector library, AI modules, fast to prototype", "Operations pricing; complex scenarios become hard to read"],
+          ["n8n", "Self-hostable, code nodes, strong AI agent primitives", "You operate it: upgrades, backups, security"],
+          ["Zapier", "Simplest two-app automations, broad adoption", "Cost at volume; less control over data flow"],
+          ["Custom code", "Latency, scale, testability, exact logic", "You build integrations, retries and UI yourself"]
+        ]
+      }
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How do AI modules count toward Make operations?",
+      "answer": "AI calls typically consume more than one operation per run, and the exact cost depends on the module and your plan. An HTTP call to a model API counts as one HTTP operation plus whatever the provider charges for tokens, so compare both dimensions before choosing an approach."
+    },
+    {
+      "question": "Can Make connect to any LLM?",
+      "answer": "If the provider exposes an HTTP API, yes: use the HTTP module with the provider's endpoint, headers and JSON body, then Parse JSON the response. Native AI modules only cover the providers Make has integrated."
+    },
+    {
+      "question": "How do I stop a scenario from sending duplicate emails?",
+      "answer": "Add an idempotency check before the send: store the record ID in a Data Store, search for it first, and skip if it already exists. Error handlers that resume or retry can otherwise re-run the outbound module."
+    },
+    {
+      "question": "How many operations does a loop use?",
+      "answer": "Every module inside the loop runs once per bundle, so operations equal modules multiplied by bundles (plus the iterator and aggregator). Batch rows into one prompt when you can, and filter before the loop rather than inside it."
+    }
+  ],
+  "references": [
+    { "title": "Make Help Center", "url": "https://www.make.com/en/help", "publisher": "Make" },
+    { "title": "Make", "url": "https://www.make.com/en", "publisher": "Make" },
+    { "title": "OpenAI API Documentation", "url": "https://platform.openai.com/docs/", "publisher": "OpenAI" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

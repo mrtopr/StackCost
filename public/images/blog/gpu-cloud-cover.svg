@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" fill="none">
+  <rect width="1200" height="520" fill="#f7f3eb"/>
+  <g stroke="#e5dccb" stroke-width="1">
+    <path d="M0 65h1200M0 130h1200M0 195h1200M0 260h1200M0 325h1200M0 390h1200M0 455h1200"/>
+    <path d="M100 0v520M200 0v520M300 0v520M400 0v520M500 0v520M600 0v520M700 0v520M800 0v520M900 0v520M1000 0v520M1100 0v520"/>
+  </g>
+  <rect x="48" y="42" width="220" height="34" rx="17" fill="#e6f2ea" stroke="#14532d" stroke-opacity="0.25"/>
+  <text x="158" y="64" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700" fill="#14532d">CLOUD GPU COMPUTE</text>
+  <text x="48" y="114" font-family="Georgia, serif" font-size="32" font-weight="700" fill="#181715">Cloud GPU Rental, VRAM Sizing &amp; Break-Even Math</text>
+  <text x="48" y="144" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" fill="#5c574d">H100 · H200 · MI300X · B200 · RTX 5090 — On-Demand vs. Spot vs. Hosted APIs</text>
+
+  <rect x="48" y="188" width="1104" height="270" rx="18" fill="#fffdf8" stroke="#14532d" stroke-width="2"/>
+  <rect x="84" y="340" width="180" height="84" rx="10" fill="#e6f2ea" stroke="#14532d"/>
+  <text x="174" y="376" text-anchor="middle" font-family="ui-monospace, monospace" font-size="14" font-weight="700" fill="#14532d">24–32 GB VRAM</text>
+  <text x="174" y="400" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#37352f">RTX 4090 / 5090 · $0.34+</text>
+
+  <rect x="296" y="302" width="180" height="122" rx="10" fill="#e6f2ea" stroke="#14532d"/>
+  <text x="386" y="346" text-anchor="middle" font-family="ui-monospace, monospace" font-size="14" font-weight="700" fill="#14532d">48 GB VRAM</text>
+  <text x="386" y="372" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#37352f">L40S · $0.79/hr</text>
+
+  <rect x="508" y="256" width="180" height="168" rx="10" fill="#fef3c7" stroke="#b45309"/>
+  <text x="598" y="310" text-anchor="middle" font-family="ui-monospace, monospace" font-size="14" font-weight="700" fill="#92400e">80 GB VRAM</text>
+  <text x="598" y="336" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#78350f">A100 / H100 · $1.39+</text>
+
+  <rect x="720" y="220" width="180" height="204" rx="10" fill="#faf6ee" stroke="#0f766e"/>
+  <text x="810" y="280" text-anchor="middle" font-family="ui-monospace, monospace" font-size="14" font-weight="700" fill="#0f766e">141 GB HBM3e</text>
+  <text x="810" y="306" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#37352f">H200 · $3.49/hr</text>
+
+  <rect x="932" y="206" width="180" height="218" rx="10" fill="#14532d"/>
+  <text x="1022" y="270" text-anchor="middle" font-family="ui-monospace, monospace" font-size="14" font-weight="700" fill="#fffdf8">192 GB HBM3e</text>
+  <text x="1022" y="296" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#e6f2ea">MI300X / B200 · $2.49+</text>
+</svg>

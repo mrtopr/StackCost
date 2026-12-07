@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" fill="none">
+  <rect width="1200" height="520" fill="#f7f3eb"/>
+  <g stroke="#e5dccb" stroke-width="1">
+    <path d="M0 65h1200M0 130h1200M0 195h1200M0 260h1200M0 325h1200M0 390h1200M0 455h1200"/>
+    <path d="M100 0v520M200 0v520M300 0v520M400 0v520M500 0v520M600 0v520M700 0v520M800 0v520M900 0v520M1000 0v520M1100 0v520"/>
+  </g>
+  <rect x="48" y="36" width="210" height="34" rx="17" fill="#e6f2ea" stroke="#14532d" stroke-opacity="0.25"/>
+  <text x="153" y="58" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700" fill="#14532d">DATABASES &amp; RAG</text>
+  <text x="48" y="106" font-family="Georgia, serif" font-size="30" font-weight="700" fill="#181715">PostgreSQL Index Architecture: B-Tree vs. GIN vs. HNSW</text>
+  <text x="48" y="132" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" fill="#5c574d">Selecting the Right Access Method · Query Planner Costing · EXPLAIN (ANALYZE, BUFFERS)</text>
+
+  <!-- B-Tree Card -->
+  <rect x="48" y="170" width="348" height="296" rx="18" fill="#fffdf8" stroke="#14532d" stroke-width="2"/>
+  <text x="72" y="206" font-family="ui-sans-serif, system-ui, sans-serif" font-size="18" font-weight="700" fill="#14532d">1. B-Tree Index</text>
+  <text x="72" y="228" font-family="ui-monospace, monospace" font-size="12" fill="#5c574d">USING btree (col)</text>
+  <rect x="178" y="250" width="88" height="28" rx="6" fill="#e6f2ea" stroke="#14532d"/>
+  <text x="222" y="268" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#14532d">Root</text>
+  <line x1="202" y1="278" x2="132" y2="306" stroke="#14532d" stroke-width="1.5"/>
+  <line x1="242" y1="278" x2="312" y2="306" stroke="#14532d" stroke-width="1.5"/>
+  <rect x="84" y="306" width="96" height="26" rx="6" fill="#faf6ee" stroke="#cfc6b4"/>
+  <text x="132" y="323" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#181715">A - M</text>
+  <rect x="264" y="306" width="96" height="26" rx="6" fill="#faf6ee" stroke="#cfc6b4"/>
+  <text x="312" y="323" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#181715">N - Z</text>
+  <text x="72" y="370" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700" fill="#181715">Best For:</text>
+  <text x="72" y="392" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#4a463f">• Equality (=) and Ranges (&lt;, &gt;, BETWEEN)</text>
+  <text x="72" y="412" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#4a463f">• Pre-sorted ORDER BY &amp; Prefix LIKE</text>
+  <text x="72" y="438" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#14532d">Signature: Index Scan / Index Only Scan</text>
+
+  <!-- GIN Card -->
+  <rect x="426" y="170" width="348" height="296" rx="18" fill="#fffdf8" stroke="#b45309" stroke-width="2"/>
+  <text x="450" y="206" font-family="ui-sans-serif, system-ui, sans-serif" font-size="18" font-weight="700" fill="#b45309">2. GIN Inverted Index</text>
+  <text x="450" y="228" font-family="ui-monospace, monospace" font-size="12" fill="#5c574d">USING gin (payload jsonb_path_ops)</text>
+  <rect x="454" y="254" width="110" height="26" rx="6" fill="#fef3c7" stroke="#b45309"/>
+  <text x="509" y="271" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#92400e">"plan":"pro"</text>
+  <line x1="564" y1="267" x2="610" y2="267" stroke="#b45309" stroke-width="1.5"/>
+  <rect x="610" y="254" width="136" height="26" rx="6" fill="#faf6ee" stroke="#cfc6b4"/>
+  <text x="678" y="271" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#181715">TIDs [12, 48, 91]</text>
+  <rect x="454" y="296" width="110" height="26" rx="6" fill="#fef3c7" stroke="#b45309"/>
+  <text x="509" y="313" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#92400e">tsvector</text>
+  <line x1="564" y1="309" x2="610" y2="309" stroke="#b45309" stroke-width="1.5"/>
+  <rect x="610" y="296" width="136" height="26" rx="6" fill="#faf6ee" stroke="#cfc6b4"/>
+  <text x="678" y="313" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#181715">TIDs [4, 12, 77]</text>
+  <text x="450" y="370" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700" fill="#181715">Best For:</text>
+  <text x="450" y="392" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#4a463f">• JSONB containment (@&gt;) &amp; Arrays</text>
+  <text x="450" y="412" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#4a463f">• Full-Text Search (to_tsvector / @@)</text>
+  <text x="450" y="438" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#b45309">Signature: Bitmap Index + Heap Scan</text>
+
+  <!-- HNSW Card -->
+  <rect x="804" y="170" width="348" height="296" rx="18" fill="#fffdf8" stroke="#0f766e" stroke-width="2"/>
+  <text x="828" y="206" font-family="ui-sans-serif, system-ui, sans-serif" font-size="18" font-weight="700" fill="#0f766e">3. HNSW Vector Graph</text>
+  <text x="828" y="228" font-family="ui-monospace, monospace" font-size="12" fill="#5c574d">USING hnsw (vec vector_cosine_ops)</text>
+  <rect x="832" y="250" width="292" height="82" rx="10" fill="#faf6ee" stroke="#cfc6b4"/>
+  <circle cx="876" cy="274" r="9" fill="#0f766e"/>
+  <circle cx="980" cy="270" r="9" fill="#0f766e"/>
+  <circle cx="1080" cy="276" r="9" fill="#0f766e"/>
+  <line x1="885" y1="274" x2="971" y2="270" stroke="#0f766e" stroke-width="2"/>
+  <line x1="989" y1="270" x2="1071" y2="276" stroke="#0f766e" stroke-width="2"/>
+  <circle cx="912" cy="312" r="7" fill="#14532d"/>
+  <circle cx="964" cy="314" r="7" fill="#14532d"/>
+  <circle cx="1032" cy="310" r="7" fill="#14532d"/>
+  <line x1="980" y1="279" x2="964" y2="307" stroke="#14532d" stroke-width="1.5" stroke-dasharray="3 3"/>
+  <line x1="919" y1="312" x2="957" y2="314" stroke="#14532d" stroke-width="1.5"/>
+  <line x1="971" y1="314" x2="1025" y2="310" stroke="#14532d" stroke-width="1.5"/>
+  <text x="828" y="370" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700" fill="#181715">Best For:</text>
+  <text x="828" y="392" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#4a463f">• RAG semantic embeddings (&lt;=&gt;)</text>
+  <text x="828" y="412" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#4a463f">• Tuned via m, ef_construction, ef_search</text>
+  <text x="828" y="438" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#0f766e">Signature: Index Scan + Hybrid RRF</text>
+</svg>

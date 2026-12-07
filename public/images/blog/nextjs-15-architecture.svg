@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" fill="none">
+  <rect width="1200" height="520" fill="#f7f3eb"/>
+  <g stroke="#e5dccb" stroke-width="1">
+    <path d="M0 65h1200M0 130h1200M0 195h1200M0 260h1200M0 325h1200M0 390h1200M0 455h1200"/>
+    <path d="M100 0v520M200 0v520M300 0v520M400 0v520M500 0v520M600 0v520M700 0v520M800 0v520M900 0v520M1000 0v520M1100 0v520"/>
+  </g>
+  <rect x="48" y="36" width="185" height="34" rx="17" fill="#e6f2ea" stroke="#14532d" stroke-opacity="0.25"/>
+  <text x="140" y="58" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700" fill="#14532d">WEB &amp; SYSTEMS</text>
+  <text x="48" y="106" font-family="Georgia, serif" font-size="30" font-weight="700" fill="#181715">Next.js 15 App Router Request &amp; Mutation Lifecycle</text>
+  <text x="48" y="132" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" fill="#5c574d">Uncached-by-Default Fetch · Single-Flight Server Actions · Suspense Streaming SSR</text>
+
+  <!-- Browser Column -->
+  <rect x="48" y="176" width="270" height="288" rx="16" fill="#fffdf8" stroke="#cfc6b4" stroke-width="2"/>
+  <text x="183" y="208" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700" fill="#181715">Client &amp; Router</text>
+  <rect x="72" y="228" width="222" height="58" rx="10" fill="#faf6ee" stroke="#d6ccb9"/>
+  <text x="183" y="253" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700" fill="#14532d">Immediate Shell Render</text>
+  <text x="183" y="272" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#5c574d">loading.tsx / Suspense</text>
+  <rect x="72" y="302" width="222" height="58" rx="10" fill="#faf6ee" stroke="#d6ccb9"/>
+  <text x="183" y="327" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700" fill="#181715">Sequential Action Queue</text>
+  <text x="183" y="346" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#5c574d">useActionState / 1-at-a-time</text>
+  <rect x="72" y="376" width="222" height="62" rx="10" fill="#e6f2ea" stroke="#14532d"/>
+  <text x="183" y="402" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700" fill="#14532d">Dynamic Router Cache</text>
+  <text x="183" y="421" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#37352f">staleTime = 0 (Next 15)</text>
+
+  <!-- Arrows -->
+  <line x1="318" y1="258" x2="412" y2="258" stroke="#14532d" stroke-width="2.5"/>
+  <polygon points="412,258 400,252 400,264" fill="#14532d"/>
+  <line x1="412" y1="336" x2="318" y2="336" stroke="#b45309" stroke-width="2.5"/>
+  <polygon points="318,336 330,330 330,342" fill="#b45309"/>
+  <text x="365" y="246" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#14532d">POST Action</text>
+  <text x="365" y="356" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#92400e">RSC Stream</text>
+
+  <!-- Server Execution -->
+  <rect x="418" y="176" width="380" height="288" rx="16" fill="#fffdf8" stroke="#14532d" stroke-width="2"/>
+  <text x="608" y="208" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700" fill="#14532d">Next.js 15 Server Runtime</text>
+  <rect x="442" y="228" width="332" height="62" rx="10" fill="#e6f2ea" stroke="#14532d"/>
+  <text x="608" y="254" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700" fill="#14532d">1. Execute 'use server' Mutation</text>
+  <text x="608" y="274" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#37352f">Validate input · Auth check · DB write</text>
+
+  <rect x="442" y="306" width="332" height="62" rx="10" fill="#fef9ec" stroke="#b45309"/>
+  <text x="608" y="332" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700" fill="#92400e">2. Explicit Cache Invalidation</text>
+  <text x="608" y="352" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#78350f">revalidateTag() / revalidatePath()</text>
+
+  <rect x="442" y="384" width="332" height="58" rx="10" fill="#faf6ee" stroke="#cfc6b4"/>
+  <text x="608" y="409" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700" fill="#181715">3. Single-Flight RSC Re-render</text>
+  <text x="608" y="428" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#5c574d">Return action result + updated tree</text>
+
+  <!-- Data Cache Column -->
+  <line x1="798" y1="258" x2="862" y2="258" stroke="#14532d" stroke-width="2"/>
+  <line x1="798" y1="336" x2="862" y2="336" stroke="#b45309" stroke-width="2"/>
+  <rect x="868" y="176" width="280" height="132" rx="16" fill="#fffdf8" stroke="#cfc6b4" stroke-width="2"/>
+  <text x="1008" y="210" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="700" fill="#181715">Fetch Caching Defaults</text>
+  <text x="890" y="242" font-family="ui-monospace, monospace" font-size="12" fill="#14532d">fetch() → no-store (default)</text>
+  <text x="890" y="266" font-family="ui-monospace, monospace" font-size="12" fill="#37352f">GET Route → dynamic (default)</text>
+  <text x="890" y="290" font-family="ui-monospace, monospace" font-size="12" fill="#92400e">Opt-in → force-cache + tags</text>
+
+  <rect x="868" y="328" width="280" height="136" rx="16" fill="#fffdf8" stroke="#cfc6b4" stroke-width="2"/>
+  <text x="1008" y="362" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="700" fill="#181715">Streaming Boundaries</text>
+  <text x="890" y="394" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#37352f">• Fast TTFB for layout &amp; hero</text>
+  <text x="890" y="418" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#37352f">• Parallel Suspense chunks</text>
+  <text x="890" y="442" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#37352f">• Zero client bundle bloat</text>
+</svg>

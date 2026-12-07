@@ -1,0 +1,172 @@
+{
+  "id": "guide-few-shot-prompting-guide",
+  "slug": "few-shot-prompting-guide",
+  "title": "Few-Shot Prompting: Teach by Example",
+  "excerpt": "How to choose, format and order examples so a model learns your task from the prompt: label balance, hard cases, delimiters, a worked extraction example and when few-shot makes things worse.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-11-07T09:00:00.000Z",
+  "updatedAt": "2026-11-07T09:00:00.000Z",
+  "readingTimeMin": 8,
+  "coverImage": "/images/blog/guide-few-shot-prompting-guide.svg",
+  "coverAlt": "Example cards feeding a pattern into a model prompt",
+  "keywords": [
+    "few-shot prompting",
+    "in-context learning",
+    "prompt examples",
+    "multishot prompting",
+    "LLM classification"
+  ],
+  "highlights": [
+    "Few-shot examples teach format, label semantics, tone and decision boundaries; they do not reliably teach new facts or new skills.",
+    "Three to eight well-chosen examples cover most tasks. Add more only when a specific failure shows you what is missing.",
+    "Label balance and ordering matter: models over-weight the most recent example and over-predict the majority label.",
+    "Include at least one hard case and one fallback case, or the model learns that every input is clean and answerable.",
+    "Test against zero-shot on held-out inputs; if examples do not beat instructions, drop them and save the tokens."
+  ],
+  "bodyParagraphs": [
+    "Few-shot prompting means putting a handful of worked examples in the prompt before the real input. The model sees input-output pairs and continues the pattern. This is in-context learning: no weights change and nothing is stored after the call. What the examples teach is mostly format, label semantics, tone and decision boundaries, plus a surprising amount about which details you consider relevant.",
+    "It does not reliably teach new facts or new skills. If the model has never seen a domain, examples may help it imitate the shape of an answer while getting the substance wrong. That is why few-shot works best for tasks the model can already do in principle: classification, extraction, rewriting, formatting and style matching.",
+    "The practical question is not 'should I use examples' but 'what is the cheapest evidence that pins down the task'. Sometimes it is three examples. Sometimes it is a schema and one sentence."
+  ],
+  "sections": [
+    {
+      "id": "what-few-shot-does",
+      "heading": "What Few-Shot Prompting Actually Does",
+      "paragraphs": [
+        "A demonstration is a compressed instruction. When you show an email and its extracted JSON, you communicate the field names, the date format, how to handle missing values, and the level of detail you expect, all at once. Prose would need a page to say the same thing less precisely.",
+        "The model is pattern-matching, not learning. It conditions on the examples for this call and forgets them afterwards. That has two consequences. First, consistency between examples matters more than their number, because the model will average over whatever you show. Second, examples are a runtime cost: every call pays for them, so a smaller set that works is always better than a larger set that also works.",
+        "Examples also set the implicit bar for length and specificity. Show a two-sentence answer and you will get two-sentence answers, even when the input deserves ten. If length should vary, vary it in the examples and say so in the instructions. Otherwise the model will treat the examples as a house style."
+      ]
+    },
+    {
+      "id": "choosing-examples",
+      "heading": "Choosing Examples: Quality Beats Quantity",
+      "paragraphs": [
+        "Three to eight examples cover most tasks. More helps when you have many classes or subtle boundaries, but every example costs prompt tokens and adds another pattern the model may over-weight. Start small, then add only the examples that fix observed failures.",
+        "Select for coverage, not convenience. Include every label at least once, balance classes so the majority label does not dominate, and deliberately include the hard cases: ambiguous inputs, missing fields, near-misses and one input that should trigger the fallback. If you only show clean examples, the model learns that everything is clean.",
+        "Audit labels ruthlessly. A single mislabeled example teaches the wrong boundary and is worse than no example, because the model treats demonstrations as ground truth. Near-duplicates are also a waste: five variations of the same email teach less than five genuinely different ones.",
+        "Finally, keep a holdout. If you tune the examples against the same inputs you report results on, you are measuring memorization of your test set. A small holdout you never edit is the only honest signal that the set generalizes."
+      ]
+    },
+    {
+      "id": "format-and-order",
+      "heading": "Format and Ordering: Make the Pattern Obvious",
+      "paragraphs": [
+        "Make each example structurally identical and visually distinct. Use delimiters between examples and inside them, such as <example><input>...</input><output>...</output></example>, or fenced blocks with consistent labels. The goal is that the model can parse the pattern without guessing where one example ends and the next begins.",
+        "Order has a measurable effect. Models tend to over-weight the most recent example, so put your hardest or most representative case last. Shuffle the order and re-run your test set; if accuracy swings, your examples are not balanced enough.",
+        "Match the format you want at inference time exactly. If the real input has a subject line, a timestamp and a body, the examples should too. If the output is JSON, every example output should be valid JSON with the same keys in the same order.",
+        "Finally, test the examples with the real input appended, not in isolation. A set that classifies toy examples perfectly can still fail when the actual document is ten times longer, because the model may anchor on the example length or lose the instruction in the middle. The only meaningful test is the full prompt on held-out production-shaped inputs."
+      ],
+      "diagram": {
+        "title": "Building a few-shot set",
+        "caption": "Examples are test data for the prompt. Rebalance when the held-out results disappoint, and drop the examples if instructions already do the job.",
+        "nodes": [
+          { "id": "collect", "label": "Collect real inputs", "detail": "not synthetic happy paths", "kind": "start" },
+          { "id": "label", "label": "Label and audit examples", "detail": "consistency beats quantity", "kind": "step" },
+          { "id": "normalize", "label": "Normalize format and delimiters", "detail": "same shape as production", "kind": "step" },
+          { "id": "order", "label": "Order for balance and recency", "detail": "hardest case last", "kind": "step" },
+          { "id": "test", "label": "Test on held-out inputs", "detail": "compare with zero-shot", "kind": "step" },
+          { "id": "decide", "label": "Improves over zero-shot?", "detail": "accuracy · format · cost", "kind": "decision" },
+          { "id": "keep", "label": "Keep and version the set", "detail": "tie to prompt version", "kind": "end" },
+          { "id": "drop", "label": "Drop examples, use instructions", "detail": "save the tokens", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "collect", "to": "label" },
+          { "from": "label", "to": "normalize" },
+          { "from": "normalize", "to": "order" },
+          { "from": "order", "to": "test" },
+          { "from": "test", "to": "decide" },
+          { "from": "decide", "to": "keep", "label": "yes" },
+          { "from": "decide", "to": "order", "label": "no: rebalance" },
+          { "from": "decide", "to": "drop", "label": "no: simplify" }
+        ]
+      }
+    },
+    {
+      "id": "worked-example",
+      "heading": "Worked Example: Extracting Fields from Emails",
+      "paragraphs": [
+        "Task: extract company, role, stage and salary range from a recruiter email into JSON. A zero-shot prompt gets the keys right but invents a salary when none is stated. Add four examples: one complete email, one with no salary, one where the salary is a range with equity, and one where the email mentions two roles and the correct output picks the one the recruiter is hiring for.",
+        "The no-salary example is the important one. Its output uses null for salary_range and a short note in a missing_fields array. Without that example the model fills the gap with a plausible number. With it, the model learns that null is an acceptable and expected answer.",
+        "Then test on ten held-out emails, including a forwarded thread and an email written in a different language. If the model still invents salaries, the problem is not the number of examples but the absence of a schema-level constraint: make the field nullable and validate it."
+      ]
+    },
+    {
+      "id": "when-few-shot-hurts",
+      "heading": "When Few-Shot Hurts",
+      "paragraphs": [
+        "Few-shot hurts when examples crowd out the actual input. A 4,000-token prompt of examples leaves less room for a 10,000-token document, and the model may pattern-match on the examples instead of reading the input.",
+        "There is also a subtler failure: examples can make a model overconfident about format while ignoring content. If every example output is a tidy three-bullet summary, the model will produce three bullets even when the input supports only one. Vary the shape where the task allows it, or state explicitly that the output length should follow the content."
+      ],
+      "bullets": [
+        "Examples contain mistakes or stale facts, so the model copies them.",
+        "Examples contradict the written instructions, and the model follows the examples.",
+        "All examples share one label, so the model over-predicts it.",
+        "Examples are near-duplicates: wasted tokens and a false sense of coverage.",
+        "Examples are longer than the real input, so the model mimics their length.",
+        "Examples leak the answer to a reasoning task, so the model shortcuts to the pattern."
+      ]
+    },
+    {
+      "id": "few-shot-vs-alternatives",
+      "heading": "Few-Shot vs the Alternatives",
+      "paragraphs": [
+        "Use few-shot when the shape of the answer is the hard part. Use a schema when the consumer is code. Use fine-tuning when you have hundreds of consistent examples and call volume makes prompt tokens expensive. Use retrieval when the problem is knowledge, not pattern."
+      ],
+      "table": {
+        "headers": ["Approach", "Best when", "Weakness"],
+        "rows": [
+          ["Zero-shot instruction", "The task is common and well described", "Format and edge cases drift"],
+          ["Few-shot", "Format matters, labels are subtle, examples are easy to curate", "Token cost, label bias, example quality risk"],
+          ["Schema / structured output", "A program consumes the result", "Does not teach judgment or tone"],
+          ["Fine-tuning", "High volume, stable task, plentiful examples", "Up-front cost, harder to change, data hygiene"],
+          ["RAG", "The model needs facts, not patterns", "Does not fix format by itself"]
+        ]
+      }
+    },
+    {
+      "id": "checklist",
+      "heading": "A Checklist Before You Ship",
+      "paragraphs": [
+        "Run through this list once per prompt version. It catches the mistakes that are expensive to debug later, when a bad example is buried in a long prompt and the only symptom is a mysterious bias."
+      ],
+      "bullets": [
+        "Every example is correct, consistent and in the exact target format.",
+        "All labels appear, and the distribution is not misleading.",
+        "At least one hard case and one fallback case are included.",
+        "Delimiters make example boundaries unambiguous.",
+        "The final example is representative, not the weirdest one.",
+        "You compared against zero-shot on held-out inputs."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How many few-shot examples should I use?",
+      "answer": "Start with three to five, then add examples only to fix observed failures. More examples cost tokens and can amplify label bias, so re-test the set after every change instead of assuming bigger is better."
+    },
+    {
+      "question": "Does the order of examples matter?",
+      "answer": "Yes. Models tend to over-weight the most recent example, so the last one should be representative. Shuffle the order and measure: if results swing, the set is not balanced."
+    },
+    {
+      "question": "Can few-shot examples contain the answer to my task?",
+      "answer": "Avoid examples that are too similar to the real input, especially for reasoning tasks. The model may copy the example answer instead of doing the work. Keep demonstrations representative but not near-duplicates."
+    },
+    {
+      "question": "Is few-shot better than fine-tuning?",
+      "answer": "It depends on volume and stability. Few-shot iterates in minutes and needs no training data pipeline. Fine-tuning wins when the task is stable, call volume is high, and prompt tokens are a real cost."
+    }
+  ],
+  "references": [
+    { "title": "Prompt Engineering Guide", "url": "https://platform.openai.com/docs/guides/prompt-engineering", "publisher": "OpenAI" },
+    { "title": "Multishot Prompting", "url": "https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/multishot-prompting", "publisher": "Anthropic" },
+    { "title": "Prompting Strategies", "url": "https://ai.google.dev/gemini-api/docs/prompting-strategies", "publisher": "Google" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

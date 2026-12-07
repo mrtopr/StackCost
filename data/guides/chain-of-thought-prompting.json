@@ -1,0 +1,160 @@
+{
+  "id": "guide-chain-of-thought-prompting",
+  "slug": "chain-of-thought-prompting",
+  "title": "Chain-of-Thought Prompting in the Reasoning-Model Era",
+  "excerpt": "When step-by-step reasoning helps, when it is wasted on a reasoning model, and how to verify answers instead of trusting explanations: prompted CoT, self-consistency and a worked pricing question.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-11-08T09:00:00.000Z",
+  "updatedAt": "2026-11-08T09:00:00.000Z",
+  "readingTimeMin": 9,
+  "coverImage": "/images/blog/guide-chain-of-thought-prompting.svg",
+  "coverAlt": "A branching reasoning path converging on a verified answer",
+  "keywords": [
+    "chain-of-thought prompting",
+    "reasoning models",
+    "self-consistency",
+    "extended thinking",
+    "LLM reasoning"
+  ],
+  "highlights": [
+    "Chain-of-thought helps multi-step tasks by writing intermediate results into context; it is not a transcript of how the model actually computed the answer.",
+    "On reasoning models trained to think before answering, an explicit 'think step by step' is usually redundant and sometimes harmful; spend the prompt on the problem and constraints instead.",
+    "Ask for a compact structure: givens, assumptions, computation, check, answer. The check step catches arithmetic slips that a free-form chain misses.",
+    "Use self-consistency for high-stakes answers: sample several reasoning paths and take the majority result; disagreement is a cheap confidence signal.",
+    "Verify with something that is not the model's own prose: run the code, recompute the total, check the citation. The chain proposes; the verifier disposes."
+  ],
+  "bodyParagraphs": [
+    "Chain-of-thought prompting asks a model to produce intermediate steps before a final answer. On multi-step tasks such as arithmetic word problems, symbolic manipulation and commonsense inference, that intermediate text gives the model room to compute rather than guess. The original result was dramatic: on the GSM8K math benchmark, prompting with worked reasoning examples lifted a large model from roughly 18% to roughly 57% accuracy.",
+    "The mechanism is simple. Each token is a chance to condition the next token on more useful intermediate state. The model does not literally think in the human sense, but writing down an intermediate result makes that result available as context for the next step. For tasks that need several dependent operations, that is exactly the help a single forward pass lacks.",
+    "The catch is that the written chain is not an audit log. It is generated text, and it can be wrong, post-hoc rationalized, or right for the wrong reasons. Treat it as scratch paper, not as evidence."
+  ],
+  "sections": [
+    {
+      "id": "what-cot-does",
+      "heading": "What Chain-of-Thought Actually Buys You",
+      "paragraphs": [
+        "The value of a chain is decomposition. A hard question becomes a sequence of easier ones, each answer feeding the next. That is why the technique helps most on tasks with dependencies: multi-digit arithmetic, date reasoning, unit conversion, multi-hop questions over a document, and planning where an early choice constrains later ones.",
+        "It helps least on tasks that are already one step: extraction, classification, rewriting, lookup. There, a chain adds tokens, latency and opportunities to talk yourself into a wrong interpretation. The right amount of reasoning is a property of the task, not a virtue to maximize.",
+        "A useful rule of thumb: if you would need scratch paper to answer, the model probably does too. If you would answer from memory in one breath, a chain mostly adds noise. That rule also tells you what to ask for: the intermediate values you would write down, not a narrative about your thought process."
+      ]
+    },
+    {
+      "id": "two-eras",
+      "heading": "Two Eras: Prompted CoT and Trained Reasoning",
+      "paragraphs": [
+        "In 2022 you had to coax reasoning out of a general model with examples or the phrase 'let's think step by step'. By 2026 many models are trained to reason internally before answering, with the thinking either hidden or returned as a summary. On those models an explicit instruction to think step by step is often redundant, and it can compete with the trained policy while lengthening the answer.",
+        "The practical split: for a reasoning model, spend your prompt on the problem statement, constraints, evidence and desired output format, and let the model decide how much to think. For a non-reasoning model handling a multi-step task, prompted CoT with a worked example is still one of the highest-value techniques available.",
+        "You can tell which situation you are in by testing both on your actual data. Compare accuracy, latency and cost with and without the reasoning instruction. The answer is empirical, not doctrinal.",
+        "Watch the token economics. A reasoning model can spend hundreds or thousands of hidden tokens per request; on a high-volume classification job that is pure waste, while on a one-off migration plan it is cheap insurance. Route by task difficulty instead of sending everything through the most expensive model."
+      ]
+    },
+    {
+      "id": "using-cot",
+      "heading": "How to Use CoT Without Trusting It",
+      "paragraphs": [
+        "Use it deliberately, not by default. First decide whether the task needs multiple dependent steps. If it does, ask for a compact structure rather than a stream of consciousness: restate the givens, list assumptions, compute, check the result against an estimate, then answer. Requiring a check step catches a surprising number of slips because the model has to compare its result with something independent.",
+        "For high-stakes answers, use self-consistency: sample several reasoning paths at a non-zero temperature and take the majority final answer. Agreement across independent paths is a cheap confidence signal. Disagreement tells you to retrieve more evidence, verify with a calculator, or escalate."
+      ],
+      "diagram": {
+        "title": "Reasoning with a verification gate",
+        "caption": "The loop is the point: a failed check sends the model back with new evidence instead of shipping a confident wrong answer.",
+        "nodes": [
+          { "id": "task", "label": "Task arrives", "detail": "question + evidence", "kind": "start" },
+          { "id": "classify", "label": "Needs multi-step reasoning?", "detail": "dependencies · arithmetic · ambiguity", "kind": "decision" },
+          { "id": "direct", "label": "Answer directly", "detail": "lookup · extract · rewrite", "kind": "step" },
+          { "id": "reason", "label": "Reason: givens, assumptions, steps, check", "detail": "compact structure, not a monologue", "kind": "step" },
+          { "id": "verify", "label": "Verify independently", "detail": "calculator · code · source · second sample", "kind": "step" },
+          { "id": "decide", "label": "Answer passes checks?", "detail": "arithmetic · assumptions · citations", "kind": "decision" },
+          { "id": "deliver", "label": "Deliver with confidence", "detail": "answer + assumptions", "kind": "end" },
+          { "id": "escalate", "label": "Escalate or sample again", "detail": "new evidence · human review", "kind": "step" }
+        ],
+        "edges": [
+          { "from": "task", "to": "classify" },
+          { "from": "classify", "to": "direct", "label": "no" },
+          { "from": "classify", "to": "reason", "label": "yes" },
+          { "from": "direct", "to": "deliver" },
+          { "from": "reason", "to": "verify" },
+          { "from": "verify", "to": "decide" },
+          { "from": "decide", "to": "deliver", "label": "pass" },
+          { "from": "decide", "to": "escalate", "label": "fail" },
+          { "from": "escalate", "to": "reason", "label": "retry with new evidence" }
+        ]
+      }
+    },
+    {
+      "id": "when-cot-hurts",
+      "heading": "When Chain-of-Thought Hurts",
+      "paragraphs": [
+        "CoT is not free. It adds latency and output tokens, and on simple tasks it can introduce errors a direct answer would have avoided, because the model talks itself into a wrong interpretation. If the task is a lookup or a one-line transformation, skip it.",
+        "It can also leak. If the chain is shown to users, it may expose internal instructions, retrieved confidential text or speculative claims that were never meant to be read. If the chain is stored, it becomes data with retention and privacy obligations. Decide where reasoning goes before you ship.",
+        "And it can be unfaithful. Models sometimes produce a clean explanation that does not match how they arrived at the answer; research has shown stated rationales changing when an earlier answer is hinted at. That is not a reason to never use CoT. It is a reason to verify outcomes rather than grade explanations."
+      ]
+    },
+    {
+      "id": "worked-example",
+      "heading": "Worked Example: A Pricing Question",
+      "paragraphs": [
+        "Question: a SaaS product costs $49 per seat per month billed annually, or $59 billed monthly. A customer needs 14 seats for 8 months. Is annual billing cheaper, and by how much?",
+        "Reasoning: annual is 49 x 14 = $686 per month; monthly is 59 x 14 = $826 per month; the difference is $140 per month. But annual billing usually requires a 12-month commitment, and the customer needs only 8 months. Eight months at the monthly rate is 826 x 8 = $6,608. Eight months at the annual rate is 686 x 8 = $5,488, but if the contract is 12 months the real cost is 686 x 12 = $8,232. So annual is cheaper per month but more expensive for this customer's actual horizon unless they will use it for a full year.",
+        "That is the value of the chain: it surfaces the assumption, commitment length, that changes the conclusion. A direct answer might have said 'annual is cheaper' and been wrong for the customer. A check step catches the arithmetic; only restating assumptions catches the contract issue."
+      ]
+    },
+    {
+      "id": "patterns",
+      "heading": "Practical Patterns",
+      "paragraphs": [
+        "Match the pattern to the stakes and the model. The table below is the decision rule I use: start at the top, move down only when the task demands it."
+      ],
+      "table": {
+        "headers": ["Approach", "Use when", "Watch out for"],
+        "rows": [
+          ["Direct answer", "Lookup, extraction, simple rewrite", "Silent errors on multi-step tasks"],
+          ["Prompted CoT", "Non-reasoning model, multi-step task, explainability needed", "Verbose output, unfaithful chains"],
+          ["Reasoning model", "Hard planning, math, code, ambiguous analysis", "Latency and cost; do not over-prompt"],
+          ["Self-consistency", "High-stakes answer with a checkable final result", "Cost multiplies by sample count"],
+          ["External verifier", "Arithmetic, code, facts with sources", "The verifier can be wrong too"]
+        ]
+      }
+    },
+    {
+      "id": "verification",
+      "heading": "Verification Beats Explanation",
+      "paragraphs": [
+        "The most reliable pattern is: reason, then verify with something that is not the model's own prose. Run the code. Recompute the total with a calculator. Check the citation against the source. Query the database. The chain proposes; the verifier disposes.",
+        "If you cannot verify automatically, make the reasoning easy to audit: explicit givens, labeled assumptions, and a final answer in a fixed format. Then have a human check the assumptions rather than the arithmetic. Assumptions are where the expensive mistakes live.",
+        "Keep a small regression suite of reasoning tasks with known answers. When you change the model, the prompt or the sampling settings, rerun it. Reasoning quality is the most model-dependent thing you will ship, and it degrades quietly: answers stay fluent while accuracy drifts. Include at least one task where the correct behavior is to say the question is underspecified, and one where the naive reading of the question is a trap. Those two catch more regressions than twenty routine arithmetic problems.",
+        "Finally, record assumptions in the answer itself. A short assumptions line turns an opaque result into something a reviewer can challenge in seconds. The chain is disposable; the assumptions are the part worth keeping."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is 'let's think step by step' still useful?",
+      "answer": "It depends on the model. On reasoning models it is usually redundant. On general models handling multi-step tasks it can still help, but a worked example or a structured reasoning format usually works better than the phrase alone."
+    },
+    {
+      "question": "Should I show the model's reasoning to users?",
+      "answer": "Show a concise summary you have checked, not the raw chain. Raw chains can leak internal context, confuse users, or present an unfaithful rationale as fact."
+    },
+    {
+      "question": "Why does chain-of-thought sometimes reduce accuracy?",
+      "answer": "On simple tasks it adds opportunities to misinterpret the question, and on some models it competes with behavior learned during training. Test with and without it on your own examples."
+    },
+    {
+      "question": "Can I trust the explanation if the answer is correct?",
+      "answer": "Not necessarily. A correct answer can come with a wrong rationale. Verify the result independently and use the chain as a hint about assumptions, not as proof."
+    }
+  ],
+  "references": [
+    { "title": "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models", "url": "https://arxiv.org/abs/2201.11903", "publisher": "arXiv (Wei et al.)" },
+    { "title": "Self-Consistency Improves Chain of Thought Reasoning in Language Models", "url": "https://arxiv.org/abs/2203.11171", "publisher": "arXiv (Wang et al.)" },
+    { "title": "Reasoning Models Guide", "url": "https://platform.openai.com/docs/guides/reasoning", "publisher": "OpenAI" },
+    { "title": "Extended Thinking", "url": "https://docs.anthropic.com/en/docs/build-with-claude/extended-thinking", "publisher": "Anthropic" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

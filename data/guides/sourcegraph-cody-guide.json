@@ -1,0 +1,178 @@
+{
+  "id": "guide-sourcegraph-cody-guide",
+  "slug": "sourcegraph-cody-guide",
+  "title": "How to Use Sourcegraph Cody Across Large Codebases",
+  "excerpt": "Use Sourcegraph Cody on big repositories: curate context with search and @-mentions, choose models per task, write prompts that scale, and keep enterprise deployment secure.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-09-10T09:00:00.000Z",
+  "updatedAt": "2026-09-10T09:00:00.000Z",
+  "readingTimeMin": 8,
+  "coverImage": "/images/blog/guide-sourcegraph-cody-guide.svg",
+  "coverAlt": "Cody across a large codebase cover: search index feeding a context window and answer",
+  "keywords": [
+    "Sourcegraph Cody",
+    "Cody tutorial",
+    "AI coding assistant monorepo",
+    "code search context",
+    "Cody enterprise"
+  ],
+  "highlights": [
+    "Cody's edge is Sourcegraph's code search and code graph: on a large codebase, finding the right context matters more than the model you pick.",
+    "Use @-mentions for repositories, files and symbols instead of pasting code; precise context is what keeps answers grounded at monorepo scale.",
+    "Commands such as explain, document, test and edit are prompts with structure, and the best results come from editing the context before editing the prompt.",
+    "Enterprise deployments can run against a self-hosted Sourcegraph instance with your own model keys, which is what makes it viable for regulated codebases.",
+    "Cody is a context engine with a chat interface, not an autonomous agent: plan on reading the files it cites."
+  ],
+  "bodyParagraphs": [
+    "Sourcegraph Cody is an AI coding assistant designed for the problem that breaks most assistants at scale: a codebase too large to fit in a context window. It draws on Sourcegraph's code search and code graph to find relevant files, symbols and repositories, then feeds a curated context to a language model in your IDE chat. On a ten-file project that is overkill. On a monorepo with thousands of repositories, it is the whole game.",
+    "This guide covers the mental model, setup in VS Code or JetBrains, context curation with @-mentions, prompt and command patterns, a realistic monorepo investigation, enterprise privacy and deployment, pricing, and the mistakes that produce confidently wrong answers. It is written for engineers who work in large, multi-repo codebases and need answers they can verify, not autocomplete for a side project."
+  ],
+  "sections": [
+    {
+      "id": "mental-model",
+      "heading": "The Mental Model: Retrieval First, Generation Second",
+      "paragraphs": [
+        "Cody is a retrieval system wrapped around an LLM. When you ask a question, it can search code, resolve symbols, pull in repositories and rank the results before the model ever sees a token. The quality of the answer is therefore bounded by the quality of the retrieved context. A frontier model with the wrong three files will lose to a mid-tier model with the right ones.",
+        "That reframing changes how you use it. Instead of writing a longer prompt, you narrow the search: name the service, the symbol, the error and the repository. Instead of trusting the first answer, you ask for citations and open them. The tool is strongest when you treat it as a research assistant with a map of the codebase, and weakest when you treat it as an oracle."
+      ],
+      "diagram": {
+        "title": "The Cody answer loop on a large codebase",
+        "caption": "The verification branch is where trust is built. If the cited files do not support the answer, the answer is wrong regardless of how plausible it sounds.",
+        "nodes": [
+          { "id": "question", "label": "Frame the question", "detail": "service · symbol · error · repo", "kind": "start" },
+          { "id": "context", "label": "Curate context", "detail": "@repo · @file · @symbol · search", "kind": "step" },
+          { "id": "generate", "label": "Cody drafts an answer", "detail": "explanation · plan · edit", "kind": "step" },
+          { "id": "citations", "label": "Open the cited files", "detail": "verify claims against code", "kind": "decision" },
+          { "id": "refine", "label": "Refine context or prompt", "detail": "narrow the scope", "kind": "step" },
+          { "id": "act", "label": "Apply the change and test", "detail": "review · run · commit", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "question", "to": "context" },
+          { "from": "context", "to": "generate" },
+          { "from": "generate", "to": "citations" },
+          { "from": "citations", "to": "act", "label": "supported" },
+          { "from": "citations", "to": "refine", "label": "unsupported" },
+          { "from": "refine", "to": "generate" }
+        ]
+      }
+    },
+    {
+      "id": "setup",
+      "heading": "Setup: Extension, Account, Enterprise Instance",
+      "paragraphs": [
+        "Install the Cody extension for VS Code or JetBrains, sign in, and choose the Sourcegraph instance you belong to. Individual accounts use Sourcegraph's hosted service; enterprise accounts point at a self-hosted or dedicated instance, which is also where the repository index lives. If your company runs Sourcegraph internally, get the exact URL from your platform team rather than guessing.",
+        "Then scope the workspace. Open the repository you are actually working in, confirm that Cody can see it, and check whether remote repository search is enabled. On large codebases, the difference between 'this repo only' and 'all indexed repos' is the difference between a local assistant and a company-wide one. Set the model per task: a strong model for architecture questions, a fast one for small explanations."
+      ],
+      "bullets": [
+        "Confirm the Sourcegraph instance URL before signing in.",
+        "Check that your repositories are indexed.",
+        "Decide when remote search should be allowed.",
+        "Pick a default model and change it per task.",
+        "Keep a scratch file for the context you reuse."
+      ]
+    },
+    {
+      "id": "context",
+      "heading": "Context Curation with @-Mentions",
+      "paragraphs": [
+        "@-mentions are the core skill. Mention a repository when the answer spans services, a file when you know where the logic lives, and a symbol when you want the definition rather than every reference. Combine them: `@service-billing` plus `@file:invoice_serializer.py` plus the exact error text is a much better prompt than a paragraph of description.",
+        "Use search results as context too. If you do not know where something lives, ask Cody to search first or paste the Sourcegraph search query you would run yourself. The best users alternate between the search UI and the chat: search to locate, chat to explain, search again to verify. Treat the context window as a budget. Ten loosely related files crowd out the one that matters."
+      ],
+      "table": {
+        "headers": ["Context method", "Best for", "Cost"],
+        "rows": [
+          ["@file", "Known implementation", "Cheap and precise"],
+          ["@symbol", "Definitions and interfaces", "Cheap, high signal"],
+          ["@repository", "Cross-service behavior", "Expensive, needs a narrow question"],
+          ["Search results", "Discovery when you don't know the path", "Medium, verify ranking"]
+        ]
+      }
+    },
+    {
+      "id": "prompting",
+      "heading": "Prompt and Command Patterns",
+      "paragraphs": [
+        "Cody's commands, such as explain, document, test and edit, are structured prompts. They work best when the selected code is exactly the unit you care about: a function, a class, a route handler. Selecting a whole file and asking for tests produces shallow tests for the parts the model noticed; selecting one function with its callers produces something you can run.",
+        "For custom questions, be explicit about the output you want: a ranked list of call sites, a migration plan with risks, a diff with a test. Ask for file paths in the answer, and treat any claim without a path as unverified. If the answer is too generic, the cause is usually too much context, not too little. Narrow it."
+      ],
+      "callout": "Ask 'which files did you use and why?' after a surprising answer. It exposes retrieval mistakes faster than re-reading the response."
+    },
+    {
+      "id": "walkthrough",
+      "heading": "Walkthrough: Trace a Latency Spike Across Services",
+      "paragraphs": [
+        "Suppose the checkout flow got slower after a deploy, and the code lives across a gateway, an orders service and a payments client. Start with a narrow question: 'Where is the timeout configured for the payments client in the checkout path?' Mention the gateway repository and the payments repository, and include the error or metric you saw. Cody will search for the symbol and likely surface the client configuration and its callers.",
+        "Then widen deliberately: ask for every caller of the client, with file paths, and for the retry policy. Open each cited file. When you have the suspect, ask for a minimal patch that reduces the timeout and adds a metric, then run the tests yourself. The whole exercise is retrieval plus verification; the model's contribution is speed, not authority."
+      ],
+      "code": {
+        "language": "text",
+        "filename": "cody-question.txt",
+        "snippet": "In the checkout path, where is the payments client timeout set?\nContext: @repo:checkout-gateway @repo:payments-client\nSymptom: p99 latency jumped from 400ms to 3s after Tuesday's deploy.\nAnswer with file paths and the exact config values, then list callers."
+      }
+    },
+    {
+      "id": "enterprise",
+      "heading": "Enterprise Deployment and Privacy",
+      "paragraphs": [
+        "Cody Enterprise runs against your Sourcegraph instance, which can be deployed in your cloud or on-premises, and can be configured with your own model provider keys. That matters for regulated code: the retrieval layer, the code and the logs stay in your environment, and the model contract is one you negotiate. Verify the exact data flow anyway, because 'self-hosted search' and 'self-hosted inference' are different claims.",
+        "Admin controls include user management, model allowlists and audit visibility. Decide which repositories are indexed, who can query them and which models are approved. The code graph is powerful precisely because it sees everything; that also makes over-broad indexing a data-governance problem, not just a performance one."
+      ]
+    },
+    {
+      "id": "pricing-and-limits",
+      "heading": "Plans, Limits and Who Should Skip It",
+      "paragraphs": [
+        "Cody has individual, team and enterprise plans, with usage limits tied to the plan and model choice. Enterprise pricing is negotiated and includes the Sourcegraph platform, so the honest comparison is against a search tool plus an assistant, not against a free chat app. Product lines in this space change quickly, so confirm current availability and plan names on the official site before standardizing.",
+        "Skip Cody if your codebase is small enough to paste into a chat window, if you need an autonomous agent that runs commands and opens pull requests, or if you cannot operate or trust a Sourcegraph deployment. Choose it when the hard problem is finding the right code across many repositories and proving the answer against the source."
+      ]
+    },
+    {
+      "id": "mistakes",
+      "heading": "The Mistakes That Produce Confident Nonsense",
+      "paragraphs": [
+        "The first is over-stuffing context: five repositories and a vague question produce a summary that sounds authoritative and cites nothing useful. The second is accepting an answer without opening the files. The third is using a codebase-wide model for a task that only needed one function selected.",
+        "The fourth is ignoring index health. If a repository was added last week and search does not find it, the assistant is not wrong about the code; it never saw it. Check indexing before you blame the model, and keep the human search tool in the loop."
+      ],
+      "bullets": [
+        "Too much context, too little question.",
+        "No citation check.",
+        "Assuming a repo is indexed when it is not.",
+        "Using chat for what search does better.",
+        "Merging an edit without running tests."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is Sourcegraph Cody?",
+      "answer": "Cody is an AI coding assistant that uses Sourcegraph's code search and code graph to answer questions and make edits across large, multi-repository codebases, in VS Code and JetBrains IDEs."
+    },
+    {
+      "question": "Is Cody free?",
+      "answer": "There are individual plans with usage limits and paid team and enterprise plans. Product availability changes, so check the official Sourcegraph site for current offerings."
+    },
+    {
+      "question": "Can Cody see my whole company's code?",
+      "answer": "It can search repositories indexed on your Sourcegraph instance, subject to permissions and admin configuration. Remote search and repository access are controlled by the deployment."
+    },
+    {
+      "question": "Cody vs GitHub Copilot?",
+      "answer": "Copilot is strongest as an in-editor completion and chat tool. Cody is built around retrieval across large codebases, so it is better for 'where is this and how does it connect' questions and weaker for rapid inline completion."
+    },
+    {
+      "question": "Does Cody work with self-hosted Sourcegraph?",
+      "answer": "Yes, enterprise deployments run against a Sourcegraph instance in your environment and can use approved model providers. Verify the data flow with your admin before pointing it at sensitive code."
+    }
+  ],
+  "references": [
+    { "title": "Sourcegraph Documentation", "url": "https://sourcegraph.com/docs", "publisher": "Sourcegraph" },
+    { "title": "Sourcegraph", "url": "https://sourcegraph.com/", "publisher": "Sourcegraph" },
+    { "title": "Sourcegraph Blog", "url": "https://sourcegraph.com/blog", "publisher": "Sourcegraph" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

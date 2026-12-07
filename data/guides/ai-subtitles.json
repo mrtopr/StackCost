@@ -1,0 +1,174 @@
+{
+  "id": "guide-ai-subtitles",
+  "slug": "ai-subtitles",
+  "title": "AI Subtitles and Caption Workflows",
+  "excerpt": "How to get captions from AI without shipping embarrassment: transcribe, correct, time, line-break, style for vertical video, meet accessibility rules and run a QC pass before anything is published.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-11-23T09:00:00.000Z",
+  "updatedAt": "2026-11-23T09:00:00.000Z",
+  "readingTimeMin": 10,
+  "coverImage": "/images/blog/guide-ai-subtitles.svg",
+  "coverAlt": "Caption lines over a video frame with a waveform and a subtitle timeline",
+  "keywords": [
+    "AI subtitles",
+    "caption workflow",
+    "Whisper captions",
+    "SRT VTT",
+    "vertical video captions"
+  ],
+  "highlights": [
+    "AI transcription gets you 90 percent of the words and almost none of the judgment; the remaining 10 percent is where embarrassment lives.",
+    "Trust the waveform over the transcript: models hallucinate text during silence and mis-time exits even when every word is right.",
+    "Keep two lines maximum at about 42 characters per line, 15 to 20 characters per second, and 1 to 6 seconds per caption.",
+    "For vertical video, reserve the lower quarter for platform UI and keep captions inside the middle safe area.",
+    "WCAG 1.2.2 requires captions for prerecorded video with sound; auto-captions alone rarely meet the accuracy bar."
+  ],
+  "bodyParagraphs": [
+    "Captions used to be a post-production chore and are now an AI default: almost every editor, platform and phone will transcribe your audio in seconds. The problem is that seconds is exactly how long it takes to ship a wrong name, a missing negation or a caption that appears half a beat after the line. Accessibility captions and viral vertical captions have different jobs, but both live or die on the same last-mile review.",
+    "This guide covers a full caption workflow: transcribing, correcting, timing, line-breaking, styling, exporting and checking. It works for YouTube, course videos, client video and short-form clips, and it assumes you have an editor or a subtitle tool plus a source video with clean audio."
+  ],
+  "sections": [
+    {
+      "id": "how-asr-fails",
+      "heading": "How Speech Recognition Gets Captions Right and Wrong",
+      "paragraphs": [
+        "Modern speech recognition, whether Whisper-based or a cloud service, is remarkably good on clear speech and remarkably confident when it is wrong. Errors cluster in predictable places: proper nouns, product names, numbers, homophones (they're, their, there), accented speech, crosstalk and anything masked by music. It also tends to drop small words and to hallucinate whole sentences during long silence, especially at the end of a file.",
+        "That means raw AI captions are a draft, not a deliverable. The right mental model is that the model does the typing and you do the proofreading. Budget roughly three to five minutes of review per ten minutes of finished video for clean speech, and more when there are names, jargon, music or multiple speakers.",
+        "Music and crosstalk are the two hardest cases. If music has vocals, the model may transcribe the lyrics instead of the speaker, or blend both into nonsense. If two people talk over each other, it may assign one line to the wrong person or drop one entirely. For those stretches, mute the music in a reference copy, transcribe the dialogue alone, and then re-time by hand against the original."
+      ]
+    },
+    {
+      "id": "pipeline",
+      "heading": "The Caption Pipeline",
+      "paragraphs": [
+        "A reliable pipeline separates content from timing from presentation. Correct the words first, then fix timing, then style. If you style before correcting, every later change breaks your line breaks; if you time before correcting, you will re-time the whole file after a name fix.",
+        "The loop below is what I run for a ten-minute YouTube video and for a batch of vertical clips. The QC gate is non-negotiable: read the captions with the sound off, at speed, and you will catch what the transcript view hides."
+      ],
+      "diagram": {
+        "title": "AI caption workflow",
+        "caption": "Content first, timing second, style last. The back edge from QC to correction is where most of the real work happens.",
+        "nodes": [
+          { "id": "audio", "label": "Source audio and video", "detail": "clean speech · music note", "kind": "start" },
+          { "id": "asr", "label": "AI transcription", "detail": "Whisper or editor built-in", "kind": "step" },
+          { "id": "correct", "label": "Correct the words", "detail": "names · numbers · negations", "kind": "step" },
+          { "id": "timing", "label": "Fix timing", "detail": "align to waveform · merge · split", "kind": "step" },
+          { "id": "breaks", "label": "Line breaks and reading speed", "detail": "2 lines max · 15-20 CPS", "kind": "step" },
+          { "id": "style", "label": "Style and position", "detail": "contrast · safe area · vertical", "kind": "step" },
+          { "id": "qc", "label": "QC muted and at speed", "detail": "sync · spelling · overlap", "kind": "decision" },
+          { "id": "export", "label": "Export and publish", "detail": "SRT · VTT · burned-in", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "audio", "to": "asr" },
+          { "from": "asr", "to": "correct" },
+          { "from": "correct", "to": "timing" },
+          { "from": "timing", "to": "breaks" },
+          { "from": "breaks", "to": "style" },
+          { "from": "style", "to": "qc" },
+          { "from": "qc", "to": "export", "label": "clean" },
+          { "from": "qc", "to": "correct", "label": "wrong words" },
+          { "from": "qc", "to": "timing", "label": "out of sync" }
+        ]
+      }
+    },
+    {
+      "id": "formats",
+      "heading": "Transcript vs Captions: Formats and Source of Truth",
+      "paragraphs": [
+        "The transcript is the text; the caption file is text plus timing plus position. Keep the transcript as your working document and export captions from it. SRT is the universal interchange format, VTT is what the web and YouTube prefer, and ASS is what you need for styled or karaoke captions in a player or burn-in.",
+        "One practical tip: export a plain-text transcript with timestamps as a backup, and version the caption file alongside the video. When the client asks for a one-word change after publishing, you want to edit the SRT and re-upload, not re-transcribe."
+      ],
+      "code": {
+        "language": "text",
+        "filename": "captions.srt",
+        "snippet": "1\n00:00:01,000 --> 00:00:03,400\nEvery caption needs a start,\n2\n00:00:03,500 --> 00:00:06,200\nan end, and enough time to read it."
+      }
+    },
+    {
+      "id": "timing",
+      "heading": "Fixing Timing and Line Breaks",
+      "paragraphs": [
+        "Caption timing has a few well-tested rules. Keep each caption on screen for at least one second and at most six or seven. Leave at least two frames between captions so the eye registers a change. Align the start to the first audible syllable and the end a fraction after the last, not to the model's guess. If speech is fast, split into more captions rather than cramming.",
+        "Line breaks should follow meaning, not width: break after a phrase, never between an article and its noun or a number and its unit. Two lines maximum, about 42 characters per line for broadcast-style captions, with a reading speed around 15 to 20 characters per second. For vertical short-form, one to three words per caption in a large font often reads better than full sentences.",
+        "Watch for the classic timing bugs: captions that linger into silence, two captions overlapping, a caption that appears before the speaker starts, and subtitles that jump when a music cue hits. Fix them by snapping to the waveform, not by nudging numbers until it looks close. If a caption is too short to read, extend it into the following pause rather than speeding up the text."
+      ],
+      "table": {
+        "headers": ["Rule", "Classic captions", "Vertical clips"],
+        "rows": [
+          ["Lines per caption", "1-2", "1-2"],
+          ["Characters per line", "~42", "~20-30"],
+          ["Reading speed", "15-20 CPS", "12-18 CPS"],
+          ["Duration", "1-6 s", "0.8-4 s"],
+          ["Position", "Lower third", "Middle safe area"]
+        ]
+      }
+    },
+    {
+      "id": "styling",
+      "heading": "Styling for Vertical Video",
+      "paragraphs": [
+        "Vertical platforms cover the bottom of the frame with usernames, buttons and the caption field, so keep text out of the lower quarter and away from the right edge. Put captions in the middle third, with a heavy weight font, generous stroke or a solid background box, and test contrast against the busiest frame of the video, not a still.",
+        "Burned-in captions are part of the design in short-form: one to three words at a time, highlighted keywords, a consistent font. Do not animate every word; pick one emphasis style and use it when it matters. For long-form, use clean two-line captions and let the platform's own caption renderer handle the rest.",
+        "Localization adds another pass. If you translate captions, never machine-translate the timed file directly; translate the transcript, then re-time, because sentence lengths change and captions overflow. Right-to-left languages need a different text engine and alignment, and some scripts need larger fonts to stay legible at the same size. Check that your font actually includes the glyphs before exporting a burned-in version."
+      ],
+      "callout": "Read your captions muted at 2x speed. If you cannot follow the story, neither can a viewer eating lunch on a train."
+    },
+    {
+      "id": "accessibility",
+      "heading": "Accessibility and Compliance",
+      "paragraphs": [
+        "Captions are not only for social growth. WCAG 1.2.2 requires captions for prerecorded video with audio for Level A conformance, and many public-sector, education and enterprise procurement rules cite it. Auto-captions alone usually do not meet the accuracy bar, which is why a human review pass belongs in the process.",
+        "Include speaker identification when more than one person talks, describe meaningful non-speech audio in brackets when it matters (laughter, door slams, music cues), and make sure captions are not the only way information is conveyed visually. If you publish a transcript too, you get search and SEO as a bonus."
+      ]
+    },
+    {
+      "id": "tools",
+      "heading": "Tool Comparison and QC Checklist",
+      "paragraphs": [
+        "Use the tool that matches your volume: a dedicated subtitle editor for precise timing and batch fixes, an editor-integrated transcriber for speed, a platform editor for quick uploads. The best workflow is usually AI for the first draft, Subtitle Edit or your NLE for timing and styling, and a human read for the final pass.",
+        "Run this checklist before anything ships: every name and number correct; no dropped negations; no captions during silence; no overlapping captions; no orphan words; reading speed checked; contrast checked on the busiest frame; captions inside the safe area; speaker labels where needed; SRT and VTT exported; transcript saved."
+      ],
+      "table": {
+        "headers": ["Tool", "Best for", "Watch out for"],
+        "rows": [
+          ["Whisper (OpenAI, open source)", "Fast local transcription, many languages", "Hallucinations in silence, no built-in timing UI"],
+          ["Descript", "Editing captions with the audio, quick fixes", "Subscription, less precise timing controls"],
+          ["Subtitle Edit", "Precise timing, line breaks, batch corrections", "Desktop tool, steeper interface"],
+          ["YouTube Studio", "Publishing and quick auto-captions", "Accuracy varies, limited styling"],
+          ["Premiere Pro", "Captions inside a full edit and burn-in", "Manual timing work, subscription"]
+        ]
+      }
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Are YouTube auto-captions good enough?",
+      "answer": "They are a decent starting draft but not a deliverable. Accuracy varies with audio quality, accents and jargon, and they can miss names and numbers. Review and correct them, or upload your own SRT or VTT, before relying on them for accessibility."
+    },
+    {
+      "question": "What is the ideal caption reading speed?",
+      "answer": "About 15 to 20 characters per second for classic captions, and 12 to 18 for vertical clips. Keep each caption between one and six seconds, with at least two frames between captions, and split fast speech into more captions."
+    },
+    {
+      "question": "Do AI captions meet accessibility requirements?",
+      "answer": "Unreviewed auto-captions usually do not meet WCAG 1.2.2, which requires captions for prerecorded video with audio. A human-corrected caption file with speaker identification and relevant sound descriptions is the safer standard."
+    },
+    {
+      "question": "SRT or VTT?",
+      "answer": "SRT for broad compatibility and video editors, VTT for the web and YouTube. If you need styling or karaoke effects, use ASS or the platform's own caption format. Export both SRT and VTT when in doubt."
+    }
+  ],
+  "references": [
+    { "title": "Whisper on GitHub", "url": "https://github.com/openai/whisper", "publisher": "OpenAI" },
+    { "title": "Descript", "url": "https://www.descript.com/", "publisher": "Descript" },
+    { "title": "Subtitle Edit", "url": "https://www.nikse.dk/SubtitleEdit/", "publisher": "Nikse" },
+    { "title": "YouTube Help", "url": "https://support.google.com/youtube", "publisher": "Google" },
+    { "title": "WCAG Media Guidelines", "url": "https://www.w3.org/WAI/media/av/", "publisher": "W3C" },
+    { "title": "Adobe Premiere Pro", "url": "https://www.adobe.com/products/premiere.html", "publisher": "Adobe" }
+  ],
+  "relatedLinks": [
+    { "label": "More AI Tool Guides", "href": "/blog" },
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" }
+  ]
+}

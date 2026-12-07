@@ -1,0 +1,173 @@
+{
+  "id": "guide-prompt-engineering-guide",
+  "slug": "prompt-engineering-guide",
+  "title": "Prompt Engineering: A Practical Framework",
+  "excerpt": "A practical framework for prompts that survive real inputs: a five-part skeleton, an improvement loop with a test set, the techniques that reliably move quality, and when to stop prompting.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-11-06T09:00:00.000Z",
+  "updatedAt": "2026-11-06T09:00:00.000Z",
+  "readingTimeMin": 9,
+  "coverImage": "/images/blog/guide-prompt-engineering-guide.svg",
+  "coverAlt": "Prompt layers feeding a test loop: instruction, context and format",
+  "keywords": [
+    "prompt engineering",
+    "prompt design framework",
+    "prompt evaluation",
+    "LLM prompting techniques",
+    "few-shot prompting"
+  ],
+  "highlights": [
+    "Treat every prompt as a contract with five clauses: task, inputs, constraints, output format and definition of done; any clause you leave out gets filled with a plausible guess.",
+    "Improve prompts against a small test set of real inputs instead of a single demo. Ten to thirty examples catch most regressions and cost almost nothing to maintain.",
+    "Classify failures before editing: format violations need schemas, missing context needs retrieval, and ambiguity usually needs fewer words rather than more.",
+    "Delimit untrusted content and validate output before acting on it; prompt injection is an authorization problem as much as a wording problem.",
+    "Stop editing the prompt when the failure is missing knowledge or missing capability. Add retrieval, tools or decomposition instead."
+  ],
+  "bodyParagraphs": [
+    "Prompt engineering has a reputation problem. It sounds like a bag of magic phrases, but the parts that actually work are closer to specification writing: name the task, the audience, the inputs, the constraints and the definition of done. When output is bad, the useful question is rarely 'what incantation is missing' and usually 'what part of the spec was ambiguous or unstated'.",
+    "This guide lays out a practical framework you can apply to any model: a five-part prompt skeleton, a loop for improving prompts against real examples, the techniques that reliably move quality, and the point where you should stop editing text and fix the surrounding system instead. The patterns are model-agnostic, so they work whether you call a hosted API or run something locally."
+  ],
+  "sections": [
+    {
+      "id": "mental-model",
+      "heading": "The Mental Model: A Prompt Is a Contract",
+      "paragraphs": [
+        "A model does not know your intent. It infers intent from the tokens you provide, and it fills every blank in your specification with a plausible guess. Ask for 'a summary' and it silently chooses the length, the audience, the tone and the level of detail. Sometimes the guess is right. When it is wrong, the fix is almost never more emphasis; it is making the missing clause explicit.",
+        "Treat a prompt as three layers: the instruction (what to do), the context (what to do it with), and the format (what the result should look like). Most prompt failures are one layer leaking into another. Instructions get buried inside pasted data. Context contradicts the task. A format request asks for fields the instruction never defined. Separating the layers makes those conflicts visible before the model has to resolve them.",
+        "The contract framing also tells you what to test. Every clause is a promise you can check: did it use the right input, respect the constraint, produce the format, handle the edge case? A prompt you cannot test is usually a prompt you have not specified."
+      ]
+    },
+    {
+      "id": "five-part-skeleton",
+      "heading": "The Five-Part Prompt Skeleton",
+      "paragraphs": [
+        "A durable prompt has five parts: task, inputs, constraints, output format, and a definition of done. The task is one sentence with a verb and an object. Inputs are named and delimited so the model can tell data from instructions. Constraints cover length, tone, exclusions and what to do when information is missing. Output format is a schema or an exact template. The definition of done describes a correct answer, including the fallback when the answer is not in the input.",
+        "Order matters less than separation, but placement still helps. Put the task first, keep input data inside clear delimiters, and put format requirements near the end so they are the most recent instruction. On long prompts, repeat the single most important constraint at the close. Models attend to the whole context, but in practice recent instructions win ties."
+      ],
+      "code": {
+        "language": "text",
+        "filename": "prompt-template.txt",
+        "snippet": "TASK: <one sentence with a verb and an object>\n\nINPUT:\n<data>\n...\n</data>\n\nCONSTRAINTS:\n- <length, tone, exclusions>\n- If the answer is not in the input, return the single word: not_found\n\nOUTPUT FORMAT:\n<exact template or JSON schema>\n\nDONE WHEN:\n- <falsifiable checks>"
+      }
+    },
+    {
+      "id": "improvement-loop",
+      "heading": "Improve Prompts Against a Test Set, Not a Feeling",
+      "paragraphs": [
+        "A prompt change that fixes one example often breaks another. The only way to know is to keep a small set of real inputs with expected outputs, run every candidate prompt against all of them, and compare pass rates. Ten to thirty examples catches most regressions. Once the task matters, grow the set with every production failure you find.",
+        "Classify each failure before editing. Wrong task understanding, missing context, format violation, invented detail and refusal are different diseases with different cures. A format violation calls for a schema and a parser, not more adjectives. Missing context calls for retrieval or a richer input, not a longer prompt. If you skip the diagnosis, you end up stacking contradictory instructions until the prompt is unfixable.",
+        "Freeze a prompt only when it passes the set and survives a handful of adversarial cases: empty input, very long input, contradictory instructions, and an input that should trigger the fallback. Version the prompt like code, and record which model and settings it was tested against. A prompt that passes on one model version can regress silently on the next."
+      ],
+      "diagram": {
+        "title": "The prompt improvement loop",
+        "caption": "Diagnose before you edit. The back edge is what turns prompt writing into engineering instead of guesswork.",
+        "nodes": [
+          { "id": "define", "label": "Define task and success criteria", "detail": "what counts as correct", "kind": "start" },
+          { "id": "baseline", "label": "Write a baseline prompt", "detail": "five-part skeleton", "kind": "step" },
+          { "id": "evalset", "label": "Build a small eval set", "detail": "real inputs + expected outputs", "kind": "step" },
+          { "id": "run", "label": "Run against every case", "detail": "record pass rate", "kind": "step" },
+          { "id": "inspect", "label": "Classify the failures", "detail": "ambiguity · context · format · capability", "kind": "decision" },
+          { "id": "fix", "label": "Fix the dominant failure", "detail": "one change at a time", "kind": "step" },
+          { "id": "freeze", "label": "Freeze and version", "detail": "passes set + adversarial cases", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "define", "to": "baseline" },
+          { "from": "baseline", "to": "evalset" },
+          { "from": "evalset", "to": "run" },
+          { "from": "run", "to": "inspect" },
+          { "from": "inspect", "to": "fix", "label": "failure pattern" },
+          { "from": "fix", "to": "run", "label": "re-test" },
+          { "from": "inspect", "to": "freeze", "label": "passes + adversarial cases" }
+        ]
+      }
+    },
+    {
+      "id": "techniques",
+      "heading": "Techniques That Actually Move Quality",
+      "paragraphs": [
+        "Most named techniques are variations on a few levers: show examples, ask for intermediate reasoning, decompose the task, constrain the output, and supply role-relevant context. Use them in roughly that order of expected value. Few-shot examples usually beat adjectives. Decomposition usually beats 'think harder'. A schema usually beats 'return JSON'.",
+        "Delimiters and labels are cheap and effective. XML tags, triple backticks or section headers make structure visible and give you something to point at when you debug. Ask for an intermediate artifact when the final answer depends on a calculation or a classification that can go wrong silently. And keep examples consistent: three good examples that agree teach more than ten that contradict each other."
+      ],
+      "table": {
+        "headers": ["Technique", "Best for", "What it costs"],
+        "rows": [
+          ["Few-shot examples", "Format, label semantics, tone", "Prompt tokens; bias toward the last example"],
+          ["Intermediate reasoning", "Multi-step math, planning, ambiguous cases", "Latency and length; the chain may be unfaithful"],
+          ["Task decomposition", "Long workflows with dependencies", "More calls and orchestration"],
+          ["Structured output", "Anything a program consumes", "Schema design; constrained decoders can refuse"],
+          ["Role and context", "Audience, priorities, review checklists", "Weak effect on facts; can add confident bluffing"]
+        ]
+      }
+    },
+    {
+      "id": "worked-example",
+      "heading": "Worked Example: Classifying Support Tickets",
+      "paragraphs": [
+        "Take a raw ticket: 'My invoice shows the Pro plan but I downgraded last week and I was charged twice. Fix it or I'm disputing.' A naive prompt, 'classify this ticket', returns a label with no evidence and no confidence. The five-part version asks for category, urgency, customer impact, an evidence quote, and a suggested next action, with categories enumerated and an explicit fallback for ambiguity.",
+        "The output is a small JSON object: category billing, urgency high, impact double charge, the evidence quote about the duplicate charge, and a next action to verify and refund. It is useful because it is checkable. You can compare the evidence quote to the ticket, audit the category against a rubric, and route on urgency without trusting a black box.",
+        "Then add adversarial cases: an angry ticket with low impact, and a billing-sounding ticket that is really a login problem. The first teaches the model not to equate tone with urgency. The second catches keyword shortcuts. Both are cheap to write and worth more than another paragraph of instructions."
+      ]
+    },
+    {
+      "id": "failure-modes",
+      "heading": "Failure Modes and Guardrails",
+      "paragraphs": [
+        "Prompt injection is the failure mode people underestimate. Any text the model reads can contain instructions, so treat retrieved documents, user messages and tool output as untrusted. Delimit them, state that content inside is data, and validate the output before acting on it. If the model can call tools, the injection risk becomes an authorization problem, not a prompt problem.",
+        "Keep a failure log. Every time production output is wrong, save the input, the prompt version and the raw output. Within a month you will have a better test set than anything you could invent at the start, and you will notice patterns that are invisible from a single example."
+      ],
+      "bullets": [
+        "Contradictory instructions: the model silently picks one. Test which.",
+        "No fallback: the model invents an answer instead of admitting a gap.",
+        "Format by description: parse errors. Use a schema or a template.",
+        "Unbounded input: truncation drops the part that mattered.",
+        "One happy-path test: false confidence until the first weird input."
+      ]
+    },
+    {
+      "id": "when-to-stop",
+      "heading": "When to Stop Prompting and Fix the System",
+      "paragraphs": [
+        "Prompting has a ceiling. If the model lacks facts, add retrieval. If it needs to act, add tools. If the task has many dependent steps, decompose it into a pipeline. If output must be machine-readable, use structured output or function calling. If quality degrades across a long input, chunk it.",
+        "The decision rule: keep editing the prompt while failures are about ambiguity or format. Change the system when failures are about missing knowledge, missing capability or unreliable multi-step execution. No amount of 'be accurate' teaches a model a fact it never saw, and no wording reliably fixes a retrieval gap."
+      ],
+      "table": {
+        "headers": ["Approach", "Fixes", "Does not fix"],
+        "rows": [
+          ["Better prompt", "Ambiguity, format, tone, edge cases", "Missing facts or new skills"],
+          ["RAG", "Missing or changing knowledge, citations", "Reasoning quality, tool actions"],
+          ["Fine-tuning", "Consistent style, narrow classification, latency", "Fresh facts, long-tail reasoning"],
+          ["Agent with tools", "Actions, multi-step work, external systems", "Vague goals, missing verification"]
+        ]
+      }
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between prompt engineering and fine-tuning?",
+      "answer": "Prompt engineering changes the input at inference time; fine-tuning changes the weights using examples. Try prompting first because it iterates in minutes. Fine-tune when you need a very consistent format, lower latency, or a narrow skill at high volume."
+    },
+    {
+      "question": "Do longer prompts perform better?",
+      "answer": "Only when the extra length adds relevant constraints or context. Padding with adjectives and repeated warnings dilutes attention and can introduce contradictions. Measure the change against your test set instead of assuming more text is safer."
+    },
+    {
+      "question": "How do I know a prompt change is an improvement?",
+      "answer": "Run it against a fixed set of real examples with expected outputs and compare pass rates. Then inspect the regressions, not just the wins. A change that fixes one demo and breaks two others is not an improvement."
+    },
+    {
+      "question": "Does prompt engineering still matter with reasoning models?",
+      "answer": "Yes, but the emphasis shifts. Reasoning models handle multi-step thinking internally, so spend the prompt on problem definition, constraints, available evidence and output format rather than instructing the model to think step by step."
+    }
+  ],
+  "references": [
+    { "title": "Prompt Engineering Guide", "url": "https://platform.openai.com/docs/guides/prompt-engineering", "publisher": "OpenAI" },
+    { "title": "Prompt Engineering Overview", "url": "https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview", "publisher": "Anthropic" },
+    { "title": "Prompting Strategies", "url": "https://ai.google.dev/gemini-api/docs/prompting-strategies", "publisher": "Google" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

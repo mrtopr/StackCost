@@ -1,0 +1,177 @@
+{
+  "id": "guide-chatgpt-guide",
+  "slug": "chatgpt-guide",
+  "title": "How to Use ChatGPT Effectively",
+  "excerpt": "A practical guide to ChatGPT beyond one-shot prompts: picking the right mode, writing prompts with context and constraints, using Projects and files, verifying answers and keeping sensitive work private.",
+  "category": "Tech Guide",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-09-21T09:00:00.000Z",
+  "updatedAt": "2026-09-21T09:00:00.000Z",
+  "readingTimeMin": 9,
+  "coverImage": "/images/blog/guide-chatgpt-guide.svg",
+  "coverAlt": "A prompt loop drawn as a flowchart: goal, context, constraints, draft, critique, verify",
+  "keywords": [
+    "ChatGPT tutorial",
+    "how to use ChatGPT",
+    "ChatGPT prompting",
+    "ChatGPT Projects",
+    "ChatGPT tips"
+  ],
+  "highlights": [
+    "Most quality gains come before the model speaks: state who you are, what the reader needs, which sources to trust and what shape the answer should take.",
+    "Projects are the difference between a chat and a workspace: each one keeps its own instructions and files, so recurring work starts with the right context instead of a blank box.",
+    "Upload the actual source documents instead of describing them; a model working from the real 40-page PDF will catch details your summary would have dropped.",
+    "Treat every factual answer as a draft: ask for sources, recompute the numbers and keep a human in the loop for anything that leaves your desk.",
+    "Keep contracts, credentials and customer records out of consumer chats; use an approved business workspace or the API instead."
+  ],
+  "bodyParagraphs": [
+    "ChatGPT is OpenAI's general-purpose assistant: a chat interface wrapped around a family of models that can read files, analyze data, write and run code, search the web and generate images. People use it for first drafts, explanations, second opinions and turning piles of unstructured text into something usable.",
+    "Using it effectively is less about clever prompts and more about how you set up the work: giving the right context, choosing the right mode, keeping source material organized and checking what comes back. This guide covers that full loop, from an honest first prompt to the habits that keep output reliable at work."
+  ],
+  "sections": [
+    {
+      "id": "mental-model",
+      "heading": "The Mental Model: A Fast Colleague With No Memory of Your Project",
+      "paragraphs": [
+        "ChatGPT behaves like a fast, well-read colleague who remembers nothing about your project unless you provide it, takes your wording literally and will fill gaps with plausible guesses. It is excellent at transforming text, explaining concepts, brainstorming, drafting and writing code. It is unreliable when it must know a specific fact, a current price or what lives inside your company's systems.",
+        "That framing gives you two rules. The more the task depends on context you hold privately, the more context you should paste in. The more the answer depends on a precise fact, the more you should verify it. Almost everything else in this guide follows from those two rules.",
+        "The models behind the product change, and the mode picker changes with them. Instead of memorizing names, learn the categories: a fast default model for everyday drafting, a reasoning mode for multi-step problems, a deep research mode for sourced reports and a coding surface for running and checking code."
+      ]
+    },
+    {
+      "id": "setup",
+      "heading": "Setup: Account, Apps and What to Use Where",
+      "paragraphs": [
+        "You can use ChatGPT in the browser at chatgpt.com, in desktop and mobile apps, and through the API. The browser and desktop apps are where files, projects and data analysis live; the API is for building your own product or automating repeatable jobs. Sign in, pick a plan that matches your usage, and install the desktop app if you handle files often, because drag-and-drop plus a persistent sidebar beats copying text between windows.",
+        "Before you paste anything sensitive, find your workspace's data controls. Business and enterprise plans add admin settings, retention options and model-training controls; consumer accounts have their own toggles for memory and model improvement. If you cannot explain where your data goes, do not upload it.",
+        "Turn on memory only if you want personalization across chats. Memory is convenient for tone and preferences and risky for stale facts: a remembered detail from six months ago may simply be wrong now. Open memory settings every few months and delete what no longer holds."
+      ],
+      "bullets": [
+        "Use the web app for long documents, Projects and history.",
+        "Use the desktop app for screenshots, local files and drafting across apps.",
+        "Use the mobile app for voice, photo input and quick checks on the go.",
+        "Use the API when you need repeatability, logs or integration with your own systems."
+      ]
+    },
+    {
+      "id": "prompting",
+      "heading": "Prompting That Works: Context, Task, Constraints, Format",
+      "paragraphs": [
+        "A reliable prompt has four parts: context (who you are, who the reader is, what has happened), task (one clear verb), constraints (sources, length, tone, things to avoid) and format (bullets, a table, JSON, a 300-word email). Most disappointing answers are missing at least two of these.",
+        "Be specific about the source of truth. 'Summarize this' invites invention; 'summarize the attached report, quote only figures that appear in it, and mark anything ambiguous with [CHECK]' invites useful work. If you have an example of good output, include it: models copy patterns far more reliably than they follow adjectives.",
+        "Iterate in small steps instead of rewriting the whole prompt. Ask for an outline first, critique it, then ask for the draft. Ask the model to list its assumptions before answering and to say what it would need to be more certain. These cheap moves surface misunderstandings before they become a long, wrong answer."
+      ],
+      "diagram": {
+        "title": "The prompt loop",
+        "caption": "Write once, revise in small steps. The loop only closes when you verify the output against a source, not when the answer sounds confident.",
+        "nodes": [
+          { "id": "goal", "label": "State the goal", "detail": "one task, one sentence", "kind": "start" },
+          { "id": "context", "label": "Supply context", "detail": "audience · sources · prior decisions", "kind": "step" },
+          { "id": "constraints", "label": "Set constraints and format", "detail": "length · tone · output shape", "kind": "step" },
+          { "id": "draft", "label": "Ask for a draft", "detail": "outline first for long work", "kind": "step" },
+          { "id": "check", "label": "Is the draft on target?", "detail": "facts · format · omissions", "kind": "decision" },
+          { "id": "revise", "label": "Critique and revise", "detail": "name the defect, not the vibe", "kind": "step" },
+          { "id": "use", "label": "Use, verify, save", "detail": "check sources · reuse as a template", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "goal", "to": "context" },
+          { "from": "context", "to": "constraints" },
+          { "from": "constraints", "to": "draft" },
+          { "from": "draft", "to": "check" },
+          { "from": "check", "to": "use", "label": "yes" },
+          { "from": "check", "to": "revise", "label": "no" },
+          { "from": "revise", "to": "draft" }
+        ]
+      }
+    },
+    {
+      "id": "projects-and-instructions",
+      "heading": "Projects, Custom Instructions and Custom GPTs",
+      "paragraphs": [
+        "Projects are persistent workspaces: each one holds its own files, instructions and chat history. Use one per client, course, product or ongoing research topic. Put the stable context in the project instructions (stack, tone, glossary, what never to do) and keep task-specific asks in the chat. That split keeps prompts short without losing context.",
+        "Custom instructions apply across all chats and are the right place for universal preferences: your role, how you like answers structured, and habits you want it to stop. Keep them to a paragraph or two; bloated instructions compete with the actual prompt for attention.",
+        "Custom GPTs are shareable assistants with their own instructions, knowledge files and optional tools. Build one when a workflow repeats across people: a style-guide checker, a support-ticket classifier, an onboarding helper. Do not build one until you have run the workflow manually a few times and know what good output looks like."
+      ]
+    },
+    {
+      "id": "files-and-analysis",
+      "heading": "Files, Data Analysis and Long Documents",
+      "paragraphs": [
+        "ChatGPT can read PDFs, text, spreadsheets, slides and images, and its data analysis mode can write and run Python against uploaded data. For a 60-page report, upload the whole file and ask for a structure map first: section list, key claims and page numbers. Then ask targeted questions against that map instead of one vague 'what does this say'.",
+        "For spreadsheets, describe the columns and the question, and ask for the exact transformation rather than the result: 'compute revenue per region as quantity times unit price, flag rows with a missing price, return a table and the code you used'. Getting the code back lets you check the logic and rerun it when the data changes.",
+        "Long context is not a substitute for precision. Even with a very large window, models drift toward the beginning and end of long inputs and miss middle details. Chunk big jobs by section, ask for page-level citations and spot-check the quotes."
+      ]
+    },
+    {
+      "id": "research-and-verification",
+      "heading": "Research, Reasoning and Verification",
+      "paragraphs": [
+        "For questions where being wrong is expensive, separate generation from verification. Ask for an answer with sources, then run a second pass that attacks it: 'list the three weakest claims, the numbers most likely to be wrong, and what evidence would change the conclusion'. Where web search is available, require links and check that each link actually supports the sentence it is attached to.",
+        "Deep research modes can produce a useful first pass across many sources, but they are slow and confident. Treat the output as a reading list with a narrative attached: verify the key numbers against the primary source and delete claims you cannot trace.",
+        "For math, logic and code, ask for the reasoning to be shown and the result to be tested. For code especially, ask for edge cases and a runnable test rather than a snippet you have to trust."
+      ]
+    },
+    {
+      "id": "mistakes",
+      "heading": "The Mistakes That Cost the Most",
+      "paragraphs": [
+        "The most expensive mistakes are organizational, not technical. Pasting confidential material into the wrong account, trusting a confident number, or shipping generated code without tests causes real damage; a slightly awkward prompt does not."
+      ],
+      "bullets": [
+        "Pasting contracts or customer data into a consumer chat instead of an approved workspace.",
+        "Accepting a number without asking for its source and recomputing it once.",
+        "Stuffing five unrelated tasks into one prompt and judging the whole blob.",
+        "Asking for 'the best' option without saying what best means.",
+        "Letting stale memory or project files quietly shape every answer.",
+        "Shipping generated code without asking for and running tests."
+      ],
+      "callout": "A useful habit: before you send a prompt, ask yourself what a wrong answer would cost. If it is more than five minutes, add a verification step to the prompt itself."
+    },
+    {
+      "id": "comparison",
+      "heading": "ChatGPT vs the Alternatives",
+      "paragraphs": [
+        "ChatGPT's advantage is breadth: one subscription covers text, files, data analysis, images and several agentic modes. Its weakness is that breadth makes it easy to use the wrong surface. The alternatives are sharper in specific places, and the right choice often depends on where your work already lives."
+      ],
+      "table": {
+        "headers": ["Tool", "Strongest at", "Pick it when"],
+        "rows": [
+          ["ChatGPT", "General drafting, data analysis, image generation, breadth of modes", "You want one assistant for mixed text, data and file work"],
+          ["Claude", "Long documents, careful writing, artifacts and code review", "The job is a 200-page contract or a codebase conversation"],
+          ["Gemini", "Google Workspace integration, multimodal input, long context", "Your work already lives in Gmail, Docs and Drive"],
+          ["Microsoft Copilot", "Grounded answers over Microsoft 365 data, Office editing", "You spend the day in Word, Excel, Outlook and Teams"]
+        ]
+      }
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is ChatGPT free?",
+      "answer": "There is a free tier with usage limits, plus paid consumer and business plans. Limits and features change frequently, so check openai.com or help.openai.com for the current lineup rather than relying on a guide."
+    },
+    {
+      "question": "Which model or mode should I use?",
+      "answer": "Use the fast default model for everyday drafting and summarizing, a reasoning mode for multi-step math, planning or debugging, and deep research for sourced reports. Switch only when you have a concrete failure, not because a name sounds newer."
+    },
+    {
+      "question": "Can ChatGPT see my files or browse the web on its own?",
+      "answer": "No. It sees files you attach and can search the web only when the search tool is enabled for your account. It does not wander your computer or your company's drives, and connectors must be set up explicitly."
+    },
+    {
+      "question": "Is my data used for training?",
+      "answer": "It depends on your plan and your toggles. Consumer accounts have model-improvement settings, while business and enterprise workspaces have separate controls. Check help.openai.com and your admin settings before uploading sensitive material."
+    }
+  ],
+  "references": [
+    { "title": "ChatGPT", "url": "https://chatgpt.com/", "publisher": "OpenAI" },
+    { "title": "OpenAI Help Center", "url": "https://help.openai.com/", "publisher": "OpenAI" },
+    { "title": "OpenAI API Documentation", "url": "https://platform.openai.com/docs", "publisher": "OpenAI" },
+    { "title": "OpenAI", "url": "https://openai.com/", "publisher": "OpenAI" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "AI Cost Calculators", "href": "/calculators" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

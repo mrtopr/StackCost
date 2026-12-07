@@ -1,0 +1,175 @@
+{
+  "id": "guide-ai-website-building",
+  "slug": "ai-website-building",
+  "title": "How to Build a Website with AI Tools",
+  "excerpt": "A practical route from idea to deployed site with AI: choose the right builder, brief the generator properly, review the code like a senior developer, fix accessibility, performance and SEO, and ship with preview deploys.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-11-25T09:00:00.000Z",
+  "updatedAt": "2026-11-25T09:00:00.000Z",
+  "readingTimeMin": 10,
+  "coverImage": "/images/blog/guide-ai-website-building.svg",
+  "coverAlt": "A browser window being assembled from prompt, code and design blocks",
+  "keywords": [
+    "build a website with AI",
+    "AI website builder",
+    "v0 Vercel",
+    "Next.js Tailwind",
+    "Framer Webflow"
+  ],
+  "highlights": [
+    "Pick by output: a prompt-to-code tool when you want a real codebase, a visual builder when you want a site you can maintain without a developer.",
+    "Brief the generator like a client: audience, pages, tone, constraints, references and what it must not do.",
+    "AI gets you to a first draft in minutes; the remaining 80 percent is content, accessibility, responsive behavior and performance.",
+    "Review generated code for semantics, alt text, focus states, heading order and mobile layout before you polish anything visual.",
+    "Ship on preview deployments, check Lighthouse and Core Web Vitals on a real URL, then iterate from analytics rather than taste."
+  ],
+  "bodyParagraphs": [
+    "AI website tools now span a wide range: chat-to-code environments that produce a real React codebase, visual builders that generate layouts you can drag, and coding agents that work inside your own repository. They are all useful, and they fail in different ways. Choosing the right category for the job matters more than choosing the best model.",
+    "This guide walks through building a small marketing site end to end: choosing a stack, writing a brief, generating a first draft, reviewing the code, fixing accessibility and performance, and deploying. It assumes you can edit HTML or a component file when needed, but not that you are a senior engineer."
+  ],
+  "sections": [
+    {
+      "id": "what-ai-can-do",
+      "heading": "What AI Can Build For You, and What It Can't",
+      "paragraphs": [
+        "AI is very good at scaffolding: a landing page with sections, a responsive grid, a contact form, a pricing table, a blog index, sensible Tailwind classes. It is decent at refactoring and explaining code. It is unreliable at knowing your business, writing content that is true, making accessible choices unprompted, and judging whether a design is good.",
+        "The honest division of labor is that AI writes the first draft and the mechanical parts, and you own the content, the design judgment and the QA. Teams that treat generated code as a finished product ship fast and then spend weeks fixing mobile layouts, missing alt text and slow pages."
+      ]
+    },
+    {
+      "id": "choose-stack",
+      "heading": "Pick the Right Stack for the Job",
+      "paragraphs": [
+        "Choose by what you want to end up owning. If you want a maintainable codebase and a developer can take over, use a prompt-to-code tool that outputs Next.js, React and Tailwind, deploy on Vercel, and keep the repository in git. If you want a marketing site that a non-technical person updates, use a visual builder like Framer or Webflow and accept its hosting and export constraints.",
+        "For a first project, the code route is more educational and the visual route is faster. Do not mix them halfway: a generated codebase that nobody can maintain is worse than a hosted builder, and a builder that fights your design is worse than learning a little CSS."
+      ],
+      "table": {
+        "headers": ["Route", "Best for", "You own", "Watch out for"],
+        "rows": [
+          ["Prompt-to-code (v0, Vercel)", "Product sites, dashboards, custom UI", "A real repo you deploy", "Generated code quality, accessibility debt"],
+          ["Framer", "Design-led marketing sites, portfolios", "A hosted site and its content", "Platform lock-in, pricing at scale"],
+          ["Webflow", "Content-heavy marketing sites, CMS", "A hosted site with a CMS", "Learning curve, per-seat cost"],
+          ["Next.js + Tailwind + an agent", "Developers who want full control", "Everything, including maintenance", "You must review every change"]
+        ]
+      }
+    },
+    {
+      "id": "brief",
+      "heading": "Write a Brief the Generator Can Follow",
+      "paragraphs": [
+        "A vague prompt produces a generic site. Write a brief with the same fields you would give a designer: who it is for, what it must accomplish, the pages, the tone, the constraints, three reference sites, and explicit anti-goals. Include technical constraints: stack, no new dependencies, mobile-first, accessible, no lorem ipsum in final copy.",
+        "Iterate in small requests rather than one giant one. Ask for the structure first, then the hero, then the pricing section, then responsive fixes. Each small request is easier to review and easier to revert. Keep the brief in the repository as a README section so the next prompt, human or AI, inherits it."
+      ],
+      "code": {
+        "language": "text",
+        "filename": "site-brief.txt",
+        "snippet": "GOAL: marketing site for a one-person bookkeeping studio\nAUDIENCE: small business owners, non-technical\nPAGES: home, services, pricing, about, contact\nTONE: calm, plain, trustworthy; no corporate jargon\nCONSTRAINTS: Next.js + Tailwind, mobile-first, WCAG AA\nREFERENCES: three example sites\nANTI-GOALS: stock-photo gradients, fake testimonials, popups"
+      }
+    },
+    {
+      "id": "workflow",
+      "heading": "From Prompt to First Draft",
+      "paragraphs": [
+        "The loop below is the one I use with a prompt-to-code tool. The important step is the review gate before content: generated layouts often look fine with placeholder text and fall apart with real headings and long paragraphs.",
+        "Keep a working preview open at all times. Generate, look, request one change, look again. Long prompt chains without visual checks produce confident code for a page you did not want."
+      ],
+      "diagram": {
+        "title": "AI website build loop",
+        "caption": "Review before content and after content. Real copy breaks layouts that placeholder text hides.",
+        "nodes": [
+          { "id": "brief", "label": "Write the brief", "detail": "audience · pages · constraints", "kind": "start" },
+          { "id": "generate", "label": "Generate the first draft", "detail": "structure first, sections after", "kind": "step" },
+          { "id": "review", "label": "Review layout and code", "detail": "mobile · semantics · focus states", "kind": "decision" },
+          { "id": "content", "label": "Write or import real content", "detail": "headings · copy · images · alt text", "kind": "step" },
+          { "id": "qa", "label": "Accessibility and performance QA", "detail": "Lighthouse · keyboard · contrast", "kind": "decision" },
+          { "id": "deploy", "label": "Deploy a preview", "detail": "real URL · real devices", "kind": "step" },
+          { "id": "ship", "label": "Ship and measure", "detail": "analytics · feedback · iterate", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "brief", "to": "generate" },
+          { "from": "generate", "to": "review" },
+          { "from": "review", "to": "content", "label": "structure works" },
+          { "from": "review", "to": "generate", "label": "wrong layout" },
+          { "from": "content", "to": "qa" },
+          { "from": "qa", "to": "deploy", "label": "passes" },
+          { "from": "qa", "to": "generate", "label": "broken mobile or a11y" },
+          { "from": "deploy", "to": "ship" }
+        ]
+      }
+    },
+    {
+      "id": "content",
+      "heading": "Content Is Still the Hard Part",
+      "paragraphs": [
+        "Generated layout plus real content is a website; generated layout plus lorem ipsum is a demo. Write the copy yourself or use an LLM with a strict brief, then fact-check every claim, number and testimonial. AI will happily invent a customer quote and a five-star rating, which is both embarrassing and, for testimonials, potentially illegal.",
+        "Structure content before styling: one H1 per page, H2 for sections, H3 only under an H2. Short paragraphs, concrete headings, descriptive link text. Images need real alt text that says what the image communicates, not image of a person. If you generate images, check them for garbled text and uncanny hands before they go near a page."
+      ]
+    },
+    {
+      "id": "review-code",
+      "heading": "Reviewing AI Code Like a Senior Developer",
+      "paragraphs": [
+        "Read the generated code before you ship it. Look for semantic HTML (header, nav, main, section, footer), heading order, form labels tied to inputs, button versus link usage, focus states, and keyboard navigation. AI-generated interfaces often look accessible and are not: a div with an onClick is not a button, and a placeholder is not a label.",
+        "Check responsive behavior at 360, 768 and 1440 pixels, with long text, in a language with longer words, and with images that fail to load. Look for hard-coded widths, absolute positioning, and text that overflows. Check color contrast against WCAG AA, and test with the keyboard only: tab through the page and see if the focus is ever visible and always in a sensible order."
+      ],
+      "bullets": [
+        "One H1, logical heading order, landmark elements.",
+        "Every input has a label; every image has alt text.",
+        "Buttons for actions, links for navigation.",
+        "Visible focus states and a sensible tab order.",
+        "No layout shift when images or fonts load.",
+        "No console errors and no unused dependencies."
+      ]
+    },
+    {
+      "id": "performance",
+      "heading": "Performance and SEO Checks",
+      "paragraphs": [
+        "Run Lighthouse on a deployed preview, not on localhost, and read the field data once you have traffic. Optimize images first (correct size, modern formats, lazy loading below the fold), then fonts (subset, preload, avoid layout shift), then JavaScript. AI tools love to add animation libraries for a fade; delete what you do not need.",
+        "For SEO: unique title and meta description per page, canonical URLs, Open Graph image, sitemap, robots.txt, structured data where it fits, and real internal links. Test the page with JavaScript disabled if content matters; if the copy is client-rendered and invisible to crawlers, that is a bug, not a preference."
+      ]
+    },
+    {
+      "id": "deploy",
+      "heading": "Deploy, Measure, Iterate",
+      "paragraphs": [
+        "Deploy to a preview URL for every change, test on a real phone, then promote. Keep the repository clean and the deployment reproducible. Add analytics that respect privacy laws in your region, watch the first month of behavior (which pages get read, where people leave), and fix the top three problems before adding new sections.",
+        "Set up a simple maintenance loop: update dependencies monthly, keep a staging URL, and write down how to deploy in the README. AI-generated projects rot faster than hand-written ones because nobody on the team understands every dependency. A five-line runbook is the difference between a site you can fix in a year and a mystery you have to rebuild.",
+        "The final mistake to avoid is continuing to prompt after the site is good enough. AI makes change cheap, which makes scope creep expensive. Write down what done means, ship, and put the next idea in a list."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I build a website with AI without knowing how to code?",
+      "answer": "Yes, with a visual builder like Framer or Webflow you can go a long way without code. A prompt-to-code tool also works, but you will need to read and edit code eventually, especially for accessibility, responsive bugs and deployment."
+    },
+    {
+      "question": "Is AI-generated website code good enough to ship?",
+      "answer": "Sometimes, after review. Treat it as a first draft from a fast but careless developer: check semantics, accessibility, responsive behavior, performance and correctness. Shipping it unreviewed is how you get a beautiful page that fails on mobile and keyboard navigation."
+    },
+    {
+      "question": "Which is better: Framer, Webflow or v0?",
+      "answer": "It depends on what you want to own. Framer for design-led marketing sites, Webflow for content-heavy sites with a CMS, v0 or a coding agent when you want a real codebase and developer handoff. Pick by maintenance model, not by which demo looks best."
+    },
+    {
+      "question": "How do I make an AI-built site accessible?",
+      "answer": "Review and fix it: semantic landmarks, one H1, logical heading order, labeled inputs, alt text, visible focus states, keyboard navigation and AA contrast. Run Lighthouse and axe, then tab through the page yourself. AI rarely gets all of this right without a checklist."
+    }
+  ],
+  "references": [
+    { "title": "Vercel", "url": "https://vercel.com/", "publisher": "Vercel" },
+    { "title": "Next.js Documentation", "url": "https://nextjs.org/docs", "publisher": "Vercel" },
+    { "title": "Tailwind CSS", "url": "https://tailwindcss.com/", "publisher": "Tailwind Labs" },
+    { "title": "v0", "url": "https://v0.dev/", "publisher": "Vercel" },
+    { "title": "Framer", "url": "https://www.framer.com/", "publisher": "Framer" },
+    { "title": "Webflow", "url": "https://webflow.com/", "publisher": "Webflow" },
+    { "title": "GitHub Copilot", "url": "https://github.com/features/copilot", "publisher": "GitHub" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

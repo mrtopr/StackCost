@@ -1,0 +1,171 @@
+{
+  "id": "guide-ai-resume-optimization",
+  "slug": "ai-resume-optimization",
+  "title": "AI Resume Optimization for Better Job Matches",
+  "excerpt": "How to use AI to tailor your resume without turning it into generic keyword soup: understanding ATS parsing, auditing your baseline, rewriting bullets with evidence, and fact-checking every claim before you apply.",
+  "category": "Tech Guide",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-10-24T09:00:00.000Z",
+  "updatedAt": "2026-10-24T09:00:00.000Z",
+  "readingTimeMin": 9,
+  "coverImage": "/images/blog/guide-ai-resume-optimization.svg",
+  "coverAlt": "Resume tailoring loop from job description to evidence-mapped bullets and human review",
+  "keywords": [
+    "AI resume optimization",
+    "resume tailoring",
+    "ATS resume",
+    "AI job search",
+    "resume keywords"
+  ],
+  "highlights": [
+    "Most application systems parse your resume into fields and rank it against the job description; clean formatting and truthful keyword coverage matter more than clever wording.",
+    "Keep one quantified master resume and generate a tailored version per role instead of maintaining a dozen drifting copies.",
+    "Use AI to map job requirements to your real evidence, then rewrite bullets as action, metric and method; never let it invent a number, title or tool.",
+    "A tailored summary plus five rewritten bullets usually beats a fully regenerated resume, because you can verify every change.",
+    "Treat AI as an editor and research assistant, not an author: the final voice, facts and judgment have to be yours."
+  ],
+  "bodyParagraphs": [
+    "A resume has three audiences: the software that parses it, the recruiter who scans it for six seconds, and the hiring manager who reads it after you clear the first two filters. AI can help with all three, but only if you keep it on a short leash. Left alone, it produces confident, generic prose that reads like every other application and occasionally invents experience you do not have.",
+    "This guide walks through a verifiable workflow: understand what applicant tracking systems do, audit your baseline, tailor with evidence, rewrite bullets that carry numbers, and fact-check everything before you send it. It works for career changers, new graduates and experienced candidates alike."
+  ],
+  "sections": [
+    {
+      "id": "how-ats-works",
+      "heading": "How Applicant Tracking Systems Actually Read Your Resume",
+      "paragraphs": [
+        "An ATS is a database with a parsing layer, not a robot hiring manager. It extracts your contact details, work history, education and skills into structured fields, then lets recruiters search and filter those fields. Some systems score candidates against the job description; many simply present a ranked list and knockout questions such as work authorization or minimum years.",
+        "Parsing is where good candidates lose silently. Multi-column layouts, tables, text boxes, headers and footers, images and unusual fonts can scramble the order of information. A skills table might parse as one blob; a phone number in the header might disappear. The safest format is a single-column document with standard section headings, a common font, and dates written consistently as Month YYYY.",
+        "Recruiters then search for terms from the posting: the exact tool name, the certification, the domain. That is why keyword coverage matters, but only when it is true. Stuffing 'Kubernetes' into a summary you cannot defend in an interview is a self-inflicted wound."
+      ]
+    },
+    {
+      "id": "baseline-audit",
+      "heading": "Audit the Baseline Before You Optimize",
+      "paragraphs": [
+        "Start with one master resume that contains everything: every role, project, tool, metric and outcome you might use. Quantify as much as you can, even with estimates you can defend: users supported, tickets closed, revenue influenced, percentage improvement, team size, budget. This master is your evidence base; tailored versions are selections from it, not new inventions.",
+        "Fix the basics on the master: a professional email, a city and country, a LinkedIn or portfolio URL, consistent date formats, no photo for US and UK applications, and a file name like firstname-lastname-role.pdf. Check that the document parses by copying it into a plain text editor; if the order is nonsense, the ATS will see nonsense too.",
+        "Then read three job postings you would genuinely apply to and highlight the requirements that appear across all three. Those are your core positioning; the rest is per-role tailoring.",
+        "Align your LinkedIn profile with the master resume while you are at it. Recruiters often see the profile before the document, and inconsistencies (a title that differs, a missing date, a skill claimed in one place but not the other) create doubt. The profile does not need to be a copy; it needs to tell the same story with the same numbers."
+      ]
+    },
+    {
+      "id": "tailoring",
+      "heading": "Tailor with AI Without Becoming Generic",
+      "paragraphs": [
+        "The useful pattern is not 'rewrite my resume'. It is 'extract, map, rewrite, verify'. Give the model the job description and your master resume, ask it to extract the top requirements, map each one to the strongest evidence you already have, and flag gaps. Then rewrite only the summary and the bullets that map to the top requirements.",
+        "Keep a verifiable diff: every changed bullet should be traceable to something in your master resume. If the model produces a claim you cannot source, delete it. This is the step where most AI resume advice fails, because the output looks better while becoming less true."
+      ],
+      "diagram": {
+        "title": "Tailoring loop for one job",
+        "caption": "The truthfulness gate is not optional. Anything that cannot be traced to your master resume goes back for a rewrite.",
+        "nodes": [
+          { "id": "jd", "label": "Paste the job description", "detail": "responsibilities, requirements, keywords", "kind": "start" },
+          { "id": "extract", "label": "Extract top requirements", "detail": "must-haves vs nice-to-haves", "kind": "step" },
+          { "id": "map", "label": "Map to your evidence", "detail": "master resume, projects, metrics", "kind": "decision" },
+          { "id": "rewrite", "label": "Rewrite summary and matched bullets", "detail": "mirror the language only when true", "kind": "step" },
+          { "id": "verify", "label": "Verify every claim", "detail": "numbers, titles, tools, dates", "kind": "decision" },
+          { "id": "edit", "label": "Human edit for voice and length", "detail": "one page, strong verbs, no filler", "kind": "step" },
+          { "id": "apply", "label": "Apply and log the version", "detail": "company, role, date, source", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "jd", "to": "extract" },
+          { "from": "extract", "to": "map" },
+          { "from": "map", "to": "rewrite", "label": "evidence exists" },
+          { "from": "map", "to": "extract", "label": "gap: learn or omit" },
+          { "from": "rewrite", "to": "verify" },
+          { "from": "verify", "to": "rewrite", "label": "unsupported claim" },
+          { "from": "verify", "to": "edit", "label": "traceable" },
+          { "from": "edit", "to": "apply" }
+        ]
+      },
+      "code": {
+        "language": "text",
+        "filename": "resume-prompt.txt",
+        "snippet": "You are a resume editor. Do not invent facts.\n\nInputs:\n- Job description: <paste>\n- Master resume: <paste>\n\nTasks:\n1. Extract the 8 most important requirements, ranked.\n2. For each, quote the strongest evidence from my master resume.\n   If there is none, say GAP.\n3. Rewrite my summary in 2 sentences for this role.\n4. Rewrite only the bullets that map to the top 5 requirements.\n   Format: action verb + what I did + metric + method/tool.\n5. List every claim you changed and the source line it came from.\n\nConstraints: one page, no adjectives I cannot prove,\nno tools I did not list, no title changes."
+      }
+    },
+    {
+      "id": "bullet-formula",
+      "heading": "Rewrite Bullets with Evidence: Action, Metric, Method",
+      "paragraphs": [
+        "A strong bullet has a verb, a scope, a measurable result and a method. 'Improved onboarding' becomes 'Cut new-customer onboarding from 14 days to 6 by rebuilding the setup checklist in HubSpot and automating account provisioning with Zapier'. The method is what makes the number credible and gives the interviewer something to ask about.",
+        "Use the job description's vocabulary when it genuinely matches your work. If they say 'stakeholder management' and you coordinated three teams, you can say that. If they say 'PyTorch' and you used scikit-learn, do not. Mirroring language is a translation task, not a license to upgrade your skills.",
+        "Cut ruthlessly. One page for under ten years of experience, two at most. Remove the objective statement, the skill bars, the references line, and any bullet without a result. If a line does not help a recruiter decide to interview you, it is costing you space.",
+        "Read the final version aloud. Anything you would not say in an interview is either filler or a claim you cannot defend, and both are worth removing."
+      ]
+    },
+    {
+      "id": "cover-letters",
+      "heading": "Cover Letters and Outreach",
+      "paragraphs": [
+        "A good cover letter is three short paragraphs: the specific reason you are a fit for this role, one story with evidence, and what you want to do next. Use AI to research the company's product and recent announcements, then write the letter yourself from notes. Generated flattery is obvious and worse than no letter.",
+        "For outreach, the same principle applies: a two-sentence note that references a real problem the team has and a specific thing you built is worth more than a paragraph of enthusiasm. Ask for fifteen minutes to discuss a concrete question, not for a job.",
+        "Keep a simple application log: company, role, date, resume version, contact, outcome. After twenty applications, patterns appear: which version gets replies, which roles stall, which requirements keep appearing as gaps.",
+        "Interview prep is the other half of the loop. Feed the job description and your tailored resume into a mock interview: ask for ten likely questions, answer them out loud, then ask where the answer was vague or unsupported. Record yourself once; the playback is uncomfortable and useful. The same evidence that made the resume credible should show up in your stories, with more detail and a clear account of your own contribution."
+      ]
+    },
+    {
+      "id": "what-ai-gets-wrong",
+      "heading": "What AI Gets Wrong, and How to Check It",
+      "paragraphs": [
+        "The failure modes are predictable, so check for them explicitly before sending anything."
+      ],
+      "bullets": [
+        "Fabricated metrics or scope: every number must trace to a source you can explain in an interview.",
+        "Title inflation: 'led' when you contributed, 'owned' when you supported.",
+        "Tool hallucination: models add popular tools from the job description that you never used.",
+        "Keyword stuffing: repeated phrases that make the summary unreadable.",
+        "Formatting damage: tables, columns or emoji that break ATS parsing.",
+        "Homogenized voice: every sentence starting with 'Spearheaded' or ending with 'driving impact'.",
+        "Confidentiality leaks: pasting internal documents into a consumer chatbot."
+      ]
+    },
+    {
+      "id": "where-ai-helps",
+      "heading": "Where AI Helps and Where It Hurts",
+      "paragraphs": [
+        "Use the table below as a quick triage before your next application."
+      ],
+      "table": {
+        "headers": ["Task", "AI helps", "AI hurts"],
+        "rows": [
+          ["Reading a job description", "Extracting requirements and keywords", "Over-weighting buzzwords you cannot back up"],
+          ["Drafting bullets", "Tightening wording, suggesting verbs, structuring metrics", "Inventing numbers, tools or ownership"],
+          ["Formatting", "Checking for ATS-unfriendly elements", "Regenerating the whole layout into something unparseable"],
+          ["Cover letters", "Company research, outline, editing", "Generic flattery in a voice that is not yours"],
+          ["Interview prep", "Mock questions from the posting", "Rehearsed answers that collapse under follow-ups"],
+          ["Application tracking", "Summarizing outcomes, spotting patterns", "Nothing, if you keep the log yourself"]
+        ]
+      }
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is using AI to write my resume cheating?",
+      "answer": "Using AI as an editor is not different from using a career coach or a grammar tool. The line is fabrication: inventing experience, metrics or skills is dishonest and fails in interviews. Keep every claim traceable to something you actually did."
+    },
+    {
+      "question": "Will an ATS reject a resume because it was written with AI?",
+      "answer": "ATS software evaluates content and structure, not authorship. It can reject a resume for unparseable formatting, missing required fields or absent keywords. A clean, truthful, well-structured document is the best defense regardless of how it was drafted."
+    },
+    {
+      "question": "Should I list AI skills on my resume?",
+      "answer": "List them only if you can demonstrate them. 'Used LLM APIs to automate support triage, reducing response time 40%' is credible. A skills-section list of ten AI tools you touched once is not. Hiring managers increasingly probe these claims."
+    },
+    {
+      "question": "How many resume versions should I maintain?",
+      "answer": "One master with everything, plus one tailored version per application or per role family. More than that becomes unmaintainable, and stale versions cause exactly the inconsistencies recruiters notice."
+    }
+  ],
+  "references": [
+    { "title": "USAJOBS Help Center", "url": "https://www.usajobs.gov/", "publisher": "U.S. Office of Personnel Management" },
+    { "title": "LinkedIn Help", "url": "https://www.linkedin.com/help/linkedin", "publisher": "LinkedIn" },
+    { "title": "Workday", "url": "https://www.workday.com/", "publisher": "Workday" },
+    { "title": "OpenAI", "url": "https://openai.com/", "publisher": "OpenAI" }
+  ],
+  "relatedLinks": [
+    { "label": "More Career Guides", "href": "/blog" },
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" }
+  ]
+}

@@ -1,0 +1,185 @@
+{
+  "id": "guide-pika-guide",
+  "slug": "pika-guide",
+  "title": "How to Use Pika for Short-Form AI Video",
+  "excerpt": "A short-form Pika workflow: choose the right video model, write prompts that survive five seconds, use effects and captions deliberately, keep characters consistent, and finish a 20-second clip without burning credits.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-10-23T09:00:00.000Z",
+  "updatedAt": "2026-10-23T09:00:00.000Z",
+  "readingTimeMin": 11,
+  "coverImage": "/images/blog/guide-pika-guide.svg",
+  "coverAlt": "Pika short-form video cover showing a prompt becoming a short clip with captions and sound",
+  "keywords": [
+    "Pika tutorial",
+    "Pika Art",
+    "short-form AI video",
+    "AI video effects",
+    "text to video"
+  ],
+  "highlights": [
+    "Pika is a short-form studio, not a film pipeline: design for 5-30 seconds, vertical framing and a hook in the first second.",
+    "Pick the model per shot from the selector; Pika's own models sit alongside third-party video models, and each has different motion and prompt behavior.",
+    "Use effects, captions and sound as story beats, not decoration; one effect per clip is usually enough.",
+    "Character Studio plus saved references in the Library is the consistency path for recurring faces and products.",
+    "Commercial use is tied to paid plans, so check the current terms before building a client workflow on the free tier."
+  ],
+  "bodyParagraphs": [
+    "Pika is a creative platform built for short-form output: video generation and editing, image tools, character tools, captions, sound and a growing library of apps, all aimed at clips measured in seconds rather than scenes measured in minutes. That focus is useful. Most social video succeeds or fails in the first second, and Pika's workflow keeps you close to that first second instead of letting you disappear into a feature-length timeline.",
+    "This guide covers a practical loop for a 15-30 second clip: choose a model, write a prompt that reads clearly at speed, generate variations, add one effect or caption pass, and finish with sound. The specifics below describe the platform as it works today, but Pika ships models and apps quickly, so confirm the current names and limits on the official site before you commit a project budget."
+  ],
+  "sections": [
+    {
+      "id": "what-pika-is",
+      "heading": "What Pika Is Actually For",
+      "paragraphs": [
+        "Pika is strongest when the deliverable is a short, self-contained piece: a product hook, a meme, a character bit, a music snippet, a captioned explainer. Video Studio handles text and image prompts, Extend Video lengthens a clip, Dynamic Captions adds readable text, Swap Anything changes a subject or background, and Motion Transfer borrows movement from one clip onto another. The audio apps cover speech, music and sound effects.",
+        "It is not the tool I would choose for a dialogue-heavy narrative with precise blocking, or for a product demo that must show real UI. The models are capable, but the platform's grain is fast iteration on short ideas. Lean into that grain and you will finish more clips; fight it and you will spend the afternoon configuring.",
+        "The model selector matters more than any single prompt trick. Pika's own models such as Pika 2.5 and Pika H3 Flex sit next to third-party models like Kling, Seedance, Wan and MiniMax, and they do not behave the same. A prompt that produces elegant camera motion in one model may produce mush in another. Test the same prompt across two models when a shot matters, then write down which one won."
+      ]
+    },
+    {
+      "id": "setup",
+      "heading": "Setup: Account, Credits and Aspect Ratio",
+      "paragraphs": [
+        "Sign in at pika.art, decide on a plan and set the aspect ratio before generating. Vertical 9:16 is the default for social; 16:9 is for web hero and YouTube; 1:1 is a placement decision, not a creative one. Free accounts are useful for testing prompts but come with credit limits and no commercial use, so any client or monetized work should start on a paid tier. Check the pricing page for what each plan includes today, because the tiers and model access change.",
+        "Organize before you create: one folder per project, the product or character reference uploaded once, and a note with the brief, target length and the model you settled on. Short-form work generates a lot of near-duplicates; without folders you will be judging take 14 against take 3 with no memory of why you rejected the earlier one."
+      ],
+      "bullets": [
+        "Aspect ratio and target duration decided first.",
+        "Reference image or character saved to the Library.",
+        "One folder per clip, one subfolder for keeps.",
+        "A short brief: audience, hook, payoff, call to action.",
+        "The model name recorded next to every keeper."
+      ]
+    },
+    {
+      "id": "workflow",
+      "heading": "The Short-Form Workflow",
+      "paragraphs": [
+        "The loop is deliberately small. Write a one-line hook, generate a first shot, watch it at phone size, and decide whether it earns the next shot. If it does not, change the hook or the model rather than adding more shots. A 20-second clip usually needs three to five shots, not fifteen.",
+        "Judge at the size the audience will see. A clip that looks impressive full-screen on a monitor can be unreadable on a phone, and a face that seems fine at 50% can fall apart at 100%. Watch with sound off first, because captions and motion have to carry the clip before audio helps."
+      ],
+      "diagram": {
+        "title": "Pika short-form loop",
+        "caption": "The reject edge goes back to the hook, not just the prompt, because most weak clips are weak ideas before they are weak generations.",
+        "nodes": [
+          { "id": "hook", "label": "Write the hook", "detail": "one line · one visual promise", "kind": "start" },
+          { "id": "model", "label": "Pick a video model", "detail": "Pika or third-party · match the motion", "kind": "step" },
+          { "id": "prompt", "label": "Prompt the first shot", "detail": "subject · action · camera · style", "kind": "step" },
+          { "id": "takes", "label": "Generate 2-4 takes", "detail": "same idea · one variable changed", "kind": "step" },
+          { "id": "judge", "label": "Watch at phone size", "detail": "hook clarity · artifacts · pacing", "kind": "decision" },
+          { "id": "finish", "label": "Add captions, effect, sound", "detail": "one effect · readable text · clean mix", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "hook", "to": "model" },
+          { "from": "model", "to": "prompt" },
+          { "from": "prompt", "to": "takes" },
+          { "from": "takes", "to": "judge" },
+          { "from": "judge", "to": "finish", "label": "keep" },
+          { "from": "judge", "to": "hook", "label": "rewrite the idea" },
+          { "from": "judge", "to": "prompt", "label": "retry the shot" }
+        ]
+      }
+    },
+    {
+      "id": "prompting",
+      "heading": "Prompting for Five to Thirty Seconds",
+      "paragraphs": [
+        "Short-form prompts should be front-loaded. Put the subject and the action in the first clause, because attention and model adherence both decay. A workable pattern is: subject, one action, setting, camera, light, style. 'A barista flips a cup once and catches it, stainless steel counter, handheld close-up, warm morning light, crisp commercial photography' is a shot. 'A cool coffee video' is a wish.",
+        "Design for repetition and extension. If the clip needs to be longer than one generation, plan the motion so the last frame can plausibly continue: end on a settled composition rather than a completed action. Extend Video works best when the action is mid-motion; it works worst when the shot has already resolved and the model has to invent a new beat.",
+        "For multi-shot pieces, write each shot as a separate prompt with a shared continuity line: same character, same wardrobe, same location, same grade. Then cut them in an editor or in Video Studio. Do not ask one prompt to carry a whole story; ask it to carry one shot that makes the next shot obvious."
+      ],
+      "code": {
+        "language": "text",
+        "filename": "pika-shot-template.txt",
+        "snippet": "Subject: a young barista in a black apron\nAction: flips a ceramic cup once and catches it\nSetting: stainless steel counter, espresso machine behind\nCamera: handheld close-up, slight push-in\nLight: warm morning window light, soft shadows\nStyle: crisp commercial photography, shallow depth of field\nContinuity: same apron, same cup, same counter as shot 1"
+      },
+      "callout": "If the clip needs a caption to explain what is happening, the visual is not doing its job. Captions should add rhythm and accessibility, not rescue the story."
+    },
+    {
+      "id": "effects-captions",
+      "heading": "Effects, Captions and Sound as Story Beats",
+      "paragraphs": [
+        "Pika's effects are fun and easy to overuse. One effect per clip, placed where it changes the meaning: a swap that reveals the punchline, a motion transfer that makes a static product move, a caption that lands on the beat. Stack three effects and the viewer notices the effects instead of the idea.",
+        "Captions should be treated as typography. Keep them inside the safe area, use a font that stays readable over moving footage, and break lines at phrase boundaries rather than at character limits. Auto-captions are a first pass; fix names, numbers and jokes by hand.",
+        "Sound is the cheapest production value on the platform. A clean voiceover, one music bed and two or three well-placed effects will do more than a busy generated soundtrack. Mix at low volume on a phone speaker, then check headphones; if the voice disappears on the phone, it is too quiet relative to the music."
+      ]
+    },
+    {
+      "id": "walkthrough",
+      "heading": "A 20-Second Product Clip Walkthrough",
+      "paragraphs": [
+        "Brief: a 20-second vertical clip for a fictional cold-brew brand. Hook: 'This is what 18 hours tastes like.' Shot one is a close-up of cold brew pouring over ice, shot two is the bottle on a windowsill with morning light, shot three is a hand taking the bottle from a fridge, and the button is the label plus the hook text. No actor, no dialogue, one music bed.",
+        "I generate the pour first because it is the hardest shot: three takes, keep the one where the liquid reads as liquid and the ice does not melt into plastic. The bottle shot uses a product reference and a slow push-in; the fridge shot is image-to-video from a still. I add one caption pass, trim each shot to its best two seconds, and cut on the pour. The finished piece is 20 seconds with four shots and roughly ten generations, which is a sane budget for a social deliverable."
+      ],
+      "table": {
+        "headers": ["Shot", "Prompt core", "Common failure", "Fix"],
+        "rows": [
+          ["Pour", "Cold brew over ice, macro, slow motion", "Liquid looks like syrup", "Shorter clip, tighter crop"],
+          ["Bottle", "Product on windowsill, push-in", "Label mutates", "Use a real still plus reference"],
+          ["Fridge", "Hand reaches for bottle", "Fingers warp", "Cut before the grab completes"],
+          ["Button", "Label and hook text", "Generated text is wrong", "Add typography in the editor"]
+        ]
+      }
+    },
+    {
+      "id": "credits-limits",
+      "heading": "Credits, Models and Who Should Not Use Pika",
+      "paragraphs": [
+        "Pika is credit-based, with plan tiers that differ in credit allowance, concurrent generations, commercial rights and priority queue access. Different models also cost different amounts per second, so the same budget buys very different amounts of footage depending on the selector. Price a project per finished clip, not per generation, and keep a rejects folder so you can see where the credits went.",
+        "Skip Pika when you need a long continuous scene, exact product text, frame-accurate effects, or a deterministic pipeline you can rerun in CI. Use it when you need a good-looking short clip quickly, when you are exploring an idea, or when the edit is short enough that a single strong visual can carry the piece."
+      ],
+      "table": {
+        "headers": ["Job", "Pika fit", "Alternative"],
+        "rows": [
+          ["Social hook, 5-20 seconds", "Excellent", "Pika Video Studio"],
+          ["Recurring character bits", "Good", "Pika Character Studio plus references"],
+          ["Product ad with exact label", "Mixed", "Real packshot plus motion graphics"],
+          ["Cinematic 60-second scene", "Limited", "Runway, Kling or Veo"],
+          ["API or batch generation", "Good", "Pika API via dev.pika.art"]
+        ]
+      },
+      "bullets": [
+        "Do not generate fifteen takes before watching the first one.",
+        "Do not mix models mid-shot without noting it; motion will jump.",
+        "Do not trust auto-captions with product names or numbers.",
+        "Do not use a free plan for commercial work; check the terms.",
+        "Do not let the effect become the idea."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is Pika free?",
+      "answer": "Pika has a free tier with limited credits and no commercial use, plus paid plans that add credits, concurrency, model access and commercial rights. Check pika.art/pricing for the current details."
+    },
+    {
+      "question": "Which Pika model should I use?",
+      "answer": "Start with the default Pika video model for a balanced result, and test a third-party model when you need a specific motion style or a different look. The selector changes often, so compare the same prompt across two models rather than trusting a model name."
+    },
+    {
+      "question": "How long can a Pika clip be?",
+      "answer": "Individual generations are short, and the platform is designed around clips and multi-shot pieces in the seconds-to-30-seconds range. For longer pieces, generate shots separately and assemble them, or extend a shot when the action is mid-motion."
+    },
+    {
+      "question": "Can I keep the same character across clips?",
+      "answer": "Use Character Studio to build a consistent character sheet, save it to your Library, and attach it as a reference in every generation. Repeat invariant traits in the prompt too; references reduce drift but do not eliminate it."
+    },
+    {
+      "question": "Does Pika have an API?",
+      "answer": "Yes, the Pika API Club at dev.pika.art offers model access for developers, with separate billing from the consumer product. Check the developer site for current models and limits."
+    }
+  ],
+  "references": [
+    { "title": "Pika", "url": "https://pika.art/", "publisher": "Pika" },
+    { "title": "Pika Pricing", "url": "https://pika.art/pricing", "publisher": "Pika" },
+    { "title": "Pika Blog", "url": "https://pika.art/blog", "publisher": "Pika" },
+    { "title": "Pika Developer Platform", "url": "https://dev.pika.art", "publisher": "Pika" }
+  ],
+  "relatedLinks": [
+    { "label": "More AI Tool Guides", "href": "/blog" },
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" }
+  ]
+}

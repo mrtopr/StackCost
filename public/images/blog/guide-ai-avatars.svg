@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" fill="none">
+  <rect width="1200" height="520" fill="#f7f3eb"/>
+  <g stroke="#e5dccb" stroke-width="1">
+    <path d="M0 65h1200"/>
+    <path d="M0 130h1200"/>
+    <path d="M0 195h1200"/>
+    <path d="M0 260h1200"/>
+    <path d="M0 325h1200"/>
+    <path d="M0 390h1200"/>
+    <path d="M0 455h1200"/>
+    <path d="M100 0v520"/>
+    <path d="M200 0v520"/>
+    <path d="M300 0v520"/>
+    <path d="M400 0v520"/>
+    <path d="M500 0v520"/>
+    <path d="M600 0v520"/>
+    <path d="M700 0v520"/>
+    <path d="M800 0v520"/>
+    <path d="M900 0v520"/>
+    <path d="M1000 0v520"/>
+    <path d="M1100 0v520"/>
+  </g>
+  <rect x="48" y="36" width="274" height="34" rx="17" fill="#fbe9f1" stroke="#831843" stroke-opacity="0.25"/>
+  <text x="185" y="58" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700" fill="#831843">AI CREATIVE PRODUCTION</text>
+
+  <text x="48" y="128" font-family="Georgia, serif" font-size="48" font-weight="700" fill="#181715">How to Create AI Avatars and</text>
+  <text x="48" y="184" font-family="Georgia, serif" font-size="48" font-weight="700" fill="#181715">Talking Heads</text>
+  <text x="48" y="262" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" fill="#5c574d">StackCost practical guide · workflows, prompts, diagrams &amp; references</text>
+
+  <!-- abstract agent flow -->
+  <g>
+    <rect x="790" y="120" width="330" height="280" rx="20" fill="#fffdf8" stroke="#cfc6b4"/>
+    <rect x="790" y="120" width="330" height="42" rx="20" fill="#831843"/>
+    <rect x="790" y="142" width="330" height="20" fill="#831843"/>
+    <text x="955" y="147" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#fffdf8">agent-loop.sh</text>
+
+    <rect x="818" y="184" width="274" height="52" rx="10" fill="#fbe9f1" stroke="#831843"/>
+    <text x="955" y="206" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700" fill="#831843">1 · Understand the goal</text>
+    <text x="955" y="224" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#5c574d">read context · ask questions</text>
+
+    <line x1="955" y1="236" x2="955" y2="252" stroke="#be185d" stroke-width="2"/>
+    <polygon points="955,258 949,248 961,248" fill="#be185d"/>
+
+    <rect x="818" y="258" width="274" height="52" rx="10" fill="#fffdf8" stroke="#be185d"/>
+    <text x="955" y="280" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700" fill="#181715">2 · Plan and use tools</text>
+    <text x="955" y="298" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#5c574d">search · write · run · verify</text>
+
+    <line x1="955" y1="310" x2="955" y2="326" stroke="#be185d" stroke-width="2"/>
+    <polygon points="955,332 949,322 961,322" fill="#be185d"/>
+
+    <rect x="818" y="332" width="274" height="52" rx="10" fill="#fbe9f1" stroke="#831843"/>
+    <text x="955" y="354" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700" fill="#831843">3 · Ship and check</text>
+    <text x="955" y="372" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#5c574d">test · review · publish</text>
+  </g>
+
+  <text x="48" y="492" font-family="ui-monospace, monospace" font-size="12" fill="#5c574d">stackcost.io · AI tool guides · AI &amp; Agents</text>
+</svg>

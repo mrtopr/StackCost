@@ -1,0 +1,179 @@
+{
+  "id": "guide-ideogram-guide",
+  "slug": "ideogram-guide",
+  "title": "How to Use Ideogram for Text in Images",
+  "excerpt": "A practical Ideogram workflow for posters, thumbnails and social graphics: prompting exact text, controlling typography and layout, iterating with remix, and spotting the limits of AI lettering.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-08-02T09:00:00.000Z",
+  "updatedAt": "2026-08-02T09:00:00.000Z",
+  "readingTimeMin": 9,
+  "coverImage": "/images/blog/guide-ideogram-guide.svg",
+  "coverAlt": "Ideogram guide cover showing a poster layout with crisp typographic lettering",
+  "keywords": [
+    "Ideogram tutorial",
+    "AI text in images",
+    "Ideogram prompt guide",
+    "AI poster design",
+    "Ideogram vs Midjourney"
+  ],
+  "highlights": [
+    "Ideogram's edge is typography: it renders short, quoted text far more reliably than general image models, which makes it a layout sketchpad rather than just a picture generator.",
+    "Keep text short and exact - a headline plus a subhead is reliable, a paragraph of body copy is not - and always proofread every character before using an image.",
+    "Quoting the text and describing the type style separately (bold condensed sans, hand-lettered script, vintage serif) gives you more control than burying the words in a long prompt.",
+    "Treat Ideogram as a concept tool and finish the real typography in a layout editor; the model gives you composition and mood, not kerning you can trust."
+  ],
+  "bodyParagraphs": [
+    "Ideogram is an AI image generator built around a problem most image models treat as an afterthought: words. Ask Midjourney-era diffusion models for a poster with a headline and you get plausible-looking gibberish; Ideogram is specifically tuned to render legible short text, which makes it useful for thumbnails, social graphics, mock packaging, event posters and logo sketches.",
+    "That does not make it a design app. It makes it a very fast ideation tool that happens to produce usable lettering often enough to be worth your time. This guide covers what it is good at, how to prompt for text that survives, how to iterate without wasting credits, and where to stop and hand the file to a real layout tool. The product changes quickly, so check docs.ideogram.ai for the current features."
+  ],
+  "sections": [
+    {
+      "id": "mental-model",
+      "heading": "Why Ideogram Is Different: Text as a First-Class Subject",
+      "paragraphs": [
+        "Most diffusion models learn text as texture: letters are just another pattern, so they come out almost-right, which is worse than obviously wrong. Ideogram's models are trained and evaluated with typography as a central target, so they tend to produce real words, consistent letterforms and even reasonable hierarchy when the prompt describes a layout.",
+        "The practical consequence is that you should think in design terms, not just scene terms. A prompt for a poster should describe the format, the text blocks, the type style and the imagery - the same things a brief to a human designer would include. A prompt that only describes a scene gives the model no reason to put your headline anywhere sensible.",
+        "It is still a probabilistic model. The same prompt can produce a perfect headline and a mangled subhead on one image and the reverse on the next. Plan for a review pass, not a single shot."
+      ]
+    },
+    {
+      "id": "setup",
+      "heading": "Setup: Account, Credits and Canvas Choices",
+      "paragraphs": [
+        "You can use Ideogram in the browser at ideogram.ai; the API is available separately for automation. Sign in, find the generation screen, and look at three controls before your first prompt: the aspect ratio, the model selector and the style options. Aspect ratio is the most important because it constrains layout - a 9:16 story, a 16:9 thumbnail and a 1:1 social post need different compositions even with identical words.",
+        "Credits are the second thing to understand. Free accounts get a limited allowance, paid plans add more, and every generation or remix consumes some. Decide up front how many attempts a graphic is worth. Spending ten credits on a thumbnail whose text you will replace in Canva is a bad trade; spending them to find a layout direction you then rebuild properly is a good one.",
+        "Keep a simple project folder with the prompt, the chosen image and the seed or remix settings for anything you keep. Reproducing a good result is much easier when you wrote down how you got it."
+      ],
+      "bullets": [
+        "Pick the aspect ratio for the final placement, not for the screen you are on.",
+        "Start with Magic Prompt off when you care about exact wording.",
+        "Generate four variations, then judge them at full size.",
+        "Save the prompt text next to the output - Ideogram's history is convenience, not an archive."
+      ]
+    },
+    {
+      "id": "core-workflow",
+      "heading": "The Core Workflow: Brief, Prompt, Inspect, Remix",
+      "paragraphs": [
+        "The loop that wastes the fewest credits is: write the exact copy first, prompt with it, inspect every character, then remix the closest result rather than starting over. Remixing keeps the composition you already like while you change one variable - a type style, a color, a word.",
+        "Inspection is the step people skip. Zoom in. Read the text out loud, character by character. Check that the apostrophe is where you expect and that a capital I is not a lowercase l. AI lettering fails in small, plausible ways, and a poster with one wrong letter is a poster you cannot ship."
+      ],
+      "diagram": {
+        "title": "The text-in-image iteration loop",
+        "caption": "The back edge to remix is deliberate: keep a composition you like and change one variable at a time.",
+        "nodes": [
+          { "id": "copy", "label": "Write the exact copy", "detail": "headline - subhead - one call to action", "kind": "start" },
+          { "id": "format", "label": "Choose format and style", "detail": "aspect - model - visual direction", "kind": "step" },
+          { "id": "prompt", "label": "Prompt with quoted text", "detail": "text blocks plus type description", "kind": "step" },
+          { "id": "inspect", "label": "Proof every character", "detail": "spelling - hierarchy - legibility", "kind": "decision" },
+          { "id": "remix", "label": "Remix one variable", "detail": "word - weight - color - layout", "kind": "step" },
+          { "id": "finish", "label": "Rebuild in a layout tool", "detail": "real fonts - exact spacing - export", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "copy", "to": "format" },
+          { "from": "format", "to": "prompt" },
+          { "from": "prompt", "to": "inspect" },
+          { "from": "inspect", "to": "finish", "label": "clean enough to use" },
+          { "from": "inspect", "to": "remix", "label": "close but flawed" },
+          { "from": "remix", "to": "inspect" },
+          { "from": "inspect", "to": "prompt", "label": "wrong direction" }
+        ]
+      }
+    },
+    {
+      "id": "prompting-for-text",
+      "heading": "Prompting for Legible Text",
+      "paragraphs": [
+        "Put the exact words in quotes and keep them short. A headline and a short subhead is the reliable range; a paragraph of body copy is not. If the design needs more text, generate the image with the headline and add the rest in a layout editor where you control the font.",
+        "Describe the typography as a separate decision from the words. `Bold condensed sans-serif headline` or `hand-lettered script` or `engraved vintage serif` tells the model what the letters should feel like. Also describe the hierarchy: which line is large, which is small, where the text sits in the frame. Words like centered, stacked, top-left and bottom banner act like layout instructions.",
+        "Contrast is what makes text legible. Ask for a dark headline on a pale wall, a white label on a dark bottle, or a clean negative-space area behind the type. Busy backgrounds are where lettering dies. If the scene is busy by nature, generate it first and add text in the editor - that is often the faster path."
+      ],
+      "callout": "One text block per generation is the safest rule. When two blocks compete, the model tends to merge them or drop one."
+    },
+    {
+      "id": "editing-and-iterating",
+      "heading": "Editing and Iterating: Remix, Variations and Layout Control",
+      "paragraphs": [
+        "When an image is close, remix it instead of re-prompting from scratch. Change one thing at a time - the type style, a color, a single word - so you can attribute the result. This is the same discipline as tuning a photo in a raw editor: one adjustment, one look.",
+        "Use the describe or image-to-prompt features if the product offers them to reverse-engineer why an image works, then edit that prompt. Use variations when you like the overall image but want to explore neighboring compositions. Use upscale only after the text is correct; upscaling a typo just makes it a sharper typo.",
+        "Know when to stop. If the layout is right but the subhead keeps breaking, take the layout into Canva, Figma or Illustrator and set the type yourself. The model did its job as a composition generator."
+      ]
+    },
+    {
+      "id": "walkthrough",
+      "heading": "A Walkthrough: A Farmers Market Poster",
+      "paragraphs": [
+        "Brief: a square poster for a weekend market. Headline: ROOT & VINE. Subhead: Saturday Market. Style: warm, hand-made, produce illustration, cream background. Format: 1:1.",
+        "Prompt: `Square farmers market poster, cream paper background, headline ROOT & VINE in bold hand-lettered serif, smaller subhead Saturday Market below it, illustration of carrots and tomatoes framing the bottom corners, warm earthy palette, flat print texture.` Generate four. Inspect each: the headline is usually readable, the subhead is where errors cluster. Pick the one with the cleanest hierarchy, then remix with a tighter instruction for the subhead, such as `small clean sans-serif subhead, all lowercase`.",
+        "Finish in a layout tool: recreate the type with real fonts, keep the illustration as a background layer, and export at print size. The finished poster owes its idea to Ideogram and its precision to the editor - which is the right division of labor."
+      ]
+    },
+    {
+      "id": "pricing-and-limits",
+      "heading": "Credits, Pricing and Commercial Use",
+      "paragraphs": [
+        "Ideogram runs on a credit model: a free allowance, subscription plans and pay-as-you-go API pricing. Exact numbers change, so check ideogram.ai/pricing and the API docs before you budget. The practical question is how many usable images a credit buys, not how many generations - a tool that takes eight attempts per poster can be expensive even with a generous allowance.",
+        "For commercial work, read the current terms. In general, AI output does not give you trademark rights, and you should not generate a logo that resembles an existing brand or a poster in the style of a living artist. Text in images can also accidentally reproduce real slogans or brand names - proofread with that in mind.",
+        "Ideogram is a poor fit if you need pixel-exact brand typography, long-form text, or a guaranteed reproducible result. It is a strong fit for concept boards, thumbnails, mock packaging, social posts and any project where the bottleneck is a first idea rather than final production."
+      ],
+      "table": {
+        "headers": ["Tool", "Best for", "Weak at"],
+        "rows": [
+          ["Ideogram", "Legible short text, posters, thumbnails, logo sketches", "Long copy, exact fonts, fine layout control"],
+          ["Midjourney", "Aesthetic photography and illustration", "Reliable lettering"],
+          ["FLUX-family models", "Photoreal detail, hands, prompt adherence", "Dense typography in complex layouts"],
+          ["Canva Magic Studio", "Fast on-brand finished designs", "Originality - templates look like templates"]
+        ]
+      }
+    },
+    {
+      "id": "mistakes",
+      "heading": "Mistakes to Avoid",
+      "paragraphs": [
+        "The most common mistake is asking for too much text. The second is not proofreading. The third is treating a generated poster as a final file when it is a sketch with good bones.",
+        "Also resist the urge to fix a bad composition by adding more style words. If the hierarchy is wrong, remix with layout language - stacked, centered, top banner - or start over with a cleaner brief. And keep an eye on contrast: text that vanishes into a busy background is not a model failure you can prompt away; it is a design problem."
+      ],
+      "bullets": [
+        "Long paragraphs of AI text - use a layout tool instead.",
+        "Skipping the character-by-character proofread.",
+        "Generating at the wrong aspect ratio and cropping the text later.",
+        "Re-prompting from scratch when a remix would preserve what works.",
+        "Using a generated logo as a trademark without a real design and legal pass."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is Ideogram free to use?",
+      "answer": "There is a free tier with a limited credit allowance, plus paid plans and API pricing. Allowances change, so check ideogram.ai/pricing for the current numbers."
+    },
+    {
+      "question": "Can Ideogram render text perfectly?",
+      "answer": "No. It is far better than general image models at short text, but it still makes plausible spelling errors. Always proofread every character, and plan to rebuild final typography in a design tool."
+    },
+    {
+      "question": "What is the best prompt for text in Ideogram?",
+      "answer": "Quote the exact words, keep them short, describe the type style and placement separately, and specify the aspect ratio and hierarchy. One text block per generation is the safest rule."
+    },
+    {
+      "question": "Can I use Ideogram images commercially?",
+      "answer": "It depends on the current terms and your plan. Read the official terms, avoid brand lookalikes and celebrity likenesses, and remember that AI output alone rarely secures trademark rights."
+    },
+    {
+      "question": "Does Ideogram work for photorealistic images?",
+      "answer": "Yes, it generates general imagery as well as text, but its differentiator is typography. For pure photorealism, compare it with FLUX-family or Stable Diffusion models on your own subject."
+    }
+  ],
+  "references": [
+    { "title": "Ideogram", "url": "https://ideogram.ai/", "publisher": "Ideogram" },
+    { "title": "Ideogram documentation", "url": "https://docs.ideogram.ai/", "publisher": "Ideogram" },
+    { "title": "Ideogram API overview", "url": "https://developer.ideogram.ai/", "publisher": "Ideogram" },
+    { "title": "Ideogram pricing", "url": "https://ideogram.ai/pricing", "publisher": "Ideogram" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

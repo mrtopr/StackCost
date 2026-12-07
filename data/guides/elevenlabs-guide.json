@@ -1,0 +1,181 @@
+{
+  "id": "guide-elevenlabs-guide",
+  "slug": "elevenlabs-guide",
+  "title": "How to Use ElevenLabs for Natural Voiceovers",
+  "excerpt": "A practical ElevenLabs guide: choosing voices, cloning safely, tuning stability and style, writing scripts that sound spoken, and editing the output into a finished voiceover.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-08-16T09:00:00.000Z",
+  "updatedAt": "2026-08-16T09:00:00.000Z",
+  "readingTimeMin": 9,
+  "coverImage": "/images/blog/guide-elevenlabs-guide.svg",
+  "coverAlt": "ElevenLabs cover: a waveform with a voice profile panel and text script",
+  "keywords": [
+    "ElevenLabs tutorial",
+    "AI voiceover",
+    "text to speech",
+    "voice cloning",
+    "natural AI voice"
+  ],
+  "highlights": [
+    "ElevenLabs is a text-to-speech and voice platform: pick or clone a voice, paste text, tune the delivery settings, generate audio.",
+    "Stability controls consistency, similarity controls how closely the output matches the reference voice, and style adds expressiveness at the cost of predictability.",
+    "Write for the ear: short sentences, commas where you want pauses, and numbers spelled the way they should be said.",
+    "Generate in short chunks and edit them together -- one long block is harder to fix and drifts in tone.",
+    "Only clone voices you own or have written permission to use; commercial rights depend on your plan and the terms.",
+    "The last 10 percent of naturalness comes from editing -- trimming breaths, spacing pauses and normalizing loudness."
+  ],
+  "bodyParagraphs": [
+    "ElevenLabs is a voice AI platform: text-to-speech for narration, voice cloning, dubbing, speech-to-speech and sound generation. If you make videos, courses, podcasts or product demos, it is one of the fastest ways to get a clean voiceover without booking a session -- and one of the easiest ways to produce something that sounds robotic if you ignore the settings.",
+    "This guide focuses on voiceovers you would actually publish: choosing the right voice, cloning responsibly, writing scripts that speak well, tuning the delivery, and editing the result. The workflows transfer to dubbing and conversational agents, but the details below are aimed at narration."
+  ],
+  "sections": [
+    {
+      "id": "mental-model",
+      "heading": "The Mental Model: Text, Voice and Delivery Settings",
+      "paragraphs": [
+        "The pipeline is simple to state: text goes in, a voice model renders it, and three settings shape the delivery. Stability trades consistency for variation -- high stability gives you the same read every time, low stability gives you more emotion and more risk of weird emphasis. Similarity controls how closely the output adheres to the reference voice. Style adds expressiveness, which is great for a dramatic line and terrible for a technical one.",
+        "The voice itself matters more than any slider. A voice that suits the material -- calm for tutorials, warm for explainers, energetic for ads -- will sound natural at default settings. A mismatched voice will sound off no matter how you tune it. Audition voices with the actual script before committing."
+      ]
+    },
+    {
+      "id": "setup",
+      "heading": "Setup: Account, Credits and Voice Choice",
+      "paragraphs": [
+        "Create an account and check your credit balance. Text-to-speech consumes credits by character count, so a 10-minute narration is a much bigger spend than a 30-second ad. The free tier is fine for testing voices; commercial use and higher-quality output are tied to paid plans.",
+        "For voice selection, start with the voice library and filter by language, accent, gender and use case. Paste a paragraph of your real script into several candidates and listen on headphones. Then clone only if you need a specific voice you own -- your own, or one you have explicit written permission to use. Instant cloning needs a short sample; professional cloning needs more clean audio and yields a closer match."
+      ],
+      "bullets": [
+        "Audition voices with your actual script, not the demo text.",
+        "Listen on headphones and phone speakers before deciding.",
+        "Clone only voices you own or are authorized to use.",
+        "Keep the reference audio clean: one speaker, no music, no echo.",
+        "Save the voice and settings that work so future videos match."
+      ]
+    },
+    {
+      "id": "workflow",
+      "heading": "The Voiceover Workflow, Step by Step",
+      "paragraphs": [
+        "Paste your script, pick the voice, and generate a short section first -- one paragraph. Listen for pronunciation, pacing and odd emphasis. Fix the script (not just the sliders) and regenerate. Only then generate the full text, ideally in chunks of a paragraph or two.",
+        "Download the chunks as WAV if you plan to edit, MP3 if you are going straight to upload. Assemble them in your editor, trim the leading and trailing silence, and space the paragraphs to taste. Normalize the final track and add a gentle compressor if the chunks differ in loudness.",
+        "Keep the text and settings next to the audio in the project. When a fact changes six months later, you want to regenerate one chunk with the same voice and settings, not re-record the whole thing."
+      ],
+      "diagram": {
+        "title": "ElevenLabs voiceover flow",
+        "caption": "Generate one paragraph, fix the script, then batch the rest. Editing the script is cheaper than editing the audio.",
+        "nodes": [
+          { "id": "script", "label": "Write for the ear", "detail": "short sentences · spoken numbers", "kind": "start" },
+          { "id": "voice", "label": "Audition and choose a voice", "detail": "library or consented clone", "kind": "step" },
+          { "id": "preview", "label": "Generate one paragraph", "detail": "check pronunciation and pacing", "kind": "decision" },
+          { "id": "tune", "label": "Fix script and settings", "detail": "stability · similarity · style", "kind": "step" },
+          { "id": "batch", "label": "Generate the rest in chunks", "detail": "WAV for editing", "kind": "step" },
+          { "id": "edit", "label": "Assemble, trim and normalize", "detail": "final mix", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "script", "to": "voice" },
+          { "from": "voice", "to": "preview" },
+          { "from": "preview", "to": "batch", "label": "sounds right" },
+          { "from": "preview", "to": "tune", "label": "mispronounced or flat" },
+          { "from": "tune", "to": "preview" },
+          { "from": "batch", "to": "edit" }
+        ]
+      }
+    },
+    {
+      "id": "script-and-settings",
+      "heading": "Script and Setting Tactics That Make It Sound Human",
+      "paragraphs": [
+        "Write for the ear. Short sentences. Commas where you want a breath. Spell numbers the way they should be spoken -- 'twenty-three percent', not '23%' -- and expand acronyms the first time. If a name is mispronounced, either respell it phonetically in the script or use the pronunciation dictionary the platform provides. Keep one idea per paragraph; it makes chunking and re-generation easier.",
+        "Start with stability around the middle, similarity high, style low for narration. Raise style for a punchy ad line, lower it for legal or technical content. Speed is a blunt instrument: a slightly slower read often sounds more authoritative than a faster one, but too slow sounds condescending. Change one setting at a time and keep notes.",
+        "Punctuation is a control surface. Ellipses create hesitation, dashes create a sharper break, and a period is a full stop. Use them deliberately, and never leave placeholder text or markdown symbols in the script -- the model will try to read them."
+      ],
+      "callout": "If a line sounds wrong, rewrite it before you regenerate it. Most 'bad voice' problems are actually bad sentences."
+    },
+    {
+      "id": "walkthrough",
+      "heading": "A Real Walkthrough: 60-Second Product Explainer",
+      "paragraphs": [
+        "Take a 150-word product explainer for a scheduling app. The first draft is written like documentation -- long clauses, 'utilize', a parenthetical. Rewrite it as speech: 'You have three calendars and one inbox. This app puts them in one place.' Spell out '9 to 5' and 'two-way sync'.",
+        "Audition three warm, mid-paced voices with that paragraph. Pick one, set stability mid, similarity high, style low, and generate the first paragraph. The word 'calendars' comes out clipped, so it is respelled phonetically and regenerated. Then generate the rest in three chunks, download WAV, assemble, trim the gaps to about 300 ms, normalize to -14 LUFS and export.",
+        "The finished 60-second track takes about 20 minutes including auditions. The same script re-read six months later stays consistent because the voice and settings are saved in the project notes."
+      ],
+      "table": {
+        "headers": ["Setting", "Narration", "Ad or promo"],
+        "rows": [
+          ["Stability", "Medium-high", "Medium-low"],
+          ["Similarity", "High", "High"],
+          ["Style", "Low", "Medium"],
+          ["Speed", "Slightly slow", "Normal"],
+          ["Output", "WAV for editing", "WAV, then master"]
+        ]
+      }
+    },
+    {
+      "id": "pricing-and-limits",
+      "heading": "Pricing, Limits and Who Should Skip It",
+      "paragraphs": [
+        "Pricing is credit-based: character count for text-to-speech, plus separate allowances for cloning, dubbing and higher-quality models. Free credits reset monthly and usually require attribution, while paid tiers unlock commercial use, more characters and premium voices. Verify the current numbers on the pricing page -- this market changes fast.",
+        "Skip ElevenLabs if you need a live human performance, singing, or a voice with genuine emotional range for drama. It is also the wrong tool if you cannot legally use a cloned voice. It is the right tool for narration, explainers, audiobook drafts, dubbing support and any project where consistency and speed beat a studio session."
+      ],
+      "table": {
+        "headers": ["Option", "Best for", "Watch out for"],
+        "rows": [
+          ["ElevenLabs", "Natural narration and voice cloning", "Credits, commercial terms, clone consent"],
+          ["OpenAI TTS", "Simple API-driven speech", "Fewer voice controls"],
+          ["HeyGen", "Avatar video with synced voice", "Voice is part of a bigger, pricier pipeline"],
+          ["Human voice actor", "Performance, emotion, brand voice", "Cost, scheduling, retakes"]
+        ]
+      }
+    },
+    {
+      "id": "mistakes",
+      "heading": "Mistakes, Ethics and Quality Checks",
+      "paragraphs": [
+        "The common technical mistakes: generating one giant block instead of chunks, leaving markdown or emoji in the script, over-styling a technical narration, and skipping the final edit. The raw output is a good take, not a finished voiceover -- breaths, gaps and loudness still need work.",
+        "The ethical mistakes matter more. Do not clone a voice without clear permission, do not present synthetic narration as a real person speaking, and do not use a cloned voice in ads or political content without disclosure. Keep consent records, follow the platform's usage policy, and delete cloned assets when a project ends.",
+        "Quality check: listen once on headphones for artifacts, once on a phone speaker for intelligibility, and once at 1.25x speed -- if it still parses, the pacing is good."
+      ],
+      "bullets": [
+        "Script cleaned of markdown, emoji and placeholders.",
+        "Voice and settings saved in the project notes.",
+        "Chunks generated separately and assembled.",
+        "Gaps trimmed, loudness normalized.",
+        "Consent recorded for any cloned voice.",
+        "Final track checked on headphones and phone."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is ElevenLabs free?",
+      "answer": "There is a free tier with a monthly character allowance and attribution requirements. Paid plans add characters, commercial use and premium features. Check the official pricing page for current limits."
+    },
+    {
+      "question": "Can I clone my own voice?",
+      "answer": "Yes. Instant cloning needs a short sample; professional cloning needs more clean audio. You must have the right to use the voice, and the platform requires consent verification for cloning."
+    },
+    {
+      "question": "Can I use ElevenLabs audio commercially?",
+      "answer": "Commercial use depends on your plan and the terms of service. Paid plans generally allow it, free output often requires attribution. Read the current terms before publishing or client work."
+    },
+    {
+      "question": "Does ElevenLabs support languages other than English?",
+      "answer": "Yes, the multilingual models cover many languages and accents. Quality varies, so audition in the target language and have a native speaker check anything important."
+    },
+    {
+      "question": "Why does my voiceover sound robotic?",
+      "answer": "Usually it is the script, not the model: long sentences, unusual punctuation or unstyled numbers. Rewrite for speech, generate in shorter chunks and keep style low for narration before blaming the voice."
+    }
+  ],
+  "references": [
+    { "title": "ElevenLabs", "url": "https://elevenlabs.io/", "publisher": "ElevenLabs" },
+    { "title": "ElevenLabs Documentation", "url": "https://elevenlabs.io/docs", "publisher": "ElevenLabs" },
+    { "title": "ElevenLabs Pricing", "url": "https://elevenlabs.io/pricing", "publisher": "ElevenLabs" }
+  ],
+  "relatedLinks": [
+    { "label": "More AI Tool Guides", "href": "/blog" },
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" }
+  ]
+}

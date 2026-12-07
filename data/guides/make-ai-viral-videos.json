@@ -1,0 +1,207 @@
+{
+  "id": "guide-make-ai-viral-videos",
+  "slug": "make-ai-viral-videos",
+  "title": "How to Make AI Viral Videos: A Complete Production System",
+  "excerpt": "The repeatable system behind short-form AI videos that actually retain viewers: format selection, 3-second hooks, script pacing, asset pipelines, sound design, captions, testing and the metrics that matter.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-12-03T09:00:00.000Z",
+  "updatedAt": "2026-12-03T09:00:00.000Z",
+  "readingTimeMin": 13,
+  "coverImage": "/images/blog/guide-make-ai-viral-videos.svg",
+  "coverAlt": "AI viral video production system cover with hook, script, edit and test stages",
+  "keywords": [
+    "AI viral video",
+    "make AI videos",
+    "short form content",
+    "AI video workflow",
+    "viral hooks"
+  ],
+  "highlights": [
+    "Virality is retention plus sharing, not production value: the first three seconds and the pacing of the payoff matter more than the model you use.",
+    "Pick one repeatable format and produce ten variations before judging it; single videos are noise, formats are signal.",
+    "Script for the ear: short sentences, one idea per line, a visual change every 1-3 seconds.",
+    "AI is best used for b-roll, voice, captions and variations; the hook, the story and the judgment should stay human.",
+    "Optimize for average view duration and shares, not likes; likes are vanity, retention is distribution."
+  ],
+  "bodyParagraphs": [
+    "AI video tools made production cheap. That is the problem. When everyone can generate a polished clip in an afternoon, polish stops being a differentiator and attention becomes the scarce resource. The videos that travel are not the ones with the best render; they are the ones that make a specific person stop, stay and send it to a friend.",
+    "This guide is a production system rather than a tool list. It covers choosing a format, writing hooks that earn the next second, building a repeatable AI-assisted pipeline, editing for retention, and using the platform's own metrics to decide what to make next. Tools change every quarter; the system does not."
+  ],
+  "sections": [
+    {
+      "id": "what-viral-means",
+      "heading": "What \"Viral\" Actually Means",
+      "paragraphs": [
+        "A short video is distributed by a recommender that tests it on small audiences and expands if the signals are good. The strongest signals are watch time relative to length, completion, shares and comments. A video with a mediocre hook and a great ending dies before the ending is seen.",
+        "So the goal is not to be impressive; it is to be unskippable. Every second must answer the question the viewer is implicitly asking: what happens next? If the answer is 'nothing new', they leave."
+      ],
+      "table": {
+        "headers": ["Metric", "What it tells you", "What to change"],
+        "rows": [
+          ["3-second view rate", "Hook strength", "First line, first frame, first promise"],
+          ["Average view duration", "Pacing and payoff", "Cut slower sections, raise stakes"],
+          ["Shares", "Identity value", "Make it useful or make it speak for the viewer"],
+          ["Comments", "Disagreement or delight", "Ask a real question, or take a real stance"],
+          ["Follows", "Format promise", "Repeat the format that earned the follow"]
+        ]
+      }
+    },
+    {
+      "id": "format",
+      "heading": "Pick One Format You Can Produce Ten Times",
+      "paragraphs": [
+        "A format is a repeatable promise: 'AI tools tested in 60 seconds', 'history mysteries told in first person', 'one design fix per episode'. Formats compound because the audience learns what to expect and the algorithm learns who to show it to. Random one-offs compound nothing.",
+        "Choose a format that sits at the intersection of three things: you can research it endlessly, you can produce it with your available tools, and there is an audience whose problem it solves. Then make ten episodes before deciding whether it works. Ten is enough to see retention patterns and not enough to bore you."
+      ],
+      "bullets": [
+        "List five topics you would read about for free.",
+        "For each, write the promise in one sentence.",
+        "Pick the one where you can make ten variations.",
+        "Name the series so viewers recognize the next episode.",
+        "Set a production budget per episode and stick to it."
+      ]
+    },
+    {
+      "id": "hooks",
+      "heading": "The First Three Seconds",
+      "paragraphs": [
+        "The hook is not a greeting. It is a contract: here is the tension, here is why it matters, here is what you will get if you stay. The best hooks combine a visual change, a spoken line and on-screen text that reinforce the same promise.",
+        "Use patterns that create an open loop: a surprising result shown before the explanation, a costly mistake, a before-and-after, a question the viewer already asks themselves. Avoid 'in this video I will show you' openers; they promise instead of demonstrating."
+      ],
+      "table": {
+        "headers": ["Hook pattern", "Example", "Why it works"],
+        "rows": [
+          ["Result first", "Show the finished app, then: 'I built this in 40 minutes.'", "Proof before process"],
+          ["Mistake", "I wasted $400 on this AI stack. Here is what I should have done.", "Loss aversion"],
+          ["Contrarian", "Everyone says use AI for thumbnails. Do the opposite.", "Curiosity + stance"],
+          ["Before/after", "Split screen, no narration for 1 second", "Visual proof"],
+          ["Question", "Why does this AI video look fake? Watch the hands.", "Specific suspicion"]
+        ]
+      }
+    },
+    {
+      "id": "pipeline",
+      "heading": "The Production Pipeline",
+      "paragraphs": [
+        "Treat each video as a small factory run with checkpoints. The checkpoints matter because AI generation is nondeterministic: you want to reject bad assets early, not after editing.",
+        "Keep a swipe file of hooks, a template for scripts, a folder of reusable assets and a checklist for exports. The difference between a channel that ships weekly and one that ships once is usually process, not talent."
+      ],
+      "diagram": {
+        "title": "The AI short-form pipeline",
+        "caption": "Human judgment at the start and end; AI accelerates the middle. Never let generation decide the story.",
+        "nodes": [
+          { "id": "idea", "label": "Pick a proven format idea", "detail": "audience problem + curiosity gap", "kind": "start" },
+          { "id": "script", "label": "Write for the ear", "detail": "hook · 3 beats · payoff · CTA", "kind": "step" },
+          { "id": "assets", "label": "Generate assets", "detail": "b-roll · voice · images · music", "kind": "step" },
+          { "id": "edit", "label": "Edit for retention", "detail": "cut every boring second · captions", "kind": "step" },
+          { "id": "package", "label": "Package", "detail": "title · thumbnail · first frame", "kind": "step" },
+          { "id": "test", "label": "Test and read metrics", "detail": "retention curve · shares", "kind": "decision" },
+          { "id": "iterate", "label": "Keep, kill or remix the format", "detail": "double down on what retained", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "idea", "to": "script" },
+          { "from": "script", "to": "assets" },
+          { "from": "assets", "to": "edit" },
+          { "from": "edit", "to": "package" },
+          { "from": "package", "to": "test" },
+          { "from": "test", "to": "iterate" },
+          { "from": "test", "to": "script", "label": "rewrite the weak part" }
+        ]
+      }
+    },
+    {
+      "id": "script",
+      "heading": "Scripting for Attention",
+      "paragraphs": [
+        "Write the script as a sequence of beats, not paragraphs. Each line should either raise a question, answer one, or show proof. Read it aloud at the pace you intend to speak; if you stumble, the viewer will too.",
+        "A reliable 45-second structure: 0-3 seconds hook, 3-10 seconds stakes, 10-35 seconds payoff with visual proof, 35-45 seconds twist or takeaway. For a 20-second video, cut the stakes and go straight to proof."
+      ],
+      "code": {
+        "language": "text",
+        "filename": "short-script-template.txt",
+        "snippet": "HOOK (0-3s): [surprising visual] + [one line that creates a gap]\nSTAKES (3-8s): why this matters / who this is for\nPROOF (8-30s): 3 beats, each with a visual change\nTURN (30-38s): the thing that did not go as expected\nPAYOFF (38-45s): the lesson or the result\nCTA: follow for the next test (only if the format is serial)"
+      }
+    },
+    {
+      "id": "visuals",
+      "heading": "Using AI for Visuals Without Looking Like AI",
+      "paragraphs": [
+        "The uncanny valley is a distribution problem: viewers clock synthetic footage in the first second and discount the whole video. Use AI where it is invisible or where its unnaturalness is the point. B-roll, backgrounds, motion graphics, voiceovers and variations of a proven shot are safe. Full synthetic humans speaking to camera are still risky unless the format embraces the artifice.",
+        "Mix generated assets with real screen recordings, real hands, real product shots and typography. Contrast is what makes synthetic footage feel intentional rather than cheap."
+      ],
+      "bullets": [
+        "Use AI for b-roll and backgrounds, real footage for proof.",
+        "Keep one visual identity: same grade, font, caption style.",
+        "Generate more variations than you need; keep the best 20%.",
+        "Avoid AI text in images; add real typography in the editor.",
+        "Disclose synthetic media when the platform or the audience expects it."
+      ]
+    },
+    {
+      "id": "sound",
+      "heading": "Sound and Pacing Do the Heavy Lifting",
+      "paragraphs": [
+        "Cut dead air aggressively. A short video should feel slightly too fast on the page and just right in the ear. Use music with a clear beat and cut visual changes on the beat; use silence before the payoff to reset attention.",
+        "Captions are not optional. Most short-form viewing is sound-off at first. Word-by-word captions with key words emphasized can carry a video on their own, but keep them inside the safe zones and readable at a glance."
+      ]
+    },
+    {
+      "id": "testing",
+      "heading": "Testing, Metrics and When to Quit a Format",
+      "paragraphs": [
+        "Post consistently, then read the retention curve. A sharp drop at 2 seconds is a hook problem. A gradual slide is a pacing problem. A spike is a moment worth repeating. A flat line at the end means the payoff landed and people wanted more, which is the best signal you can get.",
+        "Give a format ten posts. If median retention is not improving and shares are near zero, change the format, not just the topic. If one episode outperforms, make three variations of that exact structure before moving on.",
+        "Keep a simple experiment log: date, format, hook, length, retention at 3 seconds, average view duration, shares. After ten posts you will see patterns a dashboard hides: maybe your question hooks retain but your list hooks die, or 35-second videos outperform 60-second ones with the same content. Kill your darlings based on the log, not on how long you spent editing."
+      ]
+    },
+    {
+      "id": "mistakes",
+      "heading": "Mistakes, Ethics and the Boring Truth",
+      "paragraphs": [
+        "The boring truth is that consistency beats brilliance. A weekly format with a clear promise will outperform a sporadic masterpiece. The second truth is that AI-generated spam is a race to the bottom; platforms and audiences both get better at filtering it. Use AI to increase quality per unit of time, not to increase volume without judgment."
+      ],
+      "bullets": [
+        "Spending hours on a clip nobody sees past second two.",
+        "Changing format every video.",
+        "Using AI for the part that needs your point of view.",
+        "Ignoring the retention curve.",
+        "Chasing a trend with no connection to your format.",
+        "Not disclosing synthetic media where required."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which AI tools do I need to make viral videos?",
+      "answer": "A script/LLM tool, a video generator for b-roll, a voice tool, a caption tool and an editor. Start with one tool per job and upgrade only when a specific bottleneck appears."
+    },
+    {
+      "question": "Can AI videos actually go viral?",
+      "answer": "Yes, but the AI is rarely the reason. The format, hook and story do the work; AI just lowers production cost. Fully synthetic content also carries platform disclosure rules and audience skepticism."
+    },
+    {
+      "question": "How long should an AI short video be?",
+      "answer": "As long as it needs to deliver the promise, usually 20-60 seconds. Retention percentage matters more than absolute length, so cut anything that does not earn the next second."
+    },
+    {
+      "question": "Should I show my face?",
+      "answer": "Not necessarily. Faceless formats work well with b-roll, screen recordings and voiceover. What matters is a consistent point of view and a recognizable format."
+    },
+    {
+      "question": "How often should I post?",
+      "answer": "Enough to learn: two to four times a week for a new format, or weekly if production is heavy. Consistency and iteration matter more than volume."
+    }
+  ],
+  "references": [
+    { "title": "YouTube Creator Academy", "url": "https://creatoracademy.youtube.com/", "publisher": "YouTube" },
+    { "title": "TikTok Creator Resources", "url": "https://www.tiktok.com/creator", "publisher": "TikTok" },
+    { "title": "Google Flow (AI video)", "url": "https://labs.google/flow", "publisher": "Google Labs" },
+    { "title": "ElevenLabs Voice AI", "url": "https://elevenlabs.io/", "publisher": "ElevenLabs" }
+  ],
+  "relatedLinks": [
+    { "label": "Google Flow Guide", "href": "/blog/google-flow-guide" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

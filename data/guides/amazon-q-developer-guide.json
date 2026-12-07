@@ -1,0 +1,180 @@
+{
+  "id": "guide-amazon-q-developer-guide",
+  "slug": "amazon-q-developer-guide",
+  "title": "How to Use Amazon Q Developer for AWS Work",
+  "excerpt": "Put Amazon Q Developer to work on AWS: install it in your IDE and CLI, use chat and code transformation, scan for security issues, and keep IAM and data policies tight.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-09-08T09:00:00.000Z",
+  "updatedAt": "2026-09-08T09:00:00.000Z",
+  "readingTimeMin": 8,
+  "coverImage": "/images/blog/guide-amazon-q-developer-guide.svg",
+  "coverAlt": "Amazon Q Developer cover: IDE, CLI and AWS console connected to a shared account",
+  "keywords": [
+    "Amazon Q Developer",
+    "Amazon Q tutorial",
+    "AWS AI coding assistant",
+    "Q Developer CLI",
+    "Amazon Q pricing"
+  ],
+  "highlights": [
+    "Amazon Q Developer is most valuable when the task is AWS-shaped: writing infrastructure code, querying resources, upgrading Java or .NET projects, and scanning for security issues.",
+    "Free access uses an AWS Builder ID; team and Pro access go through IAM Identity Center, which is also where you control who can use what.",
+    "The CLI is a first-class surface: q chat, q translate, q doctor and q transform cover tasks the IDE chat cannot reach.",
+    "Code transformation is powerful and slow; always run it on a branch with tests, and review the diff rather than trusting the build status.",
+    "Free-tier content handling differs from Pro, so read the service terms before pointing it at client code."
+  ],
+  "bodyParagraphs": [
+    "Amazon Q Developer is AWS's AI assistant for software work, and its advantage is context: it knows AWS services, the console, the CLI and the SDKs in a way that general coding assistants only approximate. It appears as IDE extensions, a command-line tool, and an assistant inside the AWS console, and it covers completions, chat, agentic feature work, code transformation and security scanning.",
+    "This guide is for developers who already work in AWS and want the tool to earn its place. We will cover the mental model, the two identity paths, the IDE and CLI workflows, transformations and scans, a realistic upgrade walkthrough, pricing and data handling, and the mistakes that create security or operational risk. It intentionally avoids hype: Q Developer is useful precisely where AWS context matters, and mediocre where it does not."
+  ],
+  "sections": [
+    {
+      "id": "mental-model",
+      "heading": "The Mental Model: An AWS-Aware Assistant Everywhere",
+      "paragraphs": [
+        "Q Developer is one assistant with several surfaces. In the IDE it completes code, answers questions and can take on an agentic task with access to the project. In the CLI it reads your local files and can also query AWS. In the console it explains services and helps with configuration. The shared thread is AWS knowledge plus your identity, which is why the same question can get a better answer here than in a generic chat tool.",
+        "Identity is the second half of the model. A personal Builder ID gives you free access with limited features. IAM Identity Center gives an organization Pro subscriptions, centralized user management and a professional data posture. Which one you use determines what you can do and what happens to your prompts, so decide before you install anything."
+      ],
+      "diagram": {
+        "title": "Amazon Q Developer surfaces and identity",
+        "caption": "The same identity follows you across surfaces. Organization access is controlled in IAM Identity Center, not in each developer's laptop.",
+        "nodes": [
+          { "id": "identity", "label": "Choose an identity", "detail": "Builder ID or IAM Identity Center", "kind": "start" },
+          { "id": "ide", "label": "Install the IDE extension", "detail": "VS Code · JetBrains · Visual Studio", "kind": "step" },
+          { "id": "cli", "label": "Install the CLI", "detail": "q chat · translate · transform", "kind": "step" },
+          { "id": "work", "label": "Do the work", "detail": "code · query AWS · scan", "kind": "step" },
+          { "id": "review", "label": "Review and test the output", "detail": "diff · build · security findings", "kind": "decision" },
+          { "id": "deploy", "label": "Deploy with normal change control", "detail": "CI/CD · approvals", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "identity", "to": "ide" },
+          { "from": "identity", "to": "cli" },
+          { "from": "ide", "to": "work" },
+          { "from": "cli", "to": "work" },
+          { "from": "work", "to": "review" },
+          { "from": "review", "to": "work", "label": "issues" },
+          { "from": "review", "to": "deploy", "label": "passes" }
+        ]
+      }
+    },
+    {
+      "id": "setup",
+      "heading": "Setup: Builder ID vs IAM Identity Center",
+      "paragraphs": [
+        "For individual use, sign in with an AWS Builder ID and install the Q Developer extension for VS Code, JetBrains or Visual Studio. The free tier gives you completions, chat and a monthly allowance of agentic requests, which is enough to evaluate the workflow. For team use, an administrator subscribes through IAM Identity Center, assigns users, and developers sign in with their organization credentials.",
+        "Install the CLI alongside the IDE extension; many AWS tasks are faster in a terminal. Configure the default region and profile deliberately, because the assistant will read the resources your credentials can see. Use a dedicated profile with least privilege rather than your admin profile, and confirm which account you are pointed at before asking it to inspect anything."
+      ],
+      "code": {
+        "language": "bash",
+        "filename": "setup.sh",
+        "snippet": "# IDE: install the Amazon Q Developer extension for your editor\n# CLI: install and authenticate\naws configure sso --profile q-dev\nq login\nq chat \"summarize the S3 buckets in this account\""
+      },
+      "bullets": [
+        "Use a named AWS profile for Q work, not your admin default.",
+        "Set the region explicitly so answers match your resources.",
+        "Start on a sandbox account before touching production.",
+        "Read the data-use notice for the tier you are on.",
+        "Keep the IDE and CLI updated; features ship quickly."
+      ]
+    },
+    {
+      "id": "ide-workflow",
+      "heading": "The IDE Workflow: Completion, Chat, Agent",
+      "paragraphs": [
+        "Inline completion is the lowest-friction feature: write the comment or the signature and let Q fill the body, especially for AWS SDK calls where the boilerplate is long. Accept small suggestions and verify the API names; a plausible `boto3` call with a wrong parameter is worse than no suggestion. For chat, select the relevant code before asking, and ask about behavior rather than style.",
+        "Agentic tasks are where the tool earns real time. Give it a feature request with the files in scope and a way to verify the result: build, tests, a local run. It will plan, edit and iterate. Treat it like any agent: read the plan, watch the files it touches, and test the result yourself. The free tier's agent allowance is limited, so keep tasks narrow."
+      ]
+    },
+    {
+      "id": "cli-and-console",
+      "heading": "The CLI and Console: Where AWS Context Pays Off",
+      "paragraphs": [
+        "The CLI is the sleeper feature. `q chat` answers questions with your local files and AWS context, `q translate` converts snippets between languages or shells, `q doctor` diagnoses common environment problems, and `q transform` runs larger code transformations. Explain commands before you run them: \"what does this IAM policy allow?\" is a great question, while \"run this policy change\" should still go through your normal review.",
+        "In the console, Q can explain a service page, suggest configuration and help interpret errors. It is useful for learning and for unblocking, less useful as an authority. AWS changes its console constantly; if an answer sounds confident but does not match the screen, trust the screen."
+      ],
+      "callout": "Never let an assistant run an AWS command with production credentials unless the command is read-only. Ask it to explain the blast radius first."
+    },
+    {
+      "id": "transformations",
+      "heading": "Code Transformation and Security Scans",
+      "paragraphs": [
+        "Q Developer can upgrade Java projects to newer language and framework versions, and port .NET applications to Linux. These transformations are genuinely valuable because they are tedious and error-prone, and genuinely risky because they touch many files. Create a branch, ensure the test suite runs before you start, and review the transformation diff in chunks. A green build is necessary but not sufficient; behavior changes hide in dependency updates.",
+        "Security scanning is the other high-value feature. It flags issues in your code and in dependencies, with explanations and suggested fixes. Use it as a first pass, not a final authority: triage findings, confirm with your own tooling, and fix the real ones. Suppressing a finding because the explanation sounds reassuring is how vulnerabilities survive reviews."
+      ],
+      "table": {
+        "headers": ["Capability", "Best for", "Risk"],
+        "rows": [
+          ["Inline completion", "AWS SDK boilerplate, tests", "Wrong API parameters"],
+          ["Chat / agent", "Feature slices, explanations", "Scope creep in agent mode"],
+          ["Transform", "Java upgrades, .NET porting", "Large diffs, hidden behavior changes"],
+          ["Security scan", "First-pass triage", "False positives and false confidence"]
+        ]
+      }
+    },
+    {
+      "id": "walkthrough",
+      "heading": "Walkthrough: Upgrade a Java Service",
+      "paragraphs": [
+        "Suppose a Spring service is on an old Java version and you want to modernize. Start by making sure the build and tests pass on a clean branch. Ask Q to summarize the project's Java version, framework version and the files most likely to break. Then run the transformation with the target version, and let it work; these jobs take a while.",
+        "When it finishes, do not merge on the strength of the summary. Read the dependency diff first, then the source changes, then run the full test suite and start the app. Check the runtime behavior that tests miss: serialization, date handling, thread pools, security configuration. Finally, ask Q to explain any change you do not understand. The transformation saves the mechanical work; the review is still yours."
+      ]
+    },
+    {
+      "id": "pricing-and-data",
+      "heading": "Pricing, Data Handling and Who Should Skip It",
+      "paragraphs": [
+        "Q Developer has a free tier and a Pro subscription with higher limits and organizational controls. Exact prices and included agentic requests change, so check the official page. The more important difference is data handling: free-tier content may be used to improve the service unless you opt out, while Pro is designed for professional use under AWS's customer agreements. If you work on client code, that distinction decides which tier you use.",
+        "Skip Q Developer if your work is not AWS-heavy, if you need a fully offline assistant, or if you cannot get organizational approval for the identity and data terms. It is strongest for AWS engineers, platform teams and anyone doing Java or .NET modernization. It is weakest as a general-purpose coding agent outside the AWS ecosystem."
+      ]
+    },
+    {
+      "id": "mistakes",
+      "heading": "The Mistakes That Matter",
+      "paragraphs": [
+        "The dangerous mistakes are permissions and trust. Running an agent with admin credentials, pasting account IDs and secrets into chat, and merging a transformation because the build passed are all ways to turn a productivity tool into an incident. The quality mistakes are more mundane: vague prompts, no tests, and accepting generated IAM policies without reading them.",
+        "Keep the tool on a short leash and give it good feedback. It responds well to specific context: the service, the error, the file, the constraint. It responds badly to \"make it better\". And keep your normal engineering gates: review, tests, least privilege and change management do not disappear because a model wrote the code."
+      ],
+      "bullets": [
+        "Admin credentials in an agent session.",
+        "Merging a transformation without behavioral testing.",
+        "Accepting generated IAM policies unread.",
+        "Pasting secrets or account IDs into chat.",
+        "Using the free tier for client code without checking data terms."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is Amazon Q Developer?",
+      "answer": "It is AWS's AI assistant for software development, available in IDEs, the command line and the AWS console. It provides completions, chat, agentic coding, code transformation and security scanning."
+    },
+    {
+      "question": "Is Amazon Q Developer free?",
+      "answer": "There is a free tier for individuals using an AWS Builder ID, and a Pro subscription with higher limits and organizational controls. Check the official page for current pricing."
+    },
+    {
+      "question": "What is the difference between Builder ID and IAM Identity Center?",
+      "answer": "Builder ID is a personal AWS identity for free access. IAM Identity Center is the organizational identity system used to manage Pro subscriptions and users centrally."
+    },
+    {
+      "question": "Is my code used to train Amazon Q?",
+      "answer": "Data handling depends on the tier. Free-tier content may be used to improve the service unless you opt out, while Pro is governed by AWS customer agreements. Read the current service terms."
+    },
+    {
+      "question": "Can Amazon Q upgrade my Java project?",
+      "answer": "Yes, code transformation can upgrade Java projects and port .NET applications to Linux. Always run it on a branch with tests and review the resulting diff."
+    }
+  ],
+  "references": [
+    { "title": "Amazon Q Developer", "url": "https://aws.amazon.com/q/developer/", "publisher": "AWS" },
+    { "title": "Amazon Q Documentation", "url": "https://docs.aws.amazon.com/amazonq/", "publisher": "AWS" },
+    { "title": "AWS Command Line Interface", "url": "https://aws.amazon.com/cli/", "publisher": "AWS" },
+    { "title": "IAM Identity Center", "url": "https://aws.amazon.com/iam/", "publisher": "AWS" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

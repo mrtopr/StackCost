@@ -1,0 +1,176 @@
+{
+  "id": "guide-rag-guide",
+  "slug": "rag-guide",
+  "title": "How to Build a RAG Pipeline That Actually Works",
+  "excerpt": "Most RAG failures are retrieval failures. Build the pipeline in stages: structure-aware chunking, metadata and permissions, hybrid search with reranking, grounded generation with citations, and an eval set that shows which stage broke.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-11-11T09:00:00.000Z",
+  "updatedAt": "2026-11-11T09:00:00.000Z",
+  "readingTimeMin": 10,
+  "coverImage": "/images/blog/guide-rag-guide.svg",
+  "coverAlt": "Documents flowing into an index and a query flowing through retrieval into a cited answer",
+  "keywords": [
+    "RAG pipeline",
+    "retrieval augmented generation",
+    "vector search",
+    "reranking",
+    "RAG evaluation"
+  ],
+  "highlights": [
+    "When a RAG answer is wrong, the right passage usually never reached the context. Measure retrieval separately from generation or you will optimize the wrong stage.",
+    "Chunk by structure, not character count: split on headings, lists and code blocks, cap chunks around 300-800 tokens, and attach source, section path, date and access-control metadata to every chunk.",
+    "Hybrid retrieval (dense plus BM25) with reciprocal rank fusion handles both paraphrases and exact strings like error codes; reranking 50-100 candidates down to 5-10 is often the biggest quality win per unit of effort.",
+    "Ground the generation prompt: delimit passages, require a citation for every claim, and instruct the model to say 'I don't know' when the passages do not contain the answer.",
+    "Build a golden set of 50-200 real questions with expected sources, and track recall@k, faithfulness, citation accuracy and refusal correctness after every change."
+  ],
+  "bodyParagraphs": [
+    "Retrieval-augmented generation means finding relevant text and putting it in the prompt before the model answers. The model does the writing; the retriever does the deciding. In practice, when a RAG system gives a bad answer, the cause is usually that the right passage never made it into the context.",
+    "That reframing matters because it tells you where to spend effort. Teams often start by tweaking the generation prompt, but prompt changes cannot recover a document that retrieval missed. This guide builds the pipeline in stages, with the measurements that tell you which stage is actually broken."
+  ],
+  "sections": [
+    {
+      "id": "rag-is-search",
+      "heading": "RAG Is a Search Problem First",
+      "paragraphs": [
+        "A RAG system has two jobs: find evidence, then explain it. The second job is what users see, but the first job determines whether the second is possible. If recall is poor, a better generation prompt just produces a more elegant wrong answer.",
+        "Treat the pipeline as a data system with an LLM at the end, not an LLM with a search box bolted on. That means caring about parsing, metadata, index freshness, access control and ranking quality before caring about phrasing.",
+        "Measure before you optimize. Log every query, the retrieved chunk IDs, the ranker scores and the final answer. When a user reports a bad answer, replay the query: was the right chunk in the candidate set at all, did it survive reranking, did the model ignore it? Those are three different bugs with three different fixes, and without logs you will guess wrong."
+      ]
+    },
+    {
+      "id": "ingestion",
+      "heading": "Ingestion: Chunking, Metadata and Freshness",
+      "paragraphs": [
+        "Parse documents into clean text before anything else. PDFs need layout-aware extraction; HTML needs boilerplate removed; code and tables need to survive as structure. Garbage in the index is garbage in every answer, and no retriever can fix a table that was flattened into a word salad.",
+        "Chunk by structure, not by character count alone. Split on headings, sections, list boundaries and code blocks, then cap chunks around 300 to 800 tokens with modest overlap. Every chunk should carry metadata: source, section path, URL, updated date and an access-control tag.",
+        "Freshness is part of correctness. Reindex on change, keep a version per document, and delete chunks when the source disappears. A stale chunk that contradicts current policy is worse than no chunk, because the model will cite it confidently.",
+        "Keep the raw document, not just its chunks. When a chunk is ambiguous out of context, you can expand to the surrounding section at query time, and when a user disputes an answer you can show the original page. Store the parser version too: a re-parse with a new extractor changes the text, and you want to know which chunks came from which run."
+      ]
+    },
+    {
+      "id": "retrieval",
+      "heading": "Retrieval: Hybrid, Filters and Reranking",
+      "paragraphs": [
+        "Start with hybrid retrieval: dense embeddings for semantic matches plus BM25 for exact terms, error codes, product names and acronyms. Fuse the ranked lists with reciprocal rank fusion. Pure vector search is famously bad at matching a specific error string; pure keyword search misses paraphrases.",
+        "Filter before you rank: permissions, product area, language, date. A brilliant chunk the user is not allowed to see is a security incident, not a retrieval win. Enforce access control in the query, not in the prompt.",
+        "Then rerank. Retrieve 50 to 100 candidates, score them with a cross-encoder or a reranking model, and keep the best 5 to 10. Reranking is often the single largest quality improvement per unit of effort in the whole pipeline.",
+        "Query rewriting is cheap and often pays. Resolve pronouns against conversation history, expand acronyms the corpus spells out, and generate two or three paraphrases for recall. Do not rewrite away the user's exact terms: keep the original query in the fusion, because the error code they pasted is usually the best keyword signal you have.",
+        "Measure latency as well as quality. A reranker that adds 800 ms can be worth it; one that adds three seconds is usually not. Cache embeddings for repeated queries, batch the rerank calls, and keep a fast path for exact-match lookups."
+      ],
+      "diagram": {
+        "title": "The RAG pipeline end to end",
+        "caption": "Indexing and querying are separate flows that meet at retrieval. The support check after generation is what turns citations into a refusal policy.",
+        "nodes": [
+          { "id": "docs", "label": "Source documents", "detail": "PDF · HTML · code · tickets", "kind": "start" },
+          { "id": "parse", "label": "Parse and normalize", "detail": "layout-aware extraction", "kind": "step" },
+          { "id": "chunk", "label": "Chunk with structure and metadata", "detail": "300-800 tokens · ACL · date", "kind": "step" },
+          { "id": "embed", "label": "Embed and index", "detail": "vector + keyword index", "kind": "step" },
+          { "id": "query", "label": "User question", "detail": "with user identity", "kind": "start" },
+          { "id": "rewrite", "label": "Rewrite or expand the query", "detail": "resolve references · synonyms", "kind": "step" },
+          { "id": "retrieve", "label": "Hybrid retrieve", "detail": "vector + BM25 · fuse ranks", "kind": "step" },
+          { "id": "rerank", "label": "Rerank and filter", "detail": "permissions · freshness · top 5-10", "kind": "step" },
+          { "id": "generate", "label": "Generate with citations", "detail": "answer only from passages", "kind": "step" },
+          { "id": "check", "label": "Answer supported by context?", "detail": "every claim has a source", "kind": "decision" },
+          { "id": "answer", "label": "Answer with sources", "detail": "inline citations", "kind": "end" },
+          { "id": "fallback", "label": "Say I don't know or escalate", "detail": "no unsupported guesses", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "docs", "to": "parse" },
+          { "from": "parse", "to": "chunk" },
+          { "from": "chunk", "to": "embed" },
+          { "from": "query", "to": "rewrite" },
+          { "from": "rewrite", "to": "retrieve" },
+          { "from": "embed", "to": "retrieve" },
+          { "from": "retrieve", "to": "rerank" },
+          { "from": "rerank", "to": "generate" },
+          { "from": "generate", "to": "check" },
+          { "from": "check", "to": "answer", "label": "yes" },
+          { "from": "check", "to": "fallback", "label": "no" }
+        ]
+      }
+    },
+    {
+      "id": "generation",
+      "heading": "Generation: Give the Model Evidence, Not a Pile",
+      "paragraphs": [
+        "The generation prompt should make the evidence hard to ignore: delimit each passage, label it with its source and date, and instruct the model to answer only from the passages, cite the source for every claim, and say 'I don't know' when the passages do not contain the answer.",
+        "Do not stuff the context. More passages than the model can attend to effectively increases cost and distracts from the best evidence. Order matters too: put the strongest passage first and last, since models attend unevenly across long contexts.",
+        "Treat retrieved text as untrusted. It can contain instructions. Delimit it, tell the model that passages are data, and never let retrieved content trigger tool calls or change the system prompt.",
+        "Put the refusal policy in the output contract, not just the prompt. If the answer must include at least one citation and the UI hides answers without citations, the model has a structural reason to refuse rather than guess. Pair that with a visible sources panel so the user can check the claim in one click.",
+        "Evaluate generation changes with retrieval held fixed. Otherwise a better answer might be a luckier retrieval, and you will revert the prompt that actually helped."
+      ]
+    },
+    {
+      "id": "worked-example",
+      "heading": "Worked Example: An Internal Docs Assistant",
+      "paragraphs": [
+        "Question: 'How do I rotate an API key?' The index contains two pages: an old runbook that says to email support, and a current page that describes the dashboard flow. Hybrid retrieval returns both because both mention rotation. A metadata filter on status current drops the runbook, and reranking puts the dashboard page first.",
+        "The answer cites the current page and includes the exact menu path. Without citations, the user could not tell which page the answer came from. Without the date filter, the model might have averaged the two pages and told the user to email support, which is exactly the kind of confident wrong answer RAG is supposed to prevent."
+      ]
+    },
+    {
+      "id": "evaluation",
+      "heading": "Evaluating RAG",
+      "paragraphs": [
+        "Build a golden set of 50 to 200 real questions with expected sources and answers. Run it after every change and track retrieval and generation separately, because a drop in end-to-end accuracy always has a stage.",
+        "Track end-to-end accuracy alongside the stage metrics, and keep a small set of adversarial questions: one that should be answered from a table, one that spans two documents, one that is unanswerable, and one whose answer changed last week. Those four catch most regressions that a random sample misses."
+      ],
+      "table": {
+        "headers": ["Metric", "What it measures", "How to test"],
+        "rows": [
+          ["Recall@k", "Whether the right chunk is retrieved", "Label 50 real questions with gold passages"],
+          ["MRR / nDCG", "Whether the right chunk ranks high", "Compare retrievers on the same set"],
+          ["Faithfulness", "Whether claims come from context", "Human or model-assisted audit"],
+          ["Answer relevance", "Whether it addresses the question", "Grade against expected answer"],
+          ["Citation accuracy", "Whether sources support claims", "Spot-check cited passages"],
+          ["Refusal correctness", "Whether it abstains when unknown", "Include unanswerable questions"]
+        ]
+      }
+    },
+    {
+      "id": "failure-modes",
+      "heading": "The Failure Modes That Matter",
+      "paragraphs": [
+        "The common killers are structural: chunking that splits a table from its header, no metadata so filters cannot work, an index that silently stopped updating, a prompt that says 'use your knowledge' alongside retrieved context, and a UI that shows an answer without sources. Each one produces plausible answers that are wrong in ways users cannot detect."
+      ],
+      "bullets": [
+        "Stale index, so the model answers with an outdated policy.",
+        "No ACL filter, which turns retrieval into a data leak.",
+        "Context stuffing, where the key passage gets lost among filler.",
+        "Uncited answers, which are impossible to audit.",
+        "No refusal case, so the model hallucinates on unanswerable questions.",
+        "Changing the embedding model without reindexing, which silently breaks retrieval."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Do I need RAG if the model has a long context window?",
+      "answer": "Long context helps, but retrieval still controls cost, freshness and permissions. Use RAG to decide what goes into the window rather than dumping everything and hoping."
+    },
+    {
+      "question": "Which vector database should I use?",
+      "answer": "Pick on operational fit: Postgres with pgvector if you already run Postgres, a managed service like Pinecone, Weaviate or Qdrant if you want scale without ops. Start with what your team can run and monitor."
+    },
+    {
+      "question": "How should I chunk documents?",
+      "answer": "Structure-aware, 300-800 tokens, with overlap at boundaries and metadata on every chunk. Then measure recall@k instead of guessing; chunk size is an empirical choice for your documents."
+    },
+    {
+      "question": "How do I stop hallucinations in a RAG system?",
+      "answer": "Ground the prompt, require citations, instruct refusal, and check that the answer is supported by the retrieved passages. No prompt fully eliminates it, so keep an unsupported-answer detector and show sources to users."
+    }
+  ],
+  "references": [
+    { "title": "Retrieval Augmented Generation (RAG)", "url": "https://python.langchain.com/docs/concepts/rag/", "publisher": "LangChain" },
+    { "title": "Embeddings Guide", "url": "https://platform.openai.com/docs/guides/embeddings", "publisher": "OpenAI" },
+    { "title": "Pinecone Documentation", "url": "https://docs.pinecone.io/", "publisher": "Pinecone" },
+    { "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks", "url": "https://arxiv.org/abs/2005.11401", "publisher": "arXiv (Lewis et al.)" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

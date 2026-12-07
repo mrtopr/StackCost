@@ -1,0 +1,189 @@
+{
+  "id": "guide-openai-codex-guide",
+  "slug": "openai-codex-guide",
+  "title": "How to Use OpenAI Codex: Cloud Tasks and Local CLI",
+  "excerpt": "OpenAI Codex spans a cloud agent that turns tasks into pull requests and a local CLI that edits your checkout under sandbox controls. Here is how to set up both and use them without losing review discipline.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-10-05T09:00:00.000Z",
+  "updatedAt": "2026-10-05T09:00:00.000Z",
+  "readingTimeMin": 11,
+  "coverImage": "/images/blog/guide-openai-codex-guide.svg",
+  "coverAlt": "OpenAI Codex cover showing a cloud task and a local terminal converging on one pull request",
+  "keywords": [
+    "OpenAI Codex tutorial",
+    "Codex CLI",
+    "Codex cloud tasks",
+    "AGENTS.md",
+    "Codex sandbox modes"
+  ],
+  "highlights": [
+    "Codex is one agent family with several surfaces: cloud tasks in ChatGPT, a local CLI, an IDE extension and GitHub code review.",
+    "Cloud tasks run in an isolated environment built from your repository, so the setup script and environment variables you configure there determine success more than the prompt does.",
+    "AGENTS.md is the shared instruction file: put build commands, test commands, conventions and forbidden paths in it and every surface benefits.",
+    "The CLI sandbox has distinct modes (read-only, workspace-write, full access) and approval policies; keep the default strict and loosen per task, not permanently.",
+    "codex exec turns the agent into a scriptable command for CI, with JSON output and explicit sandbox flags."
+  ],
+  "bodyParagraphs": [
+    "OpenAI Codex is a software engineering agent rather than a single app. In the cloud it runs tasks in an isolated environment cloned from your repository and can hand back a pull request. Locally it runs as a CLI that edits your checkout, executes commands and explains itself, with an IDE extension and GitHub integration filling in the sides. The same underlying behavior appears in several places, which is convenient and also the source of most confusion.",
+    "This guide separates the surfaces clearly: what the cloud agent is good at, what the CLI is good at, and how to configure both so they act like a careful teammate instead of a confident stranger. We will cover environment setup, AGENTS.md, sandbox and approval modes, a realistic bug-fix walkthrough and the failure patterns that waste time."
+  ],
+  "sections": [
+    {
+      "id": "three-surfaces",
+      "heading": "One Agent, Three Surfaces",
+      "paragraphs": [
+        "The cloud surface is asynchronous delegation. You describe a task, choose a connected repository, and Codex works in a sandboxed environment, running setup, tests and linters as configured. The result arrives as a diff or a pull request you review. It is the right tool when the task is well-specified and you would rather review later than watch it happen.",
+        "The CLI is synchronous collaboration. You run it in a repository, it reads files, proposes patches and executes commands according to your approval settings, and you can steer it mid-flight. It is the right tool when the task is exploratory, when you want to see each step, or when the code never leaves your machine.",
+        "The IDE extension and GitHub review sit between those poles: the extension for in-editor requests and diffs, review for commenting on pull requests. Whichever surface you use, the output is a patch, and the patch gets reviewed the same way."
+      ]
+    },
+    {
+      "id": "setup",
+      "heading": "Setup: Environments and the CLI",
+      "paragraphs": [
+        "For cloud tasks, install the Codex integration on your GitHub account, pick a repository, and configure the environment. The important part is the setup script: install dependencies, run migrations against a throwaway database, and make sure the test command works from a cold clone. If setup is broken, the agent spends its run debugging your environment instead of your task. Add environment variables for non-production services only.",
+        "For the CLI, install the package, authenticate with a ChatGPT plan or an API key, and start it inside the repository. It reads AGENTS.md from the repository automatically. Before the first real task, run a trivial prompt like \"summarize this repo's structure and test commands\" and check that its picture matches yours.",
+        "Keep a clean working tree in both cases. In the cloud that is enforced by the environment; locally it is your responsibility, and it is what makes the diff reviewable."
+      ],
+      "code": {
+        "language": "bash",
+        "snippet": "# local CLI\nnpm install -g @openai/codex\ncd path/to/repo\ncodex login\ncodex\n\n# one-shot, scriptable\ncodex exec \"Run the test suite and summarize failures\" \\\n  --sandbox read-only"
+      },
+      "bullets": [
+        "Cloud: set up the repo environment and verify the test command from a cold start.",
+        "Local: authenticate, then run `codex` in the repo root.",
+        "Both: write AGENTS.md before delegating anything non-trivial.",
+        "Both: use a dedicated branch, never the default branch."
+      ]
+    },
+    {
+      "id": "task-loop",
+      "heading": "The Task Loop: Delegate, Wait, Review",
+      "paragraphs": [
+        "A cloud task is a small contract. You write the task, Codex plans and executes, and you review the pull request. The quality of the result is dominated by three inputs: the clarity of the task, the health of the environment and the instructions in AGENTS.md. A vague task in a broken environment produces a confident PR that fixes nothing.",
+        "Locally the loop is tighter: prompt, watch the plan and tool calls, approve or reject commands, inspect the patch, run tests, and iterate. The same rule applies in both modes: the agent's summary is not evidence. Open the diff, read the test output, and check that the change matches the request rather than merely compiling.",
+        "When a task stalls, the useful move is to reduce scope, not to add more instructions. \"Add the endpoint and its tests, do not touch the UI\" succeeds more often than a paragraph of exhortations about quality."
+      ],
+      "diagram": {
+        "title": "Codex cloud task lifecycle",
+        "caption": "Environment setup and review are the two human-owned steps; everything between them is delegation.",
+        "nodes": [
+          { "id": "issue", "label": "Write the task", "detail": "goal, scope, acceptance", "kind": "start" },
+          { "id": "env", "label": "Environment setup", "detail": "deps, test command, env vars", "kind": "step" },
+          { "id": "run", "label": "Codex works in sandbox", "detail": "edit, run tests, iterate", "kind": "step" },
+          { "id": "patch", "label": "Diff or pull request", "kind": "step" },
+          { "id": "review", "label": "Human review", "detail": "diff, tests, scope", "kind": "decision" },
+          { "id": "merge", "label": "Merge", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "issue", "to": "env" },
+          { "from": "env", "to": "run" },
+          { "from": "run", "to": "patch" },
+          { "from": "patch", "to": "review" },
+          { "from": "review", "to": "run", "label": "changes requested" },
+          { "from": "review", "to": "merge", "label": "approved" }
+        ]
+      }
+    },
+    {
+      "id": "agents-md",
+      "heading": "AGENTS.md and Prompting for Delegation",
+      "paragraphs": [
+        "AGENTS.md is the shared briefing document. Put the commands that matter (install, dev, test, lint), the architecture in five lines, the conventions you actually enforce and the paths the agent must not touch. It is read by the CLI and by cloud tasks, so a good file pays off across surfaces and teammates.",
+        "Keep it operational. \"Use pnpm, never npm\" changes behavior; \"write high-quality code\" does not. Nested AGENTS.md files can refine instructions for subdirectories, which is useful in a monorepo where the frontend and backend have different commands.",
+        "For the task itself, use the same contract you would give a contractor: goal, constraints, files in scope, acceptance criteria and evidence. If a test proves the behavior, name the test. If the change is risky, ask for the migration plan first."
+      ],
+      "code": {
+        "language": "markdown",
+        "filename": "AGENTS.md",
+        "snippet": "# AGENTS.md\n\n- Install: `pnpm install`. Tests: `pnpm test`. Lint: `pnpm lint`.\n- API code lives in `src/api`; shared types in `src/types`.\n- Never edit `src/gen/` (generated) or `migrations/` by hand.\n- Use the `ApiError` helper; do not throw raw strings.\n- Every endpoint change needs a test in `tests/api/`."
+      }
+    },
+    {
+      "id": "walkthrough",
+      "heading": "Walkthrough: A Cloud Bug Fix",
+      "paragraphs": [
+        "Take a bug where CSV exports include a trailing empty row. The task: \"Fix the CSV export in src/lib/csv.ts so it does not emit a trailing empty row for empty results. Add tests for zero rows, one row and many rows. Do not change the public function signature. Run pnpm test.\" That is specific enough that the agent does not need to guess.",
+        "Codex clones the repo, runs setup, reads the file and tests, makes the change and runs the suite. The resulting PR should contain the fix plus tests. Review it in this order: the diff of the source file, the diff of the tests, the CI output. If the tests only cover the happy path, request the empty-result case explicitly rather than rewriting everything yourself.",
+        "Then run the suite locally once before merging. Cloud environments can drift from your machine, and the one thing you never want is a green PR that fails on main."
+      ],
+      "callout": "If a PR touches files outside the task, send it back. Scope creep from an agent is cheap to fix early and expensive to untangle later."
+    },
+    {
+      "id": "sandbox-and-exec",
+      "heading": "Sandbox Modes, Approvals and codex exec",
+      "paragraphs": [
+        "The CLI separates two questions: what the agent may do without asking (approval policy) and what the process is physically allowed to do (sandbox mode). Read-only mode is for analysis, workspace-write allows edits in the repo, and full access removes the guardrails. The default should be the strictest mode that lets the task proceed; loosen it for one command, not forever.",
+        "Approval policies decide when you are prompted. On untrusted input, review every command. For a trusted local refactor, allowing edits while still confirming shell commands is a reasonable middle. Never run with full access on a machine that holds production keys.",
+        "`codex exec` is the non-interactive form: it takes a prompt, runs to completion and prints the result, with flags for sandboxing and output format. That is what makes Codex usable in CI for tasks like summarizing failures, generating changelogs or applying a scheduled dependency bump."
+      ]
+    },
+    {
+      "id": "pricing",
+      "heading": "Pricing, Limits and Who Should Skip It",
+      "paragraphs": [
+        "Codex usage is included with OpenAI's ChatGPT subscription tiers up to plan-specific limits, and API-key usage is billed per token. Cloud tasks consume limits per run, so parallel delegation can exhaust a plan quickly. Check the official pricing page before assuming a task volume is affordable.",
+        "Skip Codex if you need a GUI-first experience, if your organization cannot send code to a cloud environment (use the local CLI with strict sandboxing instead), or if you will not review its pull requests. The cloud agent is most valuable to teams that already have good CI, clear issues and people who read diffs."
+      ],
+      "table": {
+        "headers": ["Tool", "Best for", "Watch out for"],
+        "rows": [
+          ["OpenAI Codex", "Cloud task delegation and scriptable local runs", "Environment setup; plan limits"],
+          ["Claude Code", "Terminal-first repo work and CI", "Text-only review of changes"],
+          ["Cursor", "In-editor fast edits with rules", "Metered models; editor-bound"],
+          ["GitHub Copilot", "GitHub-native issue-to-PR flows", "Premium request limits"]
+        ]
+      }
+    },
+    {
+      "id": "mistakes",
+      "heading": "Mistakes: Parallel Tasks, Secrets and Review",
+      "paragraphs": [
+        "Parallel cloud tasks are tempting and often counterproductive. Two tasks editing the same area produce conflicting PRs and double the review load. Parallelize independent work (a docs fix and a test backfill), not two attempts at the same bug, unless you intend to compare the results and discard one.",
+        "Secrets are the quiet risk. Environment variables configured for cloud tasks are visible to the agent's commands; use throwaway credentials and scoped tokens. Locally, do not run an agent with full access in a shell that exports production keys.",
+        "The last mistake is review fatigue. If you delegate faster than you can review, you are not shipping faster; you are accumulating unreviewed code. Cap the number of open agent PRs and clear them before starting more."
+      ],
+      "bullets": [
+        "Broken setup script → the agent debugs your environment instead of the task.",
+        "No acceptance criteria → the PR solves a plausible adjacent problem.",
+        "Merging because CI is green → tests may encode the wrong behavior.",
+        "Full-access sandbox on a credentialed machine → avoidable blast radius.",
+        "Too many parallel PRs → review debt and conflicts."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is OpenAI Codex the same as the old Codex model?",
+      "answer": "No. The current Codex is a software engineering agent across cloud, CLI and IDE surfaces, not the legacy code-completion model. It is powered by OpenAI's current coding models."
+    },
+    {
+      "question": "Do I need a ChatGPT subscription for Codex?",
+      "answer": "Codex is included with paid ChatGPT plans up to plan limits, and it is also available through API keys billed per token. Check the official pricing page for what your plan includes."
+    },
+    {
+      "question": "What is AGENTS.md?",
+      "answer": "It is a repository instruction file read by Codex and other agents. Put build and test commands, conventions and forbidden paths in it so every task starts with the right context."
+    },
+    {
+      "question": "Can Codex run commands on my machine?",
+      "answer": "Yes, the CLI can execute shell commands subject to approval policy and sandbox mode. Keep the sandbox strict, work on a branch and avoid production credentials."
+    },
+    {
+      "question": "Does Codex work with GitHub?",
+      "answer": "Yes. Cloud tasks connect to GitHub repositories and can produce pull requests, and Codex can also review pull requests through the GitHub integration."
+    }
+  ],
+  "references": [
+    { "title": "OpenAI Codex", "url": "https://openai.com/codex/", "publisher": "OpenAI" },
+    { "title": "OpenAI platform documentation", "url": "https://platform.openai.com/docs", "publisher": "OpenAI" },
+    { "title": "Codex CLI repository", "url": "https://github.com/openai/codex", "publisher": "OpenAI" },
+    { "title": "OpenAI pricing", "url": "https://openai.com/pricing", "publisher": "OpenAI" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

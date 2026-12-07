@@ -1,0 +1,168 @@
+{
+  "id": "guide-llm-evaluation-guide",
+  "slug": "llm-evaluation-guide",
+  "title": "How to Evaluate LLM Applications",
+  "excerpt": "A practical LLM evaluation guide: golden sets from real traffic, per-layer metrics, calibrated LLM-as-judge rubrics, regression suites in CI, online metrics and the mistakes that make scores meaningless.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-10-20T09:00:00.000Z",
+  "updatedAt": "2026-10-20T09:00:00.000Z",
+  "readingTimeMin": 11,
+  "coverImage": "/images/blog/guide-llm-evaluation-guide.svg",
+  "coverAlt": "Evaluation loop: golden set into a candidate run, deterministic checks and a calibrated judge, then a gate",
+  "keywords": [
+    "LLM evaluation",
+    "LLM as judge",
+    "eval dataset",
+    "regression testing LLM apps",
+    "RAG evaluation"
+  ],
+  "highlights": [
+    "Evaluate the application, not the model: the useful unit is a task with an expected property, drawn from real traffic and real failures.",
+    "Start with deterministic checks (schema, exact fields, retrieval recall@k, unit tests) and use a judge only for what cannot be checked mechanically.",
+    "A judge is a measurement instrument: give it a rubric, a reference answer, blind model names, and calibrate its agreement with humans before trusting its scores.",
+    "Keep a regression suite per layer and run it on every prompt, model or retrieval change; one aggregate score hides exactly the regressions you need to see.",
+    "Online signals (edit rate on drafts, escalation rate, task completion, cost per success) catch what an offline set cannot, but only if you log them from day one."
+  ],
+  "bodyParagraphs": [
+    "Evaluating an LLM application is harder than evaluating a classifier because the output is open-ended and the system is a pipeline: retrieval, prompt, model, parser, tools and UI all contribute. A single accuracy number tells you almost nothing about which part broke. What you need is a layered measurement system: deterministic checks where the answer is checkable, rubric-based judging where it is not, and online metrics that reflect whether users got value.",
+    "The good news is that you do not need a research lab. You need 50 to 200 real examples, a written rubric, a few assertions, and the discipline to run the same set after every change. This guide covers building the golden set, choosing metrics per layer, using LLM-as-judge without fooling yourself, wiring the suite into CI, and the mistakes that make eval dashboards look great while quality quietly drops."
+  ],
+  "sections": [
+    {
+      "id": "why-evaluate",
+      "heading": "Why Evaluation Is a Product Problem",
+      "paragraphs": [
+        "Without an eval set, every change is a vibe. A prompt tweak makes three examples look better and one worse, and the team ships it because the demo felt sharper. Weeks later a regression shows up as a support ticket. Evaluation is the mechanism that turns an opinion about quality into a reproducible number you can argue about.",
+        "It is also a product decision, not just an ML one. The metric should reflect what users care about: did the answer resolve the question, is the citation correct, did the agent finish the task, how much did it cost per success. A faithful but useless answer scores well on many model metrics and fails the product.",
+        "Start with the decisions the eval will inform: ship or not, model A or B, prompt 3 or 4, retrieval change yes or no. If a metric would not change a decision, do not build it."
+      ]
+    },
+    {
+      "id": "golden-set",
+      "heading": "Build a Golden Set Before You Optimize",
+      "paragraphs": [
+        "Collect real inputs: logs, support tickets, documents, redacted user queries. Then stratify them: common cases, edge cases, known failures, unanswerable questions and adversarial inputs. Fifty well-chosen examples beat five hundred random ones, and a hundred is a solid starting point.",
+        "For each example, record the input, any context, the expected answer or the properties a good answer must have, and a difficulty or category tag. Properties are often better than exact answers: 'cites the refund policy page', 'returns valid JSON with three fields', 'refuses and explains why'. They survive model changes that exact strings do not.",
+        "Split development and held-out sets. You will tune prompts against the development set; the held-out set tells you whether the improvement generalizes. Re-sample from production periodically so the set ages with the product, and add every serious failure as a new case."
+      ],
+      "bullets": [
+        "Pull from real traffic, not from prompts you invented at your desk.",
+        "Tag by intent, difficulty and failure mode so you can slice scores.",
+        "Include unanswerable and out-of-scope inputs to test refusal.",
+        "Keep a held-out split that nobody tunes against.",
+        "Version the dataset; changing examples changes the score."
+      ]
+    },
+    {
+      "id": "metrics-per-layer",
+      "heading": "Choose Metrics per Layer",
+      "paragraphs": [
+        "For a RAG system, measure retrieval separately: recall@k (did the right passage appear), MRR or nDCG (did it rank high), and filter correctness (did permissions hold). Then measure generation: faithfulness to the retrieved context, answer relevance, citation accuracy and refusal correctness. Then measure the end-to-end task: did the user get a correct, usable answer.",
+        "For agents, the layer is the trajectory: did it choose the right tool, did it recover from an error, how many steps did it take, did it stop when it should. Task success plus cost and step count is a better summary than any single turn's text.",
+        "For extraction and classification, skip the judge and use exact match, field-level F1 and schema validation. The more deterministic the check, the cheaper and more reliable the eval."
+      ],
+      "table": {
+        "headers": ["Layer", "Metric", "How to measure"],
+        "rows": [
+          ["Retrieval", "Recall@k, nDCG", "Label gold passages for each query"],
+          ["Generation", "Faithfulness", "Check every claim against context"],
+          ["Generation", "Citation accuracy", "Verify each cited source supports the claim"],
+          ["Task", "Success rate", "Human or rubric-defined pass/fail"],
+          ["Agent", "Steps, cost, tool errors", "Trace the trajectory"],
+          ["System", "p95 latency, cost per success", "Production telemetry"]
+        ]
+      }
+    },
+    {
+      "id": "llm-as-judge",
+      "heading": "LLM-as-Judge Done Carefully",
+      "paragraphs": [
+        "A judge is just another model call with a rubric. Its scores are only as good as the rubric and the calibration. Write the rubric as explicit criteria with examples of pass and fail, ask for a short justification before the score, and give the judge the reference answer or the required properties when you have them.",
+        "Calibrate before you trust. Have a human label 50 to 100 examples, then compare the judge's labels with the human's. Agreement below roughly 80 percent means the rubric is ambiguous or the judge model is too weak; refine the rubric, do not just lower the threshold. Re-check after changing the judge model or prompt.",
+        "Beware the known biases: judges prefer longer answers, prefer the first option in a pairwise comparison, and prefer their own model family. Randomize order, hide model names, cap or normalize length, and prefer pairwise comparison for A/B decisions and absolute rubric scores for regression tracking."
+      ]
+    },
+    {
+      "id": "regression-suite",
+      "heading": "Wire It Into CI",
+      "paragraphs": [
+        "An eval that runs manually will not run. Put the suite behind a command, run it on every prompt, model or retrieval change, and compare against the last accepted baseline. Fail the build on a drop beyond a threshold, but also print per-example diffs: aggregate scores hide which case regressed.",
+        "Keep the suite fast enough to run often. A smoke set of 20 cases in seconds, a full set before merging, and a nightly run for expensive judge calls is a reasonable split. Cache model responses by input hash so re-scoring does not re-pay for generation.",
+        "Store every run: dataset version, prompt version, model, code commit, scores and per-example outputs. When someone asks why quality dropped last Tuesday, the run history is the answer."
+      ],
+      "diagram": {
+        "title": "The evaluation loop",
+        "caption": "Offline evaluation gates changes; online signals feed new failures back into the golden set. The loop only works if examples and scores are versioned together.",
+        "nodes": [
+          { "id": "define", "label": "Define the task and metric", "detail": "what decision will this inform?", "kind": "start" },
+          { "id": "collect", "label": "Collect and label examples", "detail": "real traffic · edge cases", "kind": "step" },
+          { "id": "suite", "label": "Build the regression suite", "detail": "deterministic checks + judge", "kind": "step" },
+          { "id": "run", "label": "Run the candidate", "detail": "prompt · model · retrieval", "kind": "step" },
+          { "id": "score", "label": "Score and diff", "detail": "aggregate plus per example", "kind": "step" },
+          { "id": "gate", "label": "Pass the gate?", "detail": "thresholds and slices", "kind": "decision" },
+          { "id": "ship", "label": "Ship behind a flag", "detail": "compare online", "kind": "end" },
+          { "id": "online", "label": "Online signals", "detail": "edits · escalations · cost", "kind": "step" }
+        ],
+        "edges": [
+          { "from": "define", "to": "collect" },
+          { "from": "collect", "to": "suite" },
+          { "from": "suite", "to": "run" },
+          { "from": "run", "to": "score" },
+          { "from": "score", "to": "gate" },
+          { "from": "gate", "to": "ship", "label": "yes" },
+          { "from": "gate", "to": "run", "label": "no: fix one thing" },
+          { "from": "ship", "to": "online" },
+          { "from": "online", "to": "collect", "label": "new failures" }
+        ]
+      }
+    },
+    {
+      "id": "online-metrics",
+      "heading": "Online Metrics and Human Review",
+      "paragraphs": [
+        "Offline sets are proxies; production is the real distribution. Log the signals that map to value: acceptance rate, edit distance on drafted content, escalation to a human, retry rate, thumbs, task completion and cost per successful task. Add latency by percentile, because a correct answer in 30 seconds is a different product.",
+        "Run A/B tests for changes you expect to be material, with a pre-registered primary metric and enough traffic to detect the effect you care about. Small samples on noisy metrics produce confident nonsense, which is how teams 'prove' a prompt is better.",
+        "Keep humans in the loop for calibration, not for every decision. A weekly sample of 50 traces reviewed against the rubric keeps the judge honest, surfaces new failure modes, and gives you the examples that make the next golden set better."
+      ]
+    },
+    {
+      "id": "mistakes",
+      "heading": "The Mistakes That Make Scores Meaningless",
+      "paragraphs": [
+        "The classic error is evaluating on the examples you tuned on, then reporting the tuned score as quality. The second is a judge grading outputs from its own model family, or a judge prompt so vague that it mostly measures length. The third is a single aggregate number that goes up while one important slice goes down.",
+        "Also watch for: no unanswerable cases, so the system is never penalized for hallucinating; no versioning, so nobody can reproduce last week's score; non-deterministic runs without repeats or seeds; and no cost tracking, so a quality win that triples spend goes unnoticed.",
+        "Evaluation is unglamorous and compounding. A small, honest suite run consistently beats an elaborate dashboard nobody trusts."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How many examples do I need for a useful eval?",
+      "answer": "Fifty to a hundred well-chosen examples are enough to catch major regressions, and a couple of hundred gives you more stable per-slice numbers. Coverage of failure modes matters more than raw count."
+    },
+    {
+      "question": "Can I just use an LLM as the judge?",
+      "answer": "Yes for open-ended qualities, if you calibrate it. Use deterministic checks wherever possible, write a specific rubric, blind model names, randomize order, and verify agreement with human labels before trusting the judge."
+    },
+    {
+      "question": "How do I evaluate a RAG system?",
+      "answer": "Separately per layer: retrieval recall@k and ranking against labeled passages, generation faithfulness and citation accuracy against the retrieved context, and end-to-end task success. Fixing one layer with a metric from another is how teams optimize the wrong thing."
+    },
+    {
+      "question": "How often should I run evals?",
+      "answer": "On every change to prompts, models, retrieval or tools, plus a scheduled run to catch drift from provider updates. Keep a fast smoke set for the inner loop and the full set before merging."
+    }
+  ],
+  "references": [
+    { "title": "Evaluation Best Practices", "url": "https://platform.openai.com/docs/guides/evals", "publisher": "OpenAI" },
+    { "title": "LangSmith Documentation", "url": "https://docs.smith.langchain.com/", "publisher": "LangChain" },
+    { "title": "Ragas Documentation", "url": "https://docs.ragas.io/", "publisher": "Ragas" }
+  ],
+  "relatedLinks": [
+    { "label": "Fine-Tuning vs RAG", "href": "/blog/fine-tuning-vs-rag" },
+    { "label": "How to Build a RAG Pipeline", "href": "/blog/rag-guide" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

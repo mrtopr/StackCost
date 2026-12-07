@@ -1,0 +1,160 @@
+{
+  "id": "guide-ai-avatars",
+  "slug": "ai-avatars",
+  "title": "How to Create AI Avatars and Talking Heads",
+  "excerpt": "How to choose between presenter clones, generated characters and talking-head animators, record source footage that actually clones well, direct the performance, dodge the uncanny valley and handle consent and disclosure.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-11-22T09:00:00.000Z",
+  "updatedAt": "2026-11-22T09:00:00.000Z",
+  "readingTimeMin": 10,
+  "coverImage": "/images/blog/guide-ai-avatars.svg",
+  "coverAlt": "A talking-head frame surrounded by script, waveform and camera icons",
+  "keywords": [
+    "AI avatar",
+    "talking head video",
+    "AI presenter",
+    "HeyGen avatar",
+    "Synthesia avatar"
+  ],
+  "highlights": [
+    "Pick the avatar type by job: presenter clones for trust and scale, generated characters for scenarios, talking-head animators for quick lip sync on existing footage.",
+    "Clone quality is decided at capture: even light, a locked camera, clean audio and two to five minutes of natural speech beat any amount of post-processing.",
+    "Write for the mouth: short sentences, pauses and phonetic spellings prevent most lip-sync awkwardness.",
+    "Cut away every four to eight seconds to B-roll, screen capture or a second angle; the cutaways, not the avatar, make the video watchable.",
+    "Get written consent before cloning anyone, and disclose synthetic presenters where platforms or laws require it."
+  ],
+  "bodyParagraphs": [
+    "AI avatars are the video equivalent of a font: a reusable representation of a person that can say new things without a new shoot. That makes them genuinely useful for training videos, product updates, localized explainers and internal comms, and genuinely risky for anything where audiences expect a real person and are not told otherwise.",
+    "This guide separates the three common avatar types, walks through capturing source material that clones well, directs the performance, fixes the uncanny-valley problems in the edit, and covers consent and disclosure. It assumes you are producing a five-to-fifteen-minute talking-head video with a tool like HeyGen, Synthesia or D-ID, plus a voice tool and a normal video editor."
+  ],
+  "sections": [
+    {
+      "id": "three-kinds",
+      "heading": "Three Kinds of Avatar, Three Different Jobs",
+      "paragraphs": [
+        "Presenter clones reproduce a specific human: your face, your voice, your gestures, generated from footage you record once. They are the right choice when trust matters and you need volume, such as a founder doing weekly updates in six languages. Generated characters are invented people, useful for scenario training, explainer skits and anything where casting a consistent fictional presenter is better than using a real one.",
+        "Talking-head animators take an existing video or image and re-sync the mouth to new audio. They are the fastest path when you already have footage and just need a correction, a translation or a line change. The quality ceiling is lower than a purpose-built clone, but the speed is unbeatable for small fixes."
+      ],
+      "table": {
+        "headers": ["Type", "Best for", "Source needed", "Watch out for"],
+        "rows": [
+          ["Presenter clone", "Updates, training, localization", "2-5 min studio footage + voice sample", "Consent, disclosure, uncanny gestures"],
+          ["Generated character", "Scenarios, explainers, ads concepts", "None; pick or design a persona", "Generic look, inconsistent identity"],
+          ["Talking-head animator", "Fixing or translating existing video", "Existing clip + new audio", "Lip-sync limits, teeth and profile artifacts"]
+        ]
+      }
+    },
+    {
+      "id": "capture",
+      "heading": "Capture Source Footage That Clones Well",
+      "paragraphs": [
+        "Most bad avatar output is a capture problem. Record in a quiet room with even, soft light on your face and no window backlight. Lock the camera on a tripod at eye level, use a clean background, and wear something you would actually wear on camera with no busy patterns. Shoot vertical and horizontal if both formats matter; cropping a clone later is worse than capturing both.",
+        "For the voice, record at least a few minutes of natural speech in the tone you want, with clear articulation and no background music. For video, two to five minutes of you talking to the lens, reading a varied script with questions, lists and normal pauses, gives the model much more to learn than a stiff minute of staring. Keep your hands in frame occasionally so gestures have something to imitate.",
+        "Do this once, well, and store the source with the consent paperwork. Re-capturing is the expensive part; generating new lines afterwards is cheap."
+      ],
+      "bullets": [
+        "Even light, camera at eye level, plain background.",
+        "Clean audio: treated room or a good dynamic mic close to the mouth.",
+        "Speak naturally for several minutes; vary sentence length and emotion.",
+        "Avoid hats, glasses glare, busy patterns and dramatic shadows.",
+        "Save both raw footage and the processed clone reference."
+      ]
+    },
+    {
+      "id": "production-loop",
+      "heading": "The Avatar Production Loop",
+      "paragraphs": [
+        "The loop below is for a presenter-led explainer. The key insight is that the avatar is only one layer: script, voice, visuals and edit each get a chance to make the result feel human or fake.",
+        "Work in this order rather than generating the avatar first. If the script is bad, no avatar saves it, and if the voice is wrong, every lip-sync render will need to be redone."
+      ],
+      "diagram": {
+        "title": "Avatar video production loop",
+        "caption": "Review the voice before rendering the avatar. Re-rendering video is slower and more expensive than re-generating audio.",
+        "nodes": [
+          { "id": "brief", "label": "Brief and script", "detail": "audience · length · tone", "kind": "start" },
+          { "id": "voice", "label": "Generate and approve voice", "detail": "pronunciation · pacing", "kind": "step" },
+          { "id": "avatar", "label": "Select avatar and render", "detail": "presenter · framing · background", "kind": "step" },
+          { "id": "review", "label": "Review lip sync and gestures", "detail": "watch at 100 percent, no music", "kind": "decision" },
+          { "id": "broll", "label": "Layer B-roll and screen capture", "detail": "cut away every 4-8 seconds", "kind": "step" },
+          { "id": "edit", "label": "Edit, captions and music", "detail": "pacing · lower thirds · accessibility", "kind": "step" },
+          { "id": "publish", "label": "Disclose and publish", "detail": "label synthetic presenter where required", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "brief", "to": "voice" },
+          { "from": "voice", "to": "avatar" },
+          { "from": "avatar", "to": "review" },
+          { "from": "review", "to": "broll", "label": "acceptable" },
+          { "from": "review", "to": "voice", "label": "audio is the problem" },
+          { "from": "review", "to": "avatar", "label": "gestures or framing" },
+          { "from": "broll", "to": "edit" },
+          { "from": "edit", "to": "publish" }
+        ]
+      }
+    },
+    {
+      "id": "script-voice",
+      "heading": "Script, Voice and Timing",
+      "paragraphs": [
+        "Write for a mouth, not a page. Short sentences, one thought per line, explicit pauses, and no long parentheticals. If a sentence has three clauses, the avatar will run out of natural places to breathe. Put a blank line or a pause marker between paragraphs and let the voice tool render a slightly slower pace than feels natural to you; listeners need the extra half-second more than you do.",
+        "Match voice and avatar before you render. If the face is forty and the voice is twenty, no amount of lip sync will fix the dissonance. Generate the voice first, listen critically for pronunciation and energy, and only then render video. When a word is wrong, fix it in the voice take rather than in the avatar tool.",
+        "Timing is a directing tool. Leave a beat before a list, a longer pause after a claim you want to land, and a half-second of silence at the end of each paragraph so the editor has handles to cut on. If the avatar tool only accepts plain text, achieve the same effect with line breaks and short standalone sentences. Resist the urge to fill every pause with music or animation; silence is what makes a talking head feel like a person thinking."
+      ]
+    },
+    {
+      "id": "uncanny",
+      "heading": "Making It Not Look Uncanny",
+      "paragraphs": [
+        "The uncanny feeling comes from stillness and from uncut eye contact. Real presenters blink, shift weight, look away and get interrupted by their own visuals. You cannot generate all of that, but you can edit around its absence: cut to B-roll, a screen capture, a diagram or a second angle every four to eight seconds. The avatar becomes the narrator between visuals instead of a talking mask.",
+        "Frame generously. A medium shot or waist-up framing hides more than a tight close-up, and a slight crop in the edit lets you punch in for emphasis without re-rendering. Add captions, lower thirds and a progress element so the screen is never just a face. Keep music quiet under speech, and cut any take where the eyes drift off-camera or the smile freezes."
+      ],
+      "callout": "If a clip feels creepy, do not re-render it five times. Cut away sooner. Most uncanny-valley problems are editing problems."
+    },
+    {
+      "id": "consent",
+      "heading": "Consent, Privacy and Disclosure",
+      "paragraphs": [
+        "Cloning a person is a legal and ethical act, not just a technical one. Get written consent that states what the avatar may be used for, who owns the output, how long it is valid and how it can be revoked. Never clone a colleague, a celebrity or a client without it. Keep the consent document with the source footage, and treat the clone model like a password: access control, no public sharing.",
+        "Disclose when the presenter is synthetic, especially in journalism, political content, training that implies a real instructor, or ads that imply endorsement. Platform rules and several jurisdictions now require labels or prohibit certain impersonations. A small on-screen note or a description line is cheap insurance and usually improves trust rather than hurting it."
+      ]
+    },
+    {
+      "id": "costs",
+      "heading": "Costs and When to Hire a Human",
+      "paragraphs": [
+        "Avatar platforms typically charge by minutes rendered or by subscription tiers, with cloning as an add-on and translation as another. A ten-minute video is usually a few dollars to a few tens of dollars depending on plan and resolution, plus voice generation. The hidden cost is iteration: every script change is another render, so approve audio first.",
+        "Use an avatar when the message matters more than the messenger, when you need many versions in many languages, or when re-shooting is impossible. Hire a human when warmth, humor, authority or physical demonstration carries the message, and use the avatar budget for a real editor instead. A good human presenter with a mediocre camera beats a perfect clone with a bad script almost every time."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How much footage do I need to clone myself as an avatar?",
+      "answer": "Most tools ask for two to five minutes of clear, evenly lit video plus a voice sample. Quality matters more than length: a locked camera, clean audio and natural speech give better results than twenty minutes of shaky, backlit footage."
+    },
+    {
+      "question": "Do I have to disclose that my video uses an AI avatar?",
+      "answer": "Often yes. YouTube requires disclosure of realistic synthetic media, and several jurisdictions regulate impersonation and political content. Even where it is not required, a small label or description note is a good default, especially for training and advertising."
+    },
+    {
+      "question": "Can I use an AI avatar of a celebrity?",
+      "answer": "No, not without permission. Public figures' likeness and voice are protected in many jurisdictions, and platforms prohibit deceptive impersonation. Use generated fictional characters for scenarios, or license a real person's likeness in writing."
+    },
+    {
+      "question": "Why does my avatar look uncanny?",
+      "answer": "Usually because of uncut eye contact, frozen gestures and mismatched voice. Cut away to B-roll every few seconds, use a wider framing, fix the voice-to-face match, and keep takes short. Re-rendering rarely helps as much as editing."
+    }
+  ],
+  "references": [
+    { "title": "HeyGen", "url": "https://www.heygen.com/", "publisher": "HeyGen" },
+    { "title": "Synthesia", "url": "https://www.synthesia.io/", "publisher": "Synthesia" },
+    { "title": "D-ID", "url": "https://www.d-id.com/", "publisher": "D-ID" },
+    { "title": "ElevenLabs", "url": "https://elevenlabs.io/", "publisher": "ElevenLabs" },
+    { "title": "Runway", "url": "https://runwayml.com/", "publisher": "Runway" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

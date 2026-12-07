@@ -1,0 +1,188 @@
+{
+  "id": "guide-bolt-new-guide",
+  "slug": "bolt-new-guide",
+  "title": "How to Use Bolt.new for Full-Stack Prototypes",
+  "excerpt": "Prototype a full-stack app in Bolt.new: scope the first prompt, work with the in-browser runtime, fix errors deliberately, wire data and secrets, then export or deploy.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-09-03T09:00:00.000Z",
+  "updatedAt": "2026-09-03T09:00:00.000Z",
+  "readingTimeMin": 8,
+  "coverImage": "/images/blog/guide-bolt-new-guide.svg",
+  "coverAlt": "Bolt.new prototype loop cover: prompt, scaffold, run, fix, export",
+  "keywords": [
+    "Bolt.new",
+    "Bolt.new tutorial",
+    "AI full-stack prototype",
+    "StackBlitz WebContainers",
+    "bolt.new deploy"
+  ],
+  "highlights": [
+    "Bolt.new runs a real Node.js environment in your browser through WebContainers, so the preview, terminal and dependency installs are live, not a mock.",
+    "One well-scoped prompt that names the stack, screens, data shape and constraints beats five vague prompts that each trigger a rewrite.",
+    "The error-fix loop is where prototypes die: paste the actual error, fix one cause at a time, and stop the agent when it starts rewriting unrelated files.",
+    "Secrets and database keys belong in environment settings, and a client-side key is public no matter how hidden the UI makes it.",
+    "Export to GitHub before you polish anything; a prototype that only exists in one browser tab is one cache clear away from gone."
+  ],
+  "bodyParagraphs": [
+    "Bolt.new is StackBlitz's AI web builder: you describe an app, and it scaffolds a project, installs packages, starts a dev server and renders a live preview, all inside the browser tab. Under the hood it uses WebContainers, a browser-based Node.js runtime, which is why Bolt can run a real Vite or Next.js project without a remote sandbox VM. It feels like magic the first time and like a very fast junior developer the second time.",
+    "This guide is about getting a usable full-stack prototype out of it rather than a pretty screenshot. We will cover the mental model, a clean start, prompt structure, the error loop, data and secrets, export and deployment, token costs, and the failure patterns that waste the most time. If you need a production system with a review process, Bolt is a prototyping tool with an export button, not a replacement for your repository."
+  ],
+  "sections": [
+    {
+      "id": "mental-model",
+      "heading": "The Mental Model: A Browser IDE with an Agent",
+      "paragraphs": [
+        "Bolt is three things stacked: a code editor, a browser-based runtime and an agent that can operate both. The agent writes files, runs `npm install`, starts the dev server and reads the resulting errors. Because the runtime is in your browser, the preview is the actual app, not a screenshot service. That also means browser limits are real limits: heavy dependencies, large builds and long-running processes can be slower than on your laptop.",
+        "Your job is to keep the project small enough for the runtime and specific enough for the agent. A prototype with three screens, one data table and one integration is a sweet spot. A full SaaS with auth, billing, email and an admin console is not one prompt; it is a sequence of small, testable increments."
+      ],
+      "diagram": {
+        "title": "The Bolt.new prototype loop",
+        "caption": "The two back edges matter: runtime errors reopen the fix step, and scope problems go back to the prompt instead of being patched with more code.",
+        "nodes": [
+          { "id": "prompt", "label": "Write a scoped prompt", "detail": "stack · screens · data · constraints", "kind": "start" },
+          { "id": "scaffold", "label": "Agent scaffolds files", "detail": "framework · routes · components", "kind": "step" },
+          { "id": "install", "label": "Install dependencies and run", "detail": "npm · dev server · preview", "kind": "step" },
+          { "id": "error", "label": "Runtime or build error?", "detail": "terminal · browser console", "kind": "decision" },
+          { "id": "fix", "label": "Fix one cause at a time", "detail": "paste the real error · narrow scope", "kind": "step" },
+          { "id": "review", "label": "Review the diff and the UI", "detail": "happy path · edge cases", "kind": "decision" },
+          { "id": "export", "label": "Export to GitHub or deploy", "detail": "Netlify · repository · backup", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "prompt", "to": "scaffold" },
+          { "from": "scaffold", "to": "install" },
+          { "from": "install", "to": "error" },
+          { "from": "error", "to": "fix", "label": "yes" },
+          { "from": "fix", "to": "install" },
+          { "from": "error", "to": "review", "label": "clean" },
+          { "from": "review", "to": "prompt", "label": "wrong scope" },
+          { "from": "review", "to": "export", "label": "good enough" }
+        ]
+      }
+    },
+    {
+      "id": "setup",
+      "heading": "Setup: Start Small and Decide the Stack",
+      "paragraphs": [
+        "Sign in at bolt.new and create a new project. Bolt offers starter templates and framework choices; pick the stack you would actually maintain, because you may export this code tomorrow. React with Vite is the easiest default for a browser prototype, Next.js is better if you need server routes, and Astro or Svelte are fine if you know them. Do not pick a framework just because the agent seems to like it.",
+        "Before prompting, decide where the data lives. For a throwaway prototype, in-memory state or a JSON file is honest and fast. If you need persistence, connect Supabase or another supported backend early; retrofitting auth and a database into a finished UI is more work than designing around them. Keep a GitHub connection ready so the first good state can be pushed immediately."
+      ],
+      "bullets": [
+        "Use a fresh project per prototype; do not stack unrelated experiments.",
+        "Choose a familiar stack so you can review the generated code.",
+        "Decide persistence up front: memory, file or hosted database.",
+        "Connect GitHub before the first big iteration.",
+        "Keep a short written list of screens you actually need."
+      ]
+    },
+    {
+      "id": "prompting",
+      "heading": "Prompting: Write a Spec, Not a Vibe",
+      "paragraphs": [
+        "Bolt responds well to structured prompts. Name the app, the stack, the screens, the data model, the interactions and the constraints. Include one or two examples of copy or visual direction if you care about the result. If you have a design reference, attach it; Bolt can import from Figma and can read screenshots, which is often faster than describing spacing in words.",
+        "The most underused feature is discussion mode. For anything non-trivial, ask Bolt to plan or discuss before it writes code: which routes, which components, which library for forms. You will catch a bad architectural choice while it is still a paragraph. Then switch back to build mode with an explicit instruction to implement the agreed plan."
+      ],
+      "code": {
+        "language": "text",
+        "filename": "bolt-prompt.txt",
+        "snippet": "Build a recipe box app with React + Vite + Tailwind.\nScreens: recipe list with search, recipe detail, add recipe form.\nData: title, ingredients[], steps[], tags[], createdAt.\nPersistence: localStorage for now, clean data layer so Supabase\ncan replace it later.\nConstraints: mobile-first, empty states, no auth yet.\nDone when: add, search, open and delete all work after refresh."
+      }
+    },
+    {
+      "id": "error-loop",
+      "heading": "The Error Loop: Debug Like an Engineer",
+      "paragraphs": [
+        "When the preview goes blank or the build fails, resist the urge to type \"fix it\". Open the terminal and the browser console, copy the actual error, and give it to Bolt with the file it points at. One cause at a time. Agents are good at fixing a specific stack trace and bad at fixing a vague feeling that something is wrong, and a vague request often produces a broad rewrite that introduces two new bugs.",
+        "Watch for loops. If the same error survives three attempts, the problem is usually upstream: a dependency version conflict, a missing environment variable, or a file the agent keeps overwriting. Stop, inspect the package.json and the file tree yourself, and reset to a known good state by reverting the last change. Bolt's file editor is there for exactly this reason; you are allowed to fix the one line yourself."
+      ],
+      "callout": "Paste the full error text plus the file path. Truncated errors produce confident guesses, and confident guesses are how a small bug becomes a rewrite."
+    },
+    {
+      "id": "data-and-secrets",
+      "heading": "Data, Auth and Secrets in a Prototype",
+      "paragraphs": [
+        "The moment you connect a real backend, the prototype has a security surface. Client-side environment variables are public: anything prefixed for the browser bundle can be read by anyone with devtools. Row-level security, server-side validation and authorization checks are not optional if other people will use the app. If Bolt generates a Supabase integration, read the policies it created instead of assuming they are correct.",
+        "Keep two sets of credentials: test keys for the prototype and live keys for the deployment. Store secrets in the platform's environment settings, never in the prompt or a committed file. If the app sends email or charges cards, use sandbox modes until you have tested the failure paths. A prototype that can send real emails to real addresses is no longer a prototype; it is an incident waiting to happen."
+      ],
+      "bullets": [
+        "Assume every browser-exposed key is public.",
+        "Read generated database policies line by line.",
+        "Validate input on the server, not just in the form.",
+        "Use sandbox keys for email and payments.",
+        "Rotate anything that leaked into a chat or a commit."
+      ]
+    },
+    {
+      "id": "export-and-deploy",
+      "heading": "Export and Deploy: Get the Code Out",
+      "paragraphs": [
+        "Bolt can export to GitHub and deploy through Netlify, and you should do one of them early. The browser runtime is convenient, but you do not want your only copy of the source in a tab that might be cleared. Push to a repository, clone it locally, and confirm that `npm install && npm run dev` works outside Bolt. That check catches hidden assumptions about the runtime.",
+        "For a public prototype, a static or serverless deployment is usually enough. Configure environment variables in the hosting dashboard, set the build command and output directory, and test the deployed URL on a phone. If the app has a backend, check that the database connection works from the deployment region and that CORS is not silently broken. The prototype is done when the deployed version behaves like the preview, not when the preview looks good."
+      ],
+      "table": {
+        "headers": ["Destination", "Best for", "Check before you ship"],
+        "rows": [
+          ["GitHub export", "Keeping the code, local development", "Dependencies install outside Bolt"],
+          ["Netlify deploy", "Static sites and simple serverless apps", "Build command, env vars, redirects"],
+          ["Local export", "Handing off to a developer", "README with setup steps"]
+        ]
+      }
+    },
+    {
+      "id": "pricing-and-limits",
+      "heading": "Tokens, Browser Limits and Who Should Skip It",
+      "paragraphs": [
+        "Bolt uses token-based pricing with a free daily allowance and paid plans, and long conversations with large files consume tokens quickly. The cheapest habit is a fresh, focused chat per feature instead of one marathon thread that carries every mistake forward. Check the current plans before committing; token allowances and model choices change frequently.",
+        "Skip Bolt if you need to run heavy native dependencies, a large monorepo, or a backend that cannot live in a browser-friendly runtime. It is also the wrong tool for regulated workloads without a serious review, and for anyone who will not read the generated code. It is very good at what it is: a fast, low-friction way to turn a spec into a working front end you can export and finish elsewhere."
+      ]
+    },
+    {
+      "id": "mistakes",
+      "heading": "The Mistakes That Waste a Prototype",
+      "paragraphs": [
+        "The classic failure is scope inflation: the first prompt asks for a marketplace with payments, chat and admin, and three hours later nothing works. The second is accepting a UI that renders but does not persist, because the agent tested the happy path with seeded data. The third is ignoring the terminal until the app is too broken to debug.",
+        "Treat the prototype like a demo you will have to defend. Click every button, refresh every page, submit every form empty, and delete something. If it survives that, export it. If it does not, fix the smallest failing thing before adding anything new."
+      ],
+      "bullets": [
+        "One giant prompt instead of incremental scopes.",
+        "No GitHub export until the end.",
+        "Ignoring build warnings that become runtime errors.",
+        "Letting the agent rewrite files outside the task.",
+        "Confusing a rendered page with a working feature."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is Bolt.new?",
+      "answer": "Bolt.new is an AI-powered web development environment from StackBlitz. It runs a Node.js project in the browser using WebContainers and lets an agent scaffold, run and edit a full-stack prototype from a prompt."
+    },
+    {
+      "question": "Can Bolt.new build a full-stack app?",
+      "answer": "Yes for prototypes: front end, server routes and integrations with services such as Supabase are all possible. Production concerns like auth hardening, backups and payments still need deliberate review."
+    },
+    {
+      "question": "Is Bolt.new free?",
+      "answer": "There is a free tier with a daily token allowance, and paid plans with more tokens. Token pricing changes, so check the official pricing page before starting a long build."
+    },
+    {
+      "question": "Can I export code from Bolt.new?",
+      "answer": "Yes. You can export to GitHub, download the project, or deploy through Netlify. Exporting early is the safest habit."
+    },
+    {
+      "question": "Does Bolt.new work offline?",
+      "answer": "No. It runs in the browser and needs connectivity to the service and for package installs, even though the runtime itself is local to the tab."
+    }
+  ],
+  "references": [
+    { "title": "Bolt", "url": "https://bolt.new/", "publisher": "StackBlitz" },
+    { "title": "Bolt Support and Documentation", "url": "https://support.bolt.new/", "publisher": "StackBlitz" },
+    { "title": "WebContainers", "url": "https://webcontainers.io/", "publisher": "StackBlitz" },
+    { "title": "StackBlitz Developer Documentation", "url": "https://developer.stackblitz.com/", "publisher": "StackBlitz" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

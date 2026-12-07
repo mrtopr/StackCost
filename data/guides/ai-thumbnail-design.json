@@ -1,0 +1,199 @@
+{
+  "id": "guide-ai-thumbnail-design",
+  "slug": "ai-thumbnail-design",
+  "title": "AI Thumbnail Design That Gets Clicks",
+  "excerpt": "Composition rules, AI prompting for usable assets, mobile legibility checks, A/B testing and the ethics of faces and claims in thumbnails.",
+  "category": "Tech Guide",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-07-06T09:00:00.000Z",
+  "updatedAt": "2026-07-06T09:00:00.000Z",
+  "readingTimeMin": 9,
+  "coverImage": "/images/blog/guide-ai-thumbnail-design.svg",
+  "coverAlt": "Thumbnail design cover: three layered thumbnail frames with a face and bold text",
+  "keywords": [
+    "AI thumbnail design",
+    "YouTube thumbnail",
+    "thumbnail A/B testing",
+    "Midjourney thumbnail",
+    "click-through rate"
+  ],
+  "highlights": [
+    "A thumbnail has one job at one size: at 320 pixels wide on a phone, one face, one idea and three to five words beat a busy collage.",
+    "YouTube's recommended upload is 1280×720 (16:9), under the 2 MB limit, with the key subject inside the center-safe area because players crop edges.",
+    "Use AI for backgrounds, textures, expressions and variations, then composite text and real faces in a normal editor; generated text is still the weakest link.",
+    "Test one variable at a time with thousands of impressions per variant before believing a CTR difference; small samples are mostly noise.",
+    "Never fake a face, an outcome or a number in the thumbnail; misleading visuals raise complaints, hurt retention and can violate platform policy."
+  ],
+  "bodyParagraphs": [
+    "Thumbnails are the packaging of a video, and packaging decides whether the product is even considered. A great video with a muddy thumbnail loses to a mediocre video with a clear one. AI helps you produce more options, better backgrounds and faster iterations, but it does not replace the design judgment that earns a click.",
+    "This guide covers what makes a thumbnail work, the technical specs, a three-layer composition method, prompting for usable assets, an A/B testing loop, and the ethical lines around faces and claims. It applies to YouTube, course covers, podcast art and blog featured images."
+  ],
+  "sections": [
+    {
+      "id": "what-works",
+      "heading": "What Actually Drives Clicks",
+      "paragraphs": [
+        "Clicks come from a gap between what the viewer knows and what they want to know. The thumbnail creates curiosity, the title confirms it, and together they promise a specific payoff. Contrast, a clear subject, emotion and stakes do the heavy lifting.",
+        "Small things matter at feed size: a face with an obvious emotion, a before/after split, a red circle or arrow used sparingly, one number. Too many elements read as noise. The best thumbnails survive squinting and a one-second glance.",
+        "Think in terms of a promise and a gap. The promise is the payoff the video delivers, and the gap is the question the viewer cannot answer without clicking. A thumbnail that shows the whole answer kills the gap; one that hides the subject creates confusion rather than curiosity. Show enough to be understood, hide enough to be interesting."
+      ],
+      "bullets": [
+        "One focal point: the eye should land in one place.",
+        "Contrast in value and color, not just saturation.",
+        "Text readable at 320 px wide, with three to five words.",
+        "Curiosity without confusion: the viewer should know what they get.",
+        "Consistency across a series so viewers recognize the channel.",
+        "Honesty: the video must deliver what the thumbnail promises."
+      ]
+    },
+    {
+      "id": "specs",
+      "heading": "The Specs That Matter",
+      "paragraphs": [
+        "YouTube recommends 1280×720, a minimum width of 640, a 16:9 aspect ratio, under 2 MB, and JPG, PNG or GIF. But the real spec is mobile: most impressions happen small, so design at 320×180 and scale up, not the other way around.",
+        "Respect safe areas. The duration badge sits bottom-right, and players may crop edges, so keep critical elements away from the corners. Check the thumbnail in both dark and light feeds, and compress after adding text, not before."
+      ],
+      "bullets": [
+        "1280×720, 16:9, under 2 MB.",
+        "Text height at least 40 px at full size.",
+        "Contrast ratio around 4.5:1 for text against its background.",
+        "Preview at 320 px wide before you approve it.",
+        "Keep the face and key object out of the outer 10% margins."
+      ]
+    },
+    {
+      "id": "composition",
+      "heading": "Composition: Three Layers, One Focal Point",
+      "paragraphs": [
+        "Build in layers: background for scene and context, subject for face, object or product, foreground for text, arrows and framing. Each layer has one job, and the focal point gets the highest contrast and the most space.",
+        "Text rules: three to five words, heavy sans-serif, thick stroke or drop shadow, never over a busy area. Use one accent color. Faces should look at the text or the subject, not out of the frame.",
+        "Color: pick a two-color scheme plus neutrals. Warm colors advance, cool colors recede. Test in grayscale; if it still reads, the value structure works.",
+        "Give the subject room. A face pressed against the edge feels uncomfortable, and text crammed into the last corner disappears on mobile. Use generous margins, then check that the composition still feels full at small size rather than empty."
+      ]
+    },
+    {
+      "id": "prompting",
+      "heading": "Prompting AI for Usable Thumbnail Assets",
+      "paragraphs": [
+        "Generate assets, not finished thumbnails. Ask for a background, an expression, a texture, a prop or a color variant with no text, then composite. Image models still garble text and struggle with consistent faces across generations.",
+        "Keep a seed or reference image for series consistency. Upscale and clean artifacts before compositing, and check hands, eyes, teeth and text-like shapes; those are the tells that make an image feel fake.",
+        "Batch your generation. Produce ten backgrounds or expressions in one sitting, pick two, and spend the saved time on typography and contrast. The bottleneck in thumbnail work is selection, not generation, so more options only help if you delete aggressively."
+      ],
+      "code": {
+        "language": "text",
+        "filename": "thumbnail-prompt.txt",
+        "snippet": "[Subject + emotion] + [shot size] + [lighting] + [background]\n+ [style] + [aspect ratio] + [negative space for text]\n\nExample: close-up of a surprised software developer, warm rim light,\ndark office background, left third empty for text, 16:9, photorealistic\nNegative: text, watermark, extra fingers, busy background"
+      }
+    },
+    {
+      "id": "workflow",
+      "heading": "The Thumbnail Iteration Loop",
+      "paragraphs": [
+        "Treat each thumbnail as a hypothesis. The loop below keeps you from polishing a dud: check legibility before testing, and go back to new concepts when a test loses rather than tweaking the same weak idea forever.",
+        "Test one variable at a time: face versus no face, four words versus six, red versus blue. If the platform offers thumbnail testing, use it; otherwise rotate manually across comparable videos, which is noisy, so stay humble about conclusions."
+      ],
+      "diagram": {
+        "title": "From brief to tested thumbnail",
+        "caption": "Legibility is a gate, not an afterthought. The analyze step either ships the winner or sends you back to new concepts, not endless tweaks.",
+        "nodes": [
+          { "id": "brief", "label": "Title, audience and promise", "kind": "start" },
+          { "id": "concepts", "label": "Sketch three concepts", "detail": "different angles, not colors", "kind": "step" },
+          { "id": "generate", "label": "Generate and composite", "detail": "AI assets + real text", "kind": "step" },
+          { "id": "legibility", "label": "Readable at 320 px?", "kind": "decision" },
+          { "id": "test", "label": "A/B test variants", "detail": "one variable at a time", "kind": "step" },
+          { "id": "analyze", "label": "CTR lift significant?", "kind": "decision" },
+          { "id": "ship", "label": "Ship the winner", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "brief", "to": "concepts" },
+          { "from": "concepts", "to": "generate" },
+          { "from": "generate", "to": "legibility" },
+          { "from": "legibility", "to": "test", "label": "yes" },
+          { "from": "legibility", "to": "generate", "label": "no, simplify" },
+          { "from": "test", "to": "analyze" },
+          { "from": "analyze", "to": "ship", "label": "yes" },
+          { "from": "analyze", "to": "concepts", "label": "no, new hypothesis" }
+        ]
+      }
+    },
+    {
+      "id": "testing",
+      "heading": "A/B Testing and Reading the Numbers",
+      "paragraphs": [
+        "CTR equals clicks divided by impressions. It depends on impression source, audience, title and season. A 2.0% versus 2.2% difference on five thousand impressions is noise. Wait for thousands of impressions per variant and compare within the same traffic source.",
+        "Watch retention after the click too. A thumbnail that overpromises gets clicks and kills watch time, which the recommendation system notices. Optimize for clicks that stay, not clicks alone.",
+        "Log every test in a sheet: date, title, variant, impressions, CTR, average view duration. After twenty tests you will see patterns that no single result could show.",
+        "Remember the confounders. A new video gets pushed to subscribers first, so its thumbnail test runs on a friendlier audience than an old one. Holiday weeks, upload timing and title changes all move CTR. When in doubt, rerun the winning variant on a second video before you standardize it."
+      ],
+      "bullets": [
+        "Minimum of a few thousand impressions per variant.",
+        "One variable per test.",
+        "Same title, audience and time window where possible.",
+        "Run for at least seven days before judging.",
+        "Record the result even when it loses."
+      ]
+    },
+    {
+      "id": "ethics",
+      "heading": "Faces, Claims and the Lines to Keep",
+      "paragraphs": [
+        "Do not generate a real person's likeness without consent, do not fake outcomes such as a screenshot of earnings, and do not promise what the video does not deliver. Clickbait that breaks trust costs more than it earns, and platform policies increasingly penalize misleading metadata.",
+        "If you use AI faces as characters, make them clearly stylized or disclose it. For client work, check their brand and legal rules, and get model releases for real people and property."
+      ],
+      "bullets": [
+        "No impersonation of a creator, celebrity or expert.",
+        "No fake numbers, dashboards or before/after results.",
+        "Disclose synthetic imagery when the platform or client requires it.",
+        "Keep the source files and prompts for client approval."
+      ]
+    },
+    {
+      "id": "mistakes",
+      "heading": "Mistakes and a Final Checklist",
+      "paragraphs": [
+        "The most common mistakes are too much text, low contrast, repeating the title verbatim, ignoring mobile, and changing five things between variants so the test teaches nothing. Another is divorcing the thumbnail from the video: the click arrives, the viewer leaves, and the next video gets fewer impressions.",
+        "Before publishing, shrink it to 320 px, squint, and ask a stranger what the video is about. If they cannot answer in one second, simplify."
+      ],
+      "bullets": [
+        "One idea, one face, three to five words.",
+        "Readable in grayscale and at mobile size.",
+        "Title and thumbnail complement instead of repeating.",
+        "Consistent series style, distinct episode hook.",
+        "Honest promise that the video keeps."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What size should a YouTube thumbnail be?",
+      "answer": "1280×720 pixels at a 16:9 ratio, minimum 640 pixels wide, under 2 MB, in JPG, PNG or GIF. Design for the small mobile preview and keep important elements away from the edges and the duration badge."
+    },
+    {
+      "question": "Can I make thumbnails entirely with AI?",
+      "answer": "Mostly no. AI is great for backgrounds, textures, expressions and variations, but text rendering and consistent faces are still unreliable. Generate assets, then composite the text and the real face in an editor such as Photoshop, Photopea or Canva."
+    },
+    {
+      "question": "How many thumbnail variants should I test?",
+      "answer": "Two or three at most, with one variable changed. More variants split your impressions and make each result weaker. If a concept is clearly bad at the legibility check, replace it before testing rather than spending impressions on it."
+    },
+    {
+      "question": "Is using AI faces on thumbnails allowed?",
+      "answer": "It depends on the platform and the use. Never impersonate a real person, always disclose synthetic imagery where required, and check the platform's policy. Stylized AI characters are usually safer than photoreal fake humans."
+    },
+    {
+      "question": "Which tools should I use?",
+      "answer": "Any image model for assets, plus a normal editor for compositing, type and export. The tool matters less than the workflow: brief, generate, composite, check at mobile size, test, and log the result."
+    }
+  ],
+  "references": [
+    { "title": "YouTube Help", "url": "https://support.google.com/youtube", "publisher": "YouTube" },
+    { "title": "Canva Design School", "url": "https://www.canva.com/designschool/", "publisher": "Canva" },
+    { "title": "Midjourney Documentation", "url": "https://docs.midjourney.com/", "publisher": "Midjourney" },
+    { "title": "Adobe Help Center", "url": "https://helpx.adobe.com/", "publisher": "Adobe" }
+  ],
+  "relatedLinks": [
+    { "label": "More AI Creative Guides", "href": "/blog" },
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" }
+  ]
+}

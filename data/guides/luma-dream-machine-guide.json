@@ -1,0 +1,185 @@
+{
+  "id": "guide-luma-dream-machine-guide",
+  "slug": "luma-dream-machine-guide",
+  "title": "How to Use Luma Dream Machine and Ray",
+  "excerpt": "A practical guide to Luma Dream Machine and the Ray video model: keyframes, camera concepts, extend and loop, reframe and modify, plus the workflow and budget rules that keep a short sequence coherent.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-10-25T09:00:00.000Z",
+  "updatedAt": "2026-10-25T09:00:00.000Z",
+  "readingTimeMin": 11,
+  "coverImage": "/images/blog/guide-luma-dream-machine-guide.svg",
+  "coverAlt": "Luma Dream Machine cover showing keyframes connected by camera moves into a looped sequence",
+  "keywords": [
+    "Luma Dream Machine",
+    "Luma Ray tutorial",
+    "AI video generation",
+    "keyframes",
+    "camera concepts"
+  ],
+  "highlights": [
+    "Dream Machine is a small studio around the Ray model: keyframes, camera concepts, extend, loop, reframe, modify and upscale matter as much as the prompt.",
+    "Start from a strong frame whenever composition matters; text-to-video is for exploration, image-to-video is for control.",
+    "Camera concepts are presets for motion language: choose one move that serves the story instead of stacking several.",
+    "Loop is for backgrounds and transitions, not for narrative action; a visible seam reads as a gif.",
+    "Use the API when you need repeatable parameters and batch runs, and the web app when you need to judge takes quickly."
+  ],
+  "bodyParagraphs": [
+    "Luma Dream Machine is Luma's video creation surface, built around the Ray family of video models. Ray handles text-to-video and image-to-video generation, while Dream Machine wraps it in the tools that make a sequence usable: keyframes, camera presets, extension, looping, reframing, video modification, upscaling and audio. The web app is for directing and judging; the API is for repetition and integration.",
+    "This guide is a working method rather than a feature tour. We will look at what each part is actually for, how to plan a short sequence, how to use keyframes and camera concepts without fighting the model, and where the limits still bite. Model names, durations and prices change frequently, so check the official Luma site and API docs for the current lineup before you budget a project."
+  ],
+  "sections": [
+    {
+      "id": "what-dream-machine-is",
+      "heading": "What Dream Machine Is (and What Ray Does)",
+      "paragraphs": [
+        "Ray is the video model: you give it a prompt, optionally an image or a pair of keyframes, and it produces a short clip with motion, camera behavior and a look. Dream Machine is the product around it: a place to generate, compare, extend, edit and export. The distinction matters because most complaints about 'the model' are really complaints about an unplanned sequence, and most improvements come from the product tools rather than a new model version.",
+        "The model is particularly good at natural camera motion, atmospheric scenes, product beauty shots and image-to-video animation. It is less reliable on complex human interaction, readable text, exact choreography and long continuous shots. Think of it as a very good second-unit camera crew: give it a clear frame and a clear movement, and it will deliver something usable; give it a screenplay and it will improvise.",
+        "Luma also ships image models such as Photon, which matter here because a still-first workflow is often the highest-control path through Dream Machine. Generate or import the frame, fix it, then animate."
+      ]
+    },
+    {
+      "id": "setup",
+      "heading": "Setup: Web App, API and a Project Folder",
+      "paragraphs": [
+        "Sign in at lumalabs.ai and open Dream Machine. Decide the aspect ratio and target duration before generating, and keep a project folder with your reference images, prompts and kept takes. The web app is fast for iteration; the API at docs.lumalabs.ai is better when you want to script a batch, reproduce a setting or build Luma into a product. Both share the same mental model: a generation request, a job, and an output you review.",
+        "If you are using the API, start with the video generation guide and the Python or JavaScript SDK rather than raw HTTP. Store the generation ID with every output so you can retrieve, upscale or modify it later. If you are using the app, name your takes and delete the obvious rejects as you go; a clean board is a creative tool.",
+        "There is no local GPU requirement. The constraints are credits, rate limits and your own review bandwidth."
+      ],
+      "bullets": [
+        "Set ratio and duration first.",
+        "Upload references before the first generation.",
+        "Keep generation IDs or take names for anything you might revisit.",
+        "Separate exploration boards from the client-facing sequence.",
+        "Check the current credit cost before a long batch."
+      ]
+    },
+    {
+      "id": "workflow",
+      "heading": "The Dream Machine Workflow",
+      "paragraphs": [
+        "The loop is simple, but the order matters: frame, motion, review, refine. Starting with a frame reduces the number of variables the model has to invent. Adding motion one instruction at a time tells you what actually changed. Reviewing at playback speed catches the artifacts that a paused frame hides.",
+        "When a take is close, refine rather than reroll: extend it, reframe it, modify the style, or upscale it. When it is fundamentally wrong, go back to the frame. The expensive mistake is treating every problem as a prompt problem."
+      ],
+      "diagram": {
+        "title": "Dream Machine shot loop",
+        "caption": "Refine is a branch, not a badge of honor: if the frame is wrong, no amount of extension will fix it.",
+        "nodes": [
+          { "id": "brief", "label": "Write the shot brief", "detail": "purpose · duration · ratio", "kind": "start" },
+          { "id": "frame", "label": "Create or choose a frame", "detail": "composition · subject · light", "kind": "step" },
+          { "id": "prompt", "label": "Describe motion and camera", "detail": "one action · one move", "kind": "step" },
+          { "id": "generate", "label": "Generate takes", "detail": "vary one element", "kind": "step" },
+          { "id": "review", "label": "Review at full speed", "detail": "artifacts · continuity · intent", "kind": "decision" },
+          { "id": "refine", "label": "Refine with product tools", "detail": "extend · loop · reframe · modify", "kind": "step" },
+          { "id": "finish", "label": "Upscale and assemble", "detail": "trim · grade · sound", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "brief", "to": "frame" },
+          { "from": "frame", "to": "prompt" },
+          { "from": "prompt", "to": "generate" },
+          { "from": "generate", "to": "review" },
+          { "from": "review", "to": "refine", "label": "close" },
+          { "from": "review", "to": "frame", "label": "wrong composition" },
+          { "from": "review", "to": "prompt", "label": "wrong motion" },
+          { "from": "refine", "to": "finish" }
+        ]
+      }
+    },
+    {
+      "id": "keyframes-camera",
+      "heading": "Keyframes and Camera Concepts",
+      "paragraphs": [
+        "Keyframes are the most control you get for the least complexity. A start frame fixes where the shot begins; an end frame fixes where it must land. Use both when the shot has to match a cut or complete a transition, and use a start frame alone when you only need to steer the opening. The model interpolates the rest, so the two frames should be plausibly related: same subject, same light, a believable change in position.",
+        "Camera concepts translate director language into presets: dolly in, dolly out, pan, orbit, crane, handheld and similar moves. They are best treated as vocabulary, not as a checklist. One move per shot, chosen for its narrative job, is almost always stronger than a compound move. If you need a push-in and a reveal, that is probably two shots.",
+        "The combination to avoid is a strong subject action plus a strong camera move plus a busy background. The model has a finite attention budget; spend it on the thing the viewer should watch."
+      ],
+      "callout": "If you cannot describe the camera move in four words, it is too complicated for a five-second shot."
+    },
+    {
+      "id": "extend-loop-modify",
+      "heading": "Extend, Loop, Reframe and Modify",
+      "paragraphs": [
+        "Extend continues a clip from where it ended. It works best when the action is mid-motion and the last frame is a plausible starting point; it works worst when the shot has already resolved. Keep the prompt for the extension about the next beat, not a repeat of the first: 'she keeps walking toward the door as the camera follows' rather than 'same scene, continue'.",
+        "Loop turns a clip into a cycle, which is ideal for background textures, ambient scenes and transitions. It is not a narrative tool: a looping character action reads as a gif. Reframe changes aspect ratio or composition after the fact, useful when a shot must fit a second placement; upscale is for delivery quality, not for fixing a soft concept.",
+        "Modify video is the sleeper feature: style transfer and prompt-based editing let you restyle a clip, change the weather, adjust the grade or remove a distraction without regenerating the motion. Use it to unify a sequence that was generated across different sessions, and resist using it to rescue a shot whose motion is wrong."
+      ]
+    },
+    {
+      "id": "walkthrough",
+      "heading": "A 10-Second Product Loop Walkthrough",
+      "paragraphs": [
+        "Brief: a 10-second seamless loop of a fictional glass bottle for a landing page. The bottle sits on a stone plinth, light moves slowly across the glass, and the camera orbits a few degrees. The loop must be invisible because the video will autoplay behind text.",
+        "I start with a product still, fix the label and the highlight in an image editor, then animate with a slow orbit camera concept and a prompt that describes only the light and the rotation. Three takes; keep the one where the label does not mutate. Then I use loop, trim to the exact cycle, and check the seam by playing it ten times in a row. Finally I reframe to the two placements, upscale the hero version, and export a muted file plus a version with a soft ambient track.",
+        "The total is a handful of generations and one editing pass. The loop quality comes from the seam check, not from a magic prompt."
+      ],
+      "table": {
+        "headers": ["Stage", "Tool", "Output", "Check"],
+        "rows": [
+          ["Frame", "Image model or editor", "Clean product still", "Label and highlight correct"],
+          ["Motion", "Ray image-to-video", "Slow orbit, light drift", "Glass reads as glass"],
+          ["Loop", "Loop tool", "Seamless cycle", "No visible jump after 10 plays"],
+          ["Placement", "Reframe", "16:9 and 9:16", "Subject stays in safe area"],
+          ["Delivery", "Upscale + editor", "Final MP4 with audio", "Text remains readable over it"]
+        ]
+      }
+    },
+    {
+      "id": "limits-mistakes",
+      "heading": "Pricing, Limits and the Mistakes That Show",
+      "paragraphs": [
+        "Dream Machine is credit-based, and the API is usage-based with rate limits and tiered access. Costs differ by model, duration, resolution and extras such as upscaling or audio, so the only reliable budget is your own measured cost per finished second. Generate one representative shot, count the credits, and multiply by your take ratio. Check the official pricing and API docs for current numbers.",
+        "The recurring mistakes are familiar: no frame, too many camera moves, extending a resolved shot, looping narrative action, reframing after the edit is locked, and judging a clip frame-by-frame instead of at speed. The meta-mistake is treating Dream Machine as a single model. It is a set of tools, and the sequence is the deliverable."
+      ],
+      "table": {
+        "headers": ["Need", "Dream Machine fit", "Alternative"],
+        "rows": [
+          ["Atmospheric b-roll", "Strong", "Ray text-to-video"],
+          ["Product beauty loop", "Strong", "Ray plus loop and reframe"],
+          ["Dialogue-heavy scene", "Limited", "Runway Act-Two or live footage"],
+          ["Exact UI demo", "Weak", "Screen capture"],
+          ["Batch generation", "Strong", "Luma API"]
+        ]
+      },
+      "bullets": [
+        "Do not extend a shot that already ended.",
+        "Do not loop an action that tells a story.",
+        "Do not stack camera concepts.",
+        "Do not upscale before you have chosen the take.",
+        "Do not skip the seam check on a loop."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is Luma Dream Machine free?",
+      "answer": "Dream Machine has limited free credits and paid plans that increase allowance and features. Costs vary by model and duration, so check the official Luma pricing page for the current tiers."
+    },
+    {
+      "question": "What is the difference between Dream Machine and Ray?",
+      "answer": "Ray is the video model that generates the clips. Dream Machine is the product around it: the web app and tools for keyframes, camera concepts, extend, loop, reframe, modify and upscale, plus the API for developers."
+    },
+    {
+      "question": "How long can a Luma clip be?",
+      "answer": "Base generations are short, and you can extend them in increments. For longer sequences, generate shots separately and assemble them, or extend only when the action is mid-motion."
+    },
+    {
+      "question": "Can I use Dream Machine outputs commercially?",
+      "answer": "Commercial rights depend on your plan and Luma's current terms, and uploaded source material must be yours to use. Read the terms for your account and region before publishing."
+    },
+    {
+      "question": "Does Dream Machine have an API?",
+      "answer": "Yes. The Dream Machine API at docs.lumalabs.ai covers video and image generation, reframe, modify video, upscale, audio and credits, with Python and JavaScript SDKs."
+    }
+  ],
+  "references": [
+    { "title": "Luma AI", "url": "https://lumalabs.ai/", "publisher": "Luma AI" },
+    { "title": "Dream Machine", "url": "https://lumalabs.ai/dream-machine", "publisher": "Luma AI" },
+    { "title": "Luma API Documentation", "url": "https://docs.lumalabs.ai/", "publisher": "Luma AI" },
+    { "title": "Video Generation Guide", "url": "https://docs.lumalabs.ai/docs/video-generation", "publisher": "Luma AI" }
+  ],
+  "relatedLinks": [
+    { "label": "More AI Tool Guides", "href": "/blog" },
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" }
+  ]
+}

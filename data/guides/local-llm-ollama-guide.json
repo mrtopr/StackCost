@@ -1,0 +1,205 @@
+{
+  "id": "guide-local-llm-ollama-guide",
+  "slug": "local-llm-ollama-guide",
+  "title": "How to Run Local LLMs with Ollama",
+  "excerpt": "Run open models on your own machine: install Ollama, size quantized models to your hardware, call the local API, and know when local beats cloud.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-07-02T09:00:00.000Z",
+  "updatedAt": "2026-07-02T09:00:00.000Z",
+  "readingTimeMin": 10,
+  "coverImage": "/images/blog/guide-local-llm-ollama-guide.svg",
+  "coverAlt": "Ollama local inference cover: terminal, model weights and a laptop GPU",
+  "keywords": [
+    "Ollama",
+    "run LLM locally",
+    "local language model",
+    "Ollama API",
+    "LLM quantization"
+  ],
+  "highlights": [
+    "Ollama bundles model weights, a runner and a local HTTP API, so `ollama run` works on a laptop without a Python environment or CUDA setup.",
+    "Memory, not CPU speed, decides what you can run: a 7B model at Q4 needs roughly 5 GB for weights plus KV cache, while a 70B model needs 40 GB or more.",
+    "Quantization trades quality for size; Q4_K_M is the usual sweet spot, and going below Q3 is rarely worth the degradation.",
+    "The server on port 11434 exposes chat, embedding and model-management endpoints, plus an OpenAI-compatible surface at /v1 so existing SDK code often works unchanged.",
+    "Local models are the right call for private documents, offline work and zero-marginal-cost batch jobs; hosted models still win on hard reasoning and very long context."
+  ],
+  "bodyParagraphs": [
+    "Ollama is a local model runtime: it downloads open-weight models, manages their files, runs them on your CPU or GPU, and exposes an HTTP API on port 11434. You get a chat REPL with one command and a programmable endpoint without a Python environment, which is why it has become the default on-ramp for running LLMs on a laptop.",
+    "This guide covers installation, picking models that fit your hardware, quantization, the API, a small private Q&A project, and the privacy and licensing details people skip. It ends with the honest comparison: when a local model is genuinely better than calling a hosted one, and when it is just a hobby."
+  ],
+  "sections": [
+    {
+      "id": "what-ollama-is",
+      "heading": "What Ollama Actually Runs (and What It Hides)",
+      "paragraphs": [
+        "Ollama is not a model and not a training framework. It is a runtime plus a model registry: weights and metadata are stored as manifests and layers, a runner process loads them into memory, and a server keeps models warm between requests. You interact through the CLI, the REST API, or client libraries that wrap it.",
+        "The abstraction is deliberately boring, and that is the point. `ollama pull` fetches a quantized artifact, `ollama run` starts a chat, and `ollama serve` exposes the API. You can also import your own GGUF file with a Modelfile, which is how you run a fine-tune or a model that is not in the registry.",
+        "What it hides is the hard part: tensor placement between GPU and CPU, context allocation and batching. That convenience is why you should still learn the memory math below. When a model spills out of VRAM into system RAM, Ollama will happily run it at a fraction of the speed."
+      ]
+    },
+    {
+      "id": "install",
+      "heading": "Install and Verify in Five Minutes",
+      "paragraphs": [
+        "On macOS and Windows, download the installer from the official site and run it; the app starts a background server. On Linux, the install script sets up a systemd service. Verify the CLI and the server before pulling anything large."
+      ],
+      "code": {
+        "language": "bash",
+        "snippet": "# macOS / Windows: install from https://ollama.com/download, then\nollama --version\n\n# Linux\ncurl -fsSL https://ollama.com/install.sh | sh\n\n# Confirm the server is up (default port 11434)\ncurl http://localhost:11434/api/tags"
+      },
+      "bullets": [
+        "If the server is not running, start it with `ollama serve`.",
+        "Check `ollama ps` while a model generates to see whether it is on GPU or CPU.",
+        "Models are large; keep the models directory on a fast disk or relocate it with OLLAMA_MODELS.",
+        "By default the server binds to localhost. Only set OLLAMA_HOST to 0.0.0.0 if you understand who can reach it."
+      ],
+      "callout": "A model that loads but generates at two tokens per second is usually a placement problem, not a model problem. Check `ollama ps` before blaming the weights."
+    },
+    {
+      "id": "models-and-quantization",
+      "heading": "Models, Tags and Quantization",
+      "paragraphs": [
+        "A model name in Ollama is a tag: family plus size plus quantization, such as `qwen2.5:7b` or `llama3.2:3b`. Larger tags are not automatically better for your task; a 3B model that fits comfortably in VRAM can beat a 13B model that spills into system RAM.",
+        "Quantization compresses weights to fewer bits. Q4_K_M is the usual default: about four and a half bits per weight with decent quality retention. Q5 and Q8 are closer to the original at larger sizes; Q2 and Q3 fit more but degrade reasoning and instruction-following noticeably. For embeddings and code, prefer higher precision."
+      ],
+      "table": {
+        "headers": ["Model size", "Weights at Q4 (approx.)", "Practical RAM/VRAM", "What to expect"],
+        "rows": [
+          ["1-3B", "1-2 GB", "4 GB", "Fast on CPU; classification, summaries, autocomplete"],
+          ["7-9B", "4-6 GB", "8-10 GB", "The laptop sweet spot; usable chat and basic coding"],
+          ["13-14B", "8-9 GB", "12-16 GB", "Better reasoning; wants a GPU or Apple Silicon"],
+          ["30-34B", "18-20 GB", "24-32 GB", "Strong general use; workstation or large unified memory"],
+          ["70B+", "40-45 GB", "48-64 GB+", "Server-class; slow on CPU"]
+        ]
+      }
+    },
+    {
+      "id": "api",
+      "heading": "The Local API: Chat, Streaming and Embeddings",
+      "paragraphs": [
+        "Ollama listens on http://localhost:11434. The native API has `/api/generate`, `/api/chat`, `/api/embed` and model-management endpoints; responses stream newline-delimited JSON by default. There is also an OpenAI-compatible endpoint under `/v1`, so many SDKs work by changing only the base URL.",
+        "For app code, the official JavaScript and Python libraries wrap these endpoints. Set `stream: false` for simple request/response, or consume the stream when you want tokens to appear as they are generated. Keep the model name in configuration, not hard-coded, because you will swap it."
+      ],
+      "code": {
+        "language": "bash",
+        "snippet": "curl http://localhost:11434/api/chat -d '{\n  \"model\": \"qwen2.5:7b\",\n  \"messages\": [\n    { \"role\": \"system\", \"content\": \"Answer in one short paragraph.\" },\n    { \"role\": \"user\", \"content\": \"Explain KV cache in two sentences.\" }\n  ],\n  \"stream\": false\n}'"
+      }
+    },
+    {
+      "id": "workflow",
+      "heading": "A Real Workflow: Private Document Q&A",
+      "paragraphs": [
+        "A useful first project is private Q&A over your own notes: embed chunks locally, store the vectors, retrieve the top matches, and ask the chat model to answer with citations. Nothing leaves the machine, which is the entire point.",
+        "The flow below is deliberately small. The decision point is whether the answer is grounded in the retrieved chunks. If it is not, the system should say it does not know rather than invent something.",
+        "Use an embedding model such as `nomic-embed-text`, chunk around 500 to 1,000 tokens with overlap, and store the source path with each chunk so citations are possible. Evaluate with twenty real questions before you trust it."
+      ],
+      "diagram": {
+        "title": "Local document Q&A loop",
+        "caption": "Ingestion and querying are separate paths that meet at retrieval. The grounding check is what keeps a small local model from confidently making things up.",
+        "nodes": [
+          { "id": "ingest", "label": "Ingest documents", "kind": "start" },
+          { "id": "chunk", "label": "Chunk and embed", "detail": "local embedding model", "kind": "step" },
+          { "id": "store", "label": "Store vectors", "detail": "with source paths", "kind": "step" },
+          { "id": "ask", "label": "User asks a question", "kind": "start" },
+          { "id": "retrieve", "label": "Retrieve top-k chunks", "kind": "step" },
+          { "id": "generate", "label": "Generate with citations", "kind": "step" },
+          { "id": "check", "label": "Grounded in the chunks?", "kind": "decision" },
+          { "id": "answer", "label": "Answer with sources", "kind": "end" },
+          { "id": "refuse", "label": "Say I do not know", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "ingest", "to": "chunk" },
+          { "from": "chunk", "to": "store" },
+          { "from": "ask", "to": "retrieve" },
+          { "from": "store", "to": "retrieve" },
+          { "from": "retrieve", "to": "generate" },
+          { "from": "generate", "to": "check" },
+          { "from": "check", "to": "answer", "label": "yes" },
+          { "from": "check", "to": "refuse", "label": "no" }
+        ]
+      }
+    },
+    {
+      "id": "hardware",
+      "heading": "Hardware, Speed and Expectations",
+      "paragraphs": [
+        "GPU matters more than CPU for generation. Apple Silicon uses unified memory and is surprisingly capable; an NVIDIA GPU with enough VRAM is faster; CPU-only works for small models but feels slow above 7B. Prompt processing is compute-bound while token generation is memory-bandwidth-bound, which is why a larger context window slows everything down.",
+        "Set expectations in tokens per second: twenty or more feels conversational, five to ten is usable for batch work, and below five is painful. Measure with `ollama run --verbose` and record your own numbers, because forum benchmarks rarely match your laptop."
+      ],
+      "bullets": [
+        "Close GPU-hungry apps such as browsers with many tabs and games.",
+        "Run one model at a time on a small GPU.",
+        "Reduce context length before you reduce quantization.",
+        "Use `ollama ps` to confirm whether the model is 100% GPU."
+      ]
+    },
+    {
+      "id": "privacy-and-limits",
+      "heading": "Privacy, Licensing and Who Should Not Use Local",
+      "paragraphs": [
+        "Local inference means prompts and documents do not leave your machine, but local is not automatically private: logs, model caches and the apps you build around it can still persist sensitive text. If you serve the API on a LAN, anyone on that network can use it unless you bind to localhost or add authentication.",
+        "Model licenses vary. Some open-weight models allow commercial use, others add restrictions on users, naming or scale. Check the license on the model page or Hugging Face card before shipping it inside a product. Ollama is a runtime; the model's license governs what you can do with the output.",
+        "Skip local models if you need frontier reasoning, very long context, strong tool use or guaranteed quality on regulated tasks; a hosted model with a data-processing agreement is often the better answer. Use local when privacy, offline operation or zero marginal cost dominate."
+      ]
+    },
+    {
+      "id": "mistakes",
+      "heading": "Common Mistakes",
+      "paragraphs": [
+        "The most common mistake is picking the biggest model that technically loads. If it spills into system RAM you get big-model quality at small-model speed, which is the worst of both worlds. Pick the largest model that fits comfortably with room for context.",
+        "The second is judging quality from a single prompt. Small models are inconsistent; build a twenty-prompt evaluation set from your real work and compare tags on that. The third is forgetting that registry tags can move: if reproducibility matters, pin a digest."
+      ],
+      "bullets": [
+        "Ignoring context size: the KV cache grows with tokens and can double memory needs.",
+        "Running two models at once on a small GPU.",
+        "Leaving the API bound to 0.0.0.0 on a shared network.",
+        "Assuming a small model can browse or use tools well; many cannot.",
+        "Blaming the model when the prompt template silently changed."
+      ],
+      "table": {
+        "headers": ["Option", "Best for", "Tradeoff"],
+        "rows": [
+          ["Ollama", "Laptop chat, quick prototypes, local API", "Less tuning control than raw runtimes"],
+          ["LM Studio", "GUI-first model browsing and chat", "Heavier app; scripting is less natural"],
+          ["llama.cpp", "Maximum control, custom builds, edge devices", "You manage quantization and flags yourself"],
+          ["vLLM", "Serving many users on a GPU server", "Overkill for one person on a laptop"]
+        ]
+      }
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Ollama need an internet connection?",
+      "answer": "Only to pull or update models. Once a model is downloaded, inference runs offline. Apps you build around it may still call external services, so check their behavior separately."
+    },
+    {
+      "question": "How much RAM do I need for a 7B model?",
+      "answer": "Plan for 8 to 10 GB at Q4 with a reasonable context window. A 16 GB machine is comfortable for 7B, 32 GB handles 13-14B, and 64 GB or more is where 70B becomes practical, especially with GPU memory."
+    },
+    {
+      "question": "Is Ollama free?",
+      "answer": "The runtime is open source and free to use. Model weights carry their own licenses, some permissive and some with restrictions, so check each model before commercial use."
+    },
+    {
+      "question": "Can I use Ollama with LangChain or the OpenAI SDKs?",
+      "answer": "Yes. There are official JavaScript and Python libraries, and the OpenAI-compatible endpoint at /v1 means many existing SDK integrations work by changing the base URL and model name."
+    },
+    {
+      "question": "Why is my local model so slow?",
+      "answer": "Most often it is spilling out of VRAM into system RAM, running with a very long context, or competing with other GPU apps. Check ollama ps, shorten the prompt, close other GPU users, and drop to a smaller quantization if needed."
+    }
+  ],
+  "references": [
+    { "title": "Ollama", "url": "https://ollama.com/", "publisher": "Ollama" },
+    { "title": "Ollama source code and documentation", "url": "https://github.com/ollama/ollama", "publisher": "Ollama" },
+    { "title": "Hugging Face Documentation", "url": "https://huggingface.co/docs", "publisher": "Hugging Face" },
+    { "title": "Open WebUI Documentation", "url": "https://docs.openwebui.com/", "publisher": "Open WebUI" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "Compare Cloud GPU Pricing", "href": "/cloud-gpu" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

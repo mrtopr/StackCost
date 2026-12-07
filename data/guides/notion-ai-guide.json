@@ -1,0 +1,176 @@
+{
+  "id": "guide-notion-ai-guide",
+  "slug": "notion-ai-guide",
+  "title": "How to Use Notion AI across Your Workspace",
+  "excerpt": "A practical guide to Notion AI: where it lives, how to prepare a workspace it can actually search, prompts that use pages as context, database autofill, permissions and the mistakes that produce confident nonsense.",
+  "category": "Tech Guide",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-08-22T09:00:00.000Z",
+  "updatedAt": "2026-08-22T09:00:00.000Z",
+  "readingTimeMin": 9,
+  "coverImage": "/images/blog/guide-notion-ai-guide.svg",
+  "coverAlt": "Notion AI workspace loop cover: capture, organize, ask, draft, review",
+  "keywords": [
+    "Notion AI",
+    "Notion AI tutorial",
+    "Notion workspace",
+    "AI writing assistant",
+    "Notion database autofill",
+    "AI meeting notes"
+  ],
+  "highlights": [
+    "Notion AI is not one feature but a layer: workspace-wide Q&A, inline writing tools, database autofill and meeting notes all use the same underlying context.",
+    "The quality of its answers depends on the structure of your workspace, so deduplicating pages and naming databases well pays off more than elaborate prompts.",
+    "AI search respects Notion permissions, which makes it safe for teams but also means missing access looks like missing knowledge.",
+    "Database autofill is the quiet workhorse: summarize, classify, extract and translate across hundreds of rows without touching each page.",
+    "Keep a human review step for anything customer-facing, legal or financial, because Notion AI writes fluently even when the source page is stale."
+  ],
+  "bodyParagraphs": [
+    "Notion AI is the assistant layer inside Notion. It shows up as a chat that can answer questions across your workspace, as inline writing commands inside pages, as AI properties that fill database columns, and as meeting notes that turn a call into structured action items. The selling point is not a better model than a standalone chatbot; it is context. Your pages, databases and project history are already there, so the assistant can work with the material you actually run your work on.",
+    "That also makes it a different kind of tool to learn. With a chatbot, the prompt is the whole input. With Notion AI, the prompt is a pointer into a workspace that may be tidy or a decade of accumulated clutter. This guide covers where the features live, how to prepare the workspace, prompts that use pages as context, and the review habits that keep fluent output from becoming confident nonsense."
+  ],
+  "sections": [
+    {
+      "id": "mental-model",
+      "heading": "Where Notion AI Actually Lives",
+      "paragraphs": [
+        "There are four surfaces worth knowing. The AI chat answers questions, can be pointed at specific pages, and can search across the workspace or connected sources. The inline writing tools appear when you select text or start a block: improve, shorten, change tone, summarize, translate. AI properties in databases process each row, for example summarizing a meeting page or classifying a ticket. Meeting notes join a call, transcribe it and produce a summary with action items.",
+        "Each surface has a different risk profile. Inline rewriting is low-risk because you see the before and after immediately. Chat answers across the workspace are medium-risk because they synthesize many pages and can blend old with new. Database autofill is high-leverage but easy to audit row by row. Meeting notes are the most seductive and the least reliable: a clean summary of a confused call still reads like a decision. Match your review effort to the surface."
+      ]
+    },
+    {
+      "id": "setup",
+      "heading": "Setup: Workspace Hygiene Before Prompts",
+      "paragraphs": [
+        "Before you ask AI anything, spend an hour on structure. Archive duplicate pages, move dead projects into an archive database, and make sure each active project has one canonical page. Rename databases so their purpose is obvious from the title. Add a short property for status and owner. The assistant retrieves by page titles, content and properties, so clear naming is effectively prompt engineering.",
+        "Check permissions next. Notion AI search respects the access rules of the workspace, so a teammate who cannot open a page will not get answers from it, and neither will you if you are in a different workspace. That is good security design, but it produces a confusing failure mode: the AI says it cannot find something that exists. Verify access before concluding a page is missing. Finally, decide what must never be pasted into a page, because once it is in Notion it is in scope for AI features."
+      ],
+      "bullets": [
+        "Archive duplicates and dead projects before relying on search.",
+        "Give each active project one canonical page.",
+        "Use descriptive database and page titles, not codenames.",
+        "Confirm that you can open a page yourself before blaming the AI.",
+        "Create a template for meeting notes so transcripts land in a predictable shape.",
+        "Write down what data should never enter the workspace."
+      ]
+    },
+    {
+      "id": "workflow",
+      "heading": "The Daily Workflow: Capture, Organize, Ask, Draft, Review",
+      "paragraphs": [
+        "A reliable pattern is to let AI help at the edges of a workflow you already understand. Capture raw material in an inbox database. Use AI to summarize and classify it. Ask chat questions against the organized pages. Draft with inline tools. Then review with your own eyes. The order matters: organizing before asking produces better retrieval, and reviewing after drafting catches the errors that fluency hides.",
+        "Do not automate the middle of a decision you have not made. If you do not know which project a note belongs to, AI classification will guess plausibly and sometimes wrongly. A quick human sort of twenty items is often faster than correcting two hundred mislabeled ones later. Use AI where the cost of a wrong answer is a glance, not a quarter."
+      ],
+      "diagram": {
+        "title": "Where AI fits in a Notion workflow",
+        "caption": "AI is most useful around the edges: it compresses incoming material and drafts outgoing material, while the human keeps the decisions in the middle.",
+        "nodes": [
+          { "id": "capture", "label": "Capture in an inbox", "detail": "notes, calls, links, tickets", "kind": "start" },
+          { "id": "triage", "label": "AI summarize and classify", "detail": "database properties", "kind": "step" },
+          { "id": "decide", "label": "Human sorts and prioritizes", "kind": "decision" },
+          { "id": "ask", "label": "Ask chat across the workspace", "detail": "point at canonical pages", "kind": "step" },
+          { "id": "draft", "label": "Draft with inline tools", "detail": "spec, update, reply", "kind": "step" },
+          { "id": "review", "label": "Review against sources", "kind": "decision" },
+          { "id": "publish", "label": "Publish or file", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "capture", "to": "triage" },
+          { "from": "triage", "to": "decide" },
+          { "from": "decide", "to": "ask" },
+          { "from": "ask", "to": "draft" },
+          { "from": "draft", "to": "review" },
+          { "from": "review", "to": "publish", "label": "accurate" },
+          { "from": "review", "to": "draft", "label": "needs another pass" }
+        ]
+      }
+    },
+    {
+      "id": "prompting",
+      "heading": "Prompting with Pages as Context",
+      "paragraphs": [
+        "Reference pages explicitly. \"Using the Q3 planning page and the pricing database, list the three assumptions that changed\" is much better than \"what changed?\" The first gives the assistant a scope; the second invites it to average everything it can see. Notion lets you mention pages in chat, and you should use that constantly.",
+        "Ask for structure you can check. \"Return a table with claim, supporting page, and confidence\" forces the answer to expose its evidence. Ask for disagreement: \"Where do these two pages contradict each other?\" Ask for missing information: \"What is not documented that a new hire would need?\" For writing, give the audience and the length: \"Rewrite this update for the sales team in under 150 words, keeping the numbers.\" Vague style requests produce generic corporate tone.",
+        "Keep a prompt log for recurring tasks. If you find yourself asking the same question every Monday, make it a template or a database property instead of retyping it."
+      ]
+    },
+    {
+      "id": "walkthrough",
+      "heading": "Walkthrough: Turning a Messy Project into a Working Hub",
+      "paragraphs": [
+        "Imagine a product launch spread across a dozen pages: meeting notes, a spec, a legal review, a pricing doc and a folder of customer interview notes. Start by consolidating: one project page, one decisions log, one interview database. Use AI properties to summarize each interview into a single property and tag it by theme. Ask chat, \"What are the top five objections mentioned across the interview database, with counts?\" Then verify a couple by opening the underlying interviews.",
+        "Next, draft the launch update. Point the assistant at the project page and the decisions log, and ask for a 200-word summary with a risks section. Compare it to the source pages and correct anything that sounds more certain than the evidence. Finally, generate a \"new hire briefing\" page and have a teammate who was not on the project read it. Their questions are the best measure of whether the workspace, not just the writing, is coherent."
+      ],
+      "table": {
+        "headers": ["Task", "Good AI use", "Keep human"],
+        "rows": [
+          ["Interview notes", "Summarize and tag hundreds of rows", "Deciding what the themes mean"],
+          ["Launch update", "Draft from a decisions log", "Final numbers and commitments"],
+          ["Meeting notes", "Transcript and action items", "Confirming owners and dates"],
+          ["Spec review", "Find contradictions across pages", "Approving scope"],
+          ["Onboarding doc", "Assemble from existing pages", "Verifying accuracy with a newcomer"]
+        ]
+      }
+    },
+    {
+      "id": "pricing",
+      "heading": "Pricing, Limits and Who Should Skip It",
+      "paragraphs": [
+        "AI features are bundled into Notion's higher-tier plans and limited on lower ones, and the exact allowances change frequently. Check the official pricing page before you build a workflow around a specific limit. The more important question is whether your team already lives in Notion. If it does, the context advantage is large. If your docs are in Google Drive and your tickets in Linear, the AI has much less to work with.",
+        "Skip it if your workspace is a graveyard of unsorted pages and nobody owns structure; AI over chaos produces faster chaos. Skip it for highly sensitive material you would not want indexed by a cloud service. Use it if you have a reasonably organized workspace, a team that writes things down, and a review habit. For personal note-taking, a local-first tool may be a better fit; for team knowledge, Notion AI's context is hard to beat."
+      ],
+      "table": {
+        "headers": ["Option", "Best for", "Watch out for"],
+        "rows": [
+          ["Notion AI", "Teams whose knowledge already lives in Notion", "Messy workspaces and stale pages"],
+          ["Standalone chatbot", "Open-ended drafting and research", "You must paste context manually"],
+          ["Obsidian + AI plugins", "Private, local-first notes", "Setup and maintenance"],
+          ["Google Gemini in Workspace", "Docs and email-centric teams", "Less structured project context"]
+        ]
+      }
+    },
+    {
+      "id": "mistakes",
+      "heading": "Mistakes, Permissions and Review",
+      "paragraphs": [
+        "The most common failure is asking a workspace-wide question when the workspace contains old versions. You get a synthesis of 2023 and 2026 that reads like a single coherent plan. Archive aggressively. The second failure is accepting meeting-note action items without checking who actually agreed to what; summaries infer commitments from discussion. The third is treating AI search as exhaustive. It is retrieval, not a guarantee.",
+        "For anything external, do a source check: every number, every name, every date. Notion AI is good at structure and tone and mediocre at knowing which of two conflicting pages is current. The human review step is not distrust of the tool; it is the part of the workflow where judgment enters. Build it into the template so it cannot be skipped."
+      ],
+      "bullets": [
+        "Stale pages poisoning workspace-wide answers.",
+        "Meeting summaries inventing owners or deadlines.",
+        "Assuming AI search saw a page you cannot access.",
+        "Pasting customer secrets into pages without a data policy.",
+        "Letting AI classify items nobody checks.",
+        "Publishing a drafted update without verifying numbers."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What can Notion AI do across a workspace?",
+      "answer": "It can answer questions using your pages as context, rewrite and summarize text inline, fill database properties, capture meeting notes and assist with drafting. Available features depend on your plan."
+    },
+    {
+      "question": "Does Notion AI respect page permissions?",
+      "answer": "Search is designed to respect workspace access rules, so people only get answers from pages they can open. If something seems missing, check permissions before assuming the page does not exist."
+    },
+    {
+      "question": "Is Notion AI included in my plan?",
+      "answer": "AI features are bundled with higher-tier plans and limited on others, and allowances change. Check the official pricing page for what your plan includes."
+    },
+    {
+      "question": "Can Notion AI write meeting notes automatically?",
+      "answer": "It can join calls, transcribe them and produce summaries with action items, but you should confirm owners, dates and decisions against the transcript or the people involved."
+    }
+  ],
+  "references": [
+    { "title": "Notion AI", "url": "https://www.notion.com/product/ai", "publisher": "Notion" },
+    { "title": "Notion Help Center", "url": "https://www.notion.com/help", "publisher": "Notion" },
+    { "title": "Notion Developer Platform", "url": "https://developers.notion.com/", "publisher": "Notion" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More Productivity Guides", "href": "/blog" }
+  ]
+}

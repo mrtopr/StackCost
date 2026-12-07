@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" fill="none">
+  <rect width="1200" height="520" fill="#f7f3eb"/>
+  <g stroke="#e5dccb" stroke-width="1">
+    <path d="M0 65h1200M0 130h1200M0 195h1200M0 260h1200M0 325h1200M0 390h1200M0 455h1200"/>
+    <path d="M100 0v520M200 0v520M300 0v520M400 0v520M500 0v520M600 0v520M700 0v520M800 0v520M900 0v520M1000 0v520M1100 0v520"/>
+  </g>
+  <rect x="48" y="36" width="230" height="34" rx="17" fill="#e6f2ea" stroke="#14532d" stroke-opacity="0.25"/>
+  <text x="163" y="58" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700" fill="#14532d">AI &amp; AGENTS ARCHITECTURE</text>
+  <text x="48" y="106" font-family="Georgia, serif" font-size="30" font-weight="700" fill="#181715">Model Context Protocol (MCP) Topology</text>
+  <text x="48" y="132" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" fill="#5c574d">Host-Client 1:1 Isolation · JSON-RPC 2.0 · STDIO &amp; Streamable HTTP Transports</text>
+
+  <!-- Host Box -->
+  <rect x="52" y="168" width="320" height="296" rx="18" fill="#fffdf8" stroke="#14532d" stroke-width="2"/>
+  <rect x="52" y="168" width="320" height="44" rx="18" fill="#14532d"/>
+  <rect x="52" y="196" width="320" height="16" fill="#14532d"/>
+  <text x="212" y="196" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="700" fill="#fffdf8">MCP Host (IDE / Agent Runtime)</text>
+  <rect x="76" y="232" width="272" height="58" rx="10" fill="#faf6ee" stroke="#d6ccb9"/>
+  <text x="212" y="257" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700" fill="#181715">Security &amp; Consent Policy Engine</text>
+  <text x="212" y="276" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#5c574d">Human-in-the-loop approval</text>
+
+  <rect x="76" y="308" width="128" height="64" rx="10" fill="#e6f2ea" stroke="#14532d"/>
+  <text x="140" y="336" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700" fill="#14532d">Client A</text>
+  <text x="140" y="355" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#37352f">1:1 Session</text>
+
+  <rect x="220" y="308" width="128" height="64" rx="10" fill="#e6f2ea" stroke="#14532d"/>
+  <text x="284" y="336" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700" fill="#14532d">Client B</text>
+  <text x="284" y="355" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#37352f">1:1 Session</text>
+
+  <rect x="76" y="390" width="272" height="52" rx="10" fill="#fef9ec" stroke="#b45309"/>
+  <text x="212" y="421" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="700" fill="#92400e">LLM Context Window &amp; Router</text>
+
+  <!-- Arrows -->
+  <line x1="372" y1="265" x2="540" y2="232" stroke="#14532d" stroke-width="2.5" stroke-dasharray="6 4"/>
+  <polygon points="540,232 528,227 531,239" fill="#14532d"/>
+  <rect x="394" y="212" width="132" height="26" rx="6" fill="#fffdf8" stroke="#cfc6b4"/>
+  <text x="460" y="229" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#14532d">STDIO JSON-RPC</text>
+
+  <line x1="372" y1="355" x2="540" y2="395" stroke="#b45309" stroke-width="2.5"/>
+  <polygon points="540,395 528,387 530,399" fill="#b45309"/>
+  <rect x="392" y="384" width="136" height="26" rx="6" fill="#fffdf8" stroke="#cfc6b4"/>
+  <text x="460" y="401" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#92400e">Streamable HTTP</text>
+
+  <!-- Server 1 -->
+  <rect x="546" y="168" width="290" height="136" rx="16" fill="#fffdf8" stroke="#cfc6b4" stroke-width="2"/>
+  <text x="570" y="198" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="700" fill="#181715">Local MCP Server (Repo / FS)</text>
+  <rect x="570" y="214" width="74" height="30" rx="6" fill="#e6f2ea"/>
+  <text x="607" y="233" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#14532d">Tools</text>
+  <rect x="654" y="214" width="84" height="30" rx="6" fill="#efe9dc"/>
+  <text x="696" y="233" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#37352f">Resources</text>
+  <rect x="748" y="214" width="68" height="30" rx="6" fill="#fef3c7"/>
+  <text x="782" y="233" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#92400e">Roots</text>
+  <text x="570" y="276" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#5c574d">Sandboxed local subprocess · Least-privilege paths</text>
+
+  <!-- Server 2 -->
+  <rect x="546" y="328" width="290" height="136" rx="16" fill="#fffdf8" stroke="#cfc6b4" stroke-width="2"/>
+  <text x="570" y="358" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="700" fill="#181715">Remote MCP Server (OAuth 2.1)</text>
+  <rect x="570" y="374" width="74" height="30" rx="6" fill="#e6f2ea"/>
+  <text x="607" y="393" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#14532d">Tools</text>
+  <rect x="654" y="374" width="84" height="30" rx="6" fill="#efe9dc"/>
+  <text x="696" y="393" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#37352f">Prompts</text>
+  <rect x="748" y="374" width="68" height="30" rx="6" fill="#fef3c7"/>
+  <text x="782" y="393" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#92400e">PKCE</text>
+  <text x="570" y="436" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#5c574d">Scoped RBAC tokens · Audit logs · Elicitation</text>
+
+  <!-- Downstream Systems -->
+  <line x1="836" y1="236" x2="900" y2="236" stroke="#14532d" stroke-width="2"/>
+  <line x1="836" y1="396" x2="900" y2="396" stroke="#b45309" stroke-width="2"/>
+
+  <rect x="902" y="168" width="246" height="84" rx="14" fill="#fffdf8" stroke="#cfc6b4"/>
+  <text x="1025" y="204" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="700" fill="#181715">Git Repo &amp; Local CLI</text>
+  <text x="1025" y="226" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#5c574d">Read-only / Workspace-scoped</text>
+
+  <rect x="902" y="274" width="246" height="84" rx="14" fill="#fffdf8" stroke="#cfc6b4"/>
+  <text x="1025" y="310" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="700" fill="#181715">PostgreSQL + pgvector</text>
+  <text x="1025" y="332" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#5c574d">Parameterized SQL queries</text>
+
+  <rect x="902" y="380" width="246" height="84" rx="14" fill="#fffdf8" stroke="#cfc6b4"/>
+  <text x="1025" y="416" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="700" fill="#181715">Enterprise SaaS APIs</text>
+  <text x="1025" y="438" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#5c574d">GitHub · Linear · Sentry · Slack</text>
+</svg>

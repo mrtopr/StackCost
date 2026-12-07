@@ -1,0 +1,185 @@
+{
+  "id": "guide-aider-guide",
+  "slug": "aider-guide",
+  "title": "How to Use Aider: Git-Native Pair Programming",
+  "excerpt": "Aider is a terminal pair programmer that edits your files and commits every change to git. Learn the repo map, the chat commands that matter, architect mode, model choice and the habits that keep its commits clean.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-10-07T09:00:00.000Z",
+  "updatedAt": "2026-10-07T09:00:00.000Z",
+  "readingTimeMin": 11,
+  "coverImage": "/images/blog/guide-aider-guide.svg",
+  "coverAlt": "Aider cover: terminal chat, repo map, file edits and git commits in a loop",
+  "keywords": [
+    "Aider tutorial",
+    "Aider AI pair programming",
+    "aider chat commands",
+    "Aider architect mode",
+    "terminal coding assistant"
+  ],
+  "highlights": [
+    "Aider treats git as part of the interface: every successful edit is committed automatically with a generated message, and /undo is the escape hatch.",
+    "The repo map, built from tree-sitter and ranked by relevance, is what lets it reason about a large codebase while only editing the files you added.",
+    "Only the files in the chat are editable: /add and /drop are the most important commands in the tool.",
+    "Architect mode separates planning from editing, which is worth it on hard changes and unnecessary on typo fixes.",
+    "Aider is model-agnostic: the same workflow runs on Anthropic, OpenAI, DeepSeek, OpenRouter or a local model, and your token bill follows the model you pick."
+  ],
+  "bodyParagraphs": [
+    "Aider is an open-source AI pair programmer that runs in your terminal and edits files directly in your local git repository. Its defining choice is that git is not an afterthought: after each successful change it creates a commit with a generated message, so the history of an Aider session reads like a series of small, reviewable changes. That is either the best feature or the most alarming one, depending on how much you trust your review process.",
+    "It is also unusually model-agnostic. The same interface works with hosted frontier models, cheap fast models, aggregators like OpenRouter and local models through Ollama. That flexibility is the point and the trap: results vary enormously with the model, and the workflow is what makes the difference. This guide covers the commands, context management and review habits that make Aider feel like a competent pairing partner."
+  ],
+  "sections": [
+    {
+      "id": "git-native",
+      "heading": "Git Is Part of the Interface",
+      "paragraphs": [
+        "Aider wants a git repository because git gives it a transaction boundary. Each edit is a commit, so a bad change is one `/undo` away and a good one is already staged in history. If you have ever lost an hour untangling a chatbot's partial edit, the appeal is obvious.",
+        "That design assumes a clean starting point. If your working tree already has uncommitted changes, Aider's commits will mix your work with its work, and the history becomes useless for review. Commit or stash before you start. This one habit prevents most of the complaints people have about auto-commits.",
+        "You can disable auto-commits if your workflow requires it, but then you own the diff review entirely. For most people the better answer is to keep auto-commits and review them: `git log --oneline` after a session is a surprisingly readable summary of what happened."
+      ]
+    },
+    {
+      "id": "install",
+      "heading": "Install and First Run",
+      "paragraphs": [
+        "Install with the official installer or pip, using a supported Python version. Then run `aider` inside a git repository. On first run it asks which model and provider you want and where the API key lives; the key can come from an environment variable or be entered and stored in the configuration file.",
+        "Start a session by naming the files you want in the chat, either as arguments or with `/add`. Aider can see the whole repository through its repo map, but it can only edit files that are in the chat. That distinction is the safety mechanism: adding a file is granting write permission.",
+        "A sensible first run is small: one file, one clear request, one test command. You are calibrating the model and your own review loop before trusting it with a multi-file refactor."
+      ],
+      "code": {
+        "language": "bash",
+        "snippet": "python -m pip install aider-install\naider-install\n\ncd path/to/repo\ngit status          # must be clean\naider src/lib/http.ts tests/http.test.ts"
+      }
+    },
+    {
+      "id": "edit-loop",
+      "heading": "The Edit Loop: Add, Ask, Test, Commit",
+      "paragraphs": [
+        "The loop is simple and worth internalizing. Add the relevant files. Describe the change. Let Aider edit. Run the tests with `/test` or `/run`. If the change is wrong, `/undo`. If it is right, move on, because the commit is already made.",
+        "The quality of the loop depends on how much context you feed it. Aider's repo map helps it find definitions and callers, but you still decide which files are editable and which are merely readable. For context files you do not want edited, use read-only mode: conventions documents, schemas and configuration are typical candidates.",
+        "Tests are the other half. If you tell Aider the test command once (`/test pytest tests/test_http.py`), it can run the suite after each edit and iterate on failures. That turns a one-shot suggestion into a verified change, which is the difference between a demo and a workflow."
+      ],
+      "diagram": {
+        "title": "The Aider pair-programming loop",
+        "caption": "Auto-commits make the loop cheap: every iteration is a restore point, and /undo is always one command away.",
+        "nodes": [
+          { "id": "add", "label": "Add files to chat", "detail": "editable scope", "kind": "start" },
+          { "id": "request", "label": "Describe the change", "kind": "step" },
+          { "id": "edit", "label": "Aider edits files", "detail": "multi-file patches", "kind": "step" },
+          { "id": "test", "label": "Run tests", "kind": "decision" },
+          { "id": "commit", "label": "Auto-commit", "detail": "generated message", "kind": "step" },
+          { "id": "undo", "label": "/undo", "kind": "step" },
+          { "id": "next", "label": "Next task", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "add", "to": "request" },
+          { "from": "request", "to": "edit" },
+          { "from": "edit", "to": "test" },
+          { "from": "test", "to": "commit", "label": "green" },
+          { "from": "test", "to": "undo", "label": "red" },
+          { "from": "undo", "to": "request", "label": "refine prompt" },
+          { "from": "commit", "to": "next" }
+        ]
+      }
+    },
+    {
+      "id": "commands",
+      "heading": "The Chat Commands Worth Memorizing",
+      "paragraphs": [
+        "Aider is driven by in-chat commands, and a dozen of them cover most of the work. `/add` and `/drop` manage the editable set. `/read-only` adds context without write permission. `/run` executes a shell command, `/test` runs your configured test command, and `/lint` runs your configured linter.",
+        "For reviewing, `/diff` shows the pending change, `/undo` reverts the last commit, and `/commit` commits manually when auto-commit is off. For managing the conversation, `/clear` resets it, `/tokens` shows usage, `/map` shows the repo map, and `/help` lists everything with the current version's exact syntax.",
+        "Two more are worth knowing. `/ask` asks a question without editing anything, and `/architect` switches into the two-stage planning mode described below. When in doubt, `/help` is authoritative for your installed version."
+      ],
+      "bullets": [
+        "`/add src/api/*.ts` to widen the editable set; `/drop` to narrow it.",
+        "`/test` after configuring the command once per session.",
+        "`/diff` before every commit you intend to keep.",
+        "`/undo` immediately when a change is wrong; do not argue with the model."
+      ]
+    },
+    {
+      "id": "architect",
+      "heading": "Architect Mode and Model Choice",
+      "paragraphs": [
+        "Architect mode uses two roles: a reasoning model proposes the solution, and an editor model turns the proposal into actual file edits. The benefit is that the expensive reasoning happens once, in prose, and the mechanical editing can be done by a cheaper model. On a hard refactor this improves quality; on a small fix it adds ceremony.",
+        "Model choice changes Aider more than it changes most tools. A strong model with good repo-map reasoning can navigate a medium codebase competently; a weak model will edit the wrong file and ignore the tests. Pick one strong model for planning and architecture, and a fast, cheap one for commit messages and simple edits if the provider supports separate roles.",
+        "Cost is driven by context: the repo map, the files in chat and the conversation history all count. `/tokens` tells you where you are. Dropping files you no longer need is the cheapest optimization available."
+      ]
+    },
+    {
+      "id": "walkthrough",
+      "heading": "Walkthrough: Retry with Backoff",
+      "paragraphs": [
+        "Take an HTTP helper that fails immediately on a 503. Add the helper and its test file to the chat, then ask: \"add exponential backoff with jitter for 429 and 5xx responses, maximum 3 retries, honor Retry-After when present, keep the function signature, and add tests for success on retry and exhaustion.\"",
+        "Aider edits the file and commits. Run `/test pytest tests/test_http.py`. Suppose the exhaustion test fails because the fake clock is not advanced: tell it exactly that and let it fix the test harness. Because each step is committed, the history now shows the feature, the failing test and the fix as separate changes you can squash later.",
+        "Finish with `/diff` on the last commit and a manual read of the code. The generated commit message is a summary, not a review."
+      ],
+      "callout": "Give Aider the exact failing output when a test breaks. Pasting the assertion error is worth more than a paragraph describing it."
+    },
+    {
+      "id": "cost-and-fit",
+      "heading": "Cost, Context and Who Should Skip It",
+      "paragraphs": [
+        "Aider itself is free and open source; you pay the model provider. That makes cost highly variable: a local model is essentially free but weaker, a frontier model can cost real money on a long session with many files. Watch `/tokens`, keep the chat set small and use architect mode deliberately rather than by default.",
+        "Skip Aider if you want a GUI diff review, if you are unwilling to work in git, or if you need an agent that autonomously runs terminal commands and browses the web. It is at its best for developers who like terminals, small commits and tight control over what gets edited."
+      ],
+      "table": {
+        "headers": ["Tool", "Best for", "Watch out for"],
+        "rows": [
+          ["Aider", "Git-native pair programming across many models", "Auto-commits on a dirty tree"],
+          ["Claude Code", "Repo-wide agent work and CI", "Subscription or token cost"],
+          ["Cursor", "Visual multi-file editing", "Editor-bound and metered"],
+          ["Cline", "VS Code agent with approvals", "Token cost per step"]
+        ]
+      }
+    },
+    {
+      "id": "mistakes",
+      "heading": "Mistakes: Dirty Trees, Huge File Sets, Blind Commits",
+      "paragraphs": [
+        "The three habits that ruin Aider sessions are all preventable. Starting on a dirty tree mixes your changes with the agent's commits. Adding twenty files \"just in case\" makes every edit touch too much and every diff unreviewable. And never reading the commits means the auto-commit history becomes a false sense of safety.",
+        "Review is the price of speed. A short `git log --oneline` and a `git diff HEAD~3` at the end of a session catches most of it, and `/undo` makes the correction cheap."
+      ],
+      "bullets": [
+        "Uncommitted work before starting → ambiguous history.",
+        "Whole directories added to chat → sprawling, unreviewable patches.",
+        "No test command configured → the model grades its own homework.",
+        "Ignoring `/tokens` → surprise bills on long sessions.",
+        "Using a weak model for architectural changes → confident wrong edits."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is Aider free?",
+      "answer": "Yes, Aider is open source and free to use. You pay only for the model you connect, whether that is a frontier API, an aggregator or a local model."
+    },
+    {
+      "question": "Does Aider require git?",
+      "answer": "It is designed around git and uses it for auto-commits and undo. You can disable auto-commits, but working in a clean git repository is the recommended setup."
+    },
+    {
+      "question": "What is the repo map in Aider?",
+      "answer": "It is a compressed map of the repository's definitions and references, built with tree-sitter and ranked for relevance. It lets Aider understand a large codebase while only editing the files you added."
+    },
+    {
+      "question": "What is architect mode?",
+      "answer": "A two-model workflow where one model plans the change and another applies it as edits. It helps on complex changes and adds overhead on simple ones."
+    },
+    {
+      "question": "Can Aider use local models?",
+      "answer": "Yes, it supports local models through Ollama and similar runtimes, alongside hosted providers. Quality and speed depend heavily on the model you choose."
+    }
+  ],
+  "references": [
+    { "title": "Aider documentation", "url": "https://aider.chat/docs/", "publisher": "Aider" },
+    { "title": "Aider product site", "url": "https://aider.chat", "publisher": "Aider" },
+    { "title": "Aider repository", "url": "https://github.com/Aider-AI/aider", "publisher": "Aider-AI" },
+    { "title": "Git documentation", "url": "https://git-scm.com/doc", "publisher": "Git" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

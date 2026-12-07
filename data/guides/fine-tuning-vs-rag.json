@@ -1,0 +1,170 @@
+{
+  "id": "guide-fine-tuning-vs-rag",
+  "slug": "fine-tuning-vs-rag",
+  "title": "Fine-Tuning vs RAG: Choosing the Right Approach",
+  "excerpt": "A decision guide for fine-tuning versus retrieval-augmented generation: knowledge versus behavior, what each fixes, cost and latency tradeoffs, hybrid strategies, dataset design and rollout.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-10-18T09:00:00.000Z",
+  "updatedAt": "2026-10-18T09:00:00.000Z",
+  "readingTimeMin": 11,
+  "coverImage": "/images/blog/guide-fine-tuning-vs-rag.svg",
+  "coverAlt": "Decision diagram splitting into RAG for knowledge, fine-tuning for behavior, and a hybrid path",
+  "keywords": [
+    "fine-tuning vs RAG",
+    "when to fine-tune an LLM",
+    "retrieval augmented generation",
+    "LoRA fine-tuning",
+    "LLM knowledge vs behavior"
+  ],
+  "highlights": [
+    "RAG changes what the model can see; fine-tuning changes how the model behaves. Most bad projects pick one to solve the other's problem.",
+    "If the answer depends on documents that change weekly, per-user permissions or citations, RAG is the only approach that stays correct without constant retraining.",
+    "Fine-tuning is strongest for format adherence, tone, classification, extraction schemas, tool-call patterns and distilling a large model's behavior into a cheaper one.",
+    "Fine-tuning does not reliably add fresh facts and does not remove hallucinations; it can make a model more confidently wrong about things it never learned.",
+    "The common production answer is hybrid: fine-tune or prompt for behavior and output shape, retrieve for facts, and evaluate each layer with its own test set."
+  ],
+  "bodyParagraphs": [
+    "Fine-tuning and retrieval-augmented generation are often presented as rival answers to 'the model does not know our stuff'. They solve different problems. RAG retrieves relevant text at query time and puts it in the prompt, so the model can answer from current, private or permission-scoped sources. Fine-tuning updates the model's weights on examples, so it learns patterns of behavior: how to phrase, format, classify or call tools.",
+    "Choosing badly is expensive. Fine-tuning on internal documents to teach facts produces a model that cannot cite, goes stale the day a policy changes and may hallucinate in the domain's vocabulary. RAG for a formatting problem produces long prompts that still fail the schema half the time. This guide gives you the distinction, a decision framework, the cost and latency picture, and a hybrid strategy that holds up in production."
+  ],
+  "sections": [
+    {
+      "id": "knowledge-or-behavior",
+      "heading": "The Real Question: Knowledge or Behavior?",
+      "paragraphs": [
+        "Ask what a perfect solution must change. If it must know something new, know something current, or know something only some users may see, that is a knowledge problem and retrieval is the natural fit. If it must consistently do something, such as always emit a valid JSON object, adopt a house tone, route intents or follow a tool protocol, that is a behavior problem and examples are the natural fit.",
+        "Many requests are both: a support assistant must know the current refund policy and must always answer in the company's structure with a citation. That is a hybrid, and treating it as one problem usually means over-paying for one half and under-delivering on the other.",
+        "There is also a third answer that teams skip: better prompting, a schema-constrained output, or a deterministic post-processor. Exhaust those before training anything."
+      ]
+    },
+    {
+      "id": "what-rag-does",
+      "heading": "What RAG Is Good At (and Bad At)",
+      "paragraphs": [
+        "RAG excels at freshness, provenance, access control and breadth. Update a document and the next query sees it; attach a permission tag and retrieval respects it; return the source passage and the answer becomes auditable. It also scales knowledge without touching the model, which keeps quality improvements and data changes independent.",
+        "Its weaknesses are equally real. Retrieval quality caps answer quality, chunking can split a table from its header, and long contexts add latency and cost. RAG also cannot teach a model a new skill: if the task requires a specific reasoning style or output format, retrieved examples help a little but do not reliably change behavior.",
+        "RAG is infrastructure. Budget for parsing, indexing, evaluation and freshness, not just a vector store and a prompt."
+      ]
+    },
+    {
+      "id": "what-fine-tuning-does",
+      "heading": "What Fine-Tuning Actually Changes",
+      "paragraphs": [
+        "Fine-tuning adjusts weights on a dataset of input-output examples. It is very good at shifting distributions: making a model consistently terse, making it classify into your taxonomy, teaching it to emit a tool call in your exact schema, or instilling a style from a few hundred curated pairs. It can also compress a long prompt into the weights, which reduces per-call tokens.",
+        "It is much weaker at factual injection than people expect. Facts learned this way are entangled, hard to update, impossible to cite and only visible through behavior. A model trained on last quarter's pricing may recite it confidently after the pricing page changes. For knowledge that moves, that is the wrong tool.",
+        "Parameter-efficient methods such as LoRA fine-tune a small number of adapter weights, which makes training cheap enough to iterate. Full fine-tuning is for when adapters are not enough or you control the serving stack. Either way, the dataset is the project: a few hundred clean, representative, correctly labeled examples beat thousands of noisy ones."
+      ]
+    },
+    {
+      "id": "decision-framework",
+      "heading": "A Decision Framework",
+      "paragraphs": [
+        "Work through four questions in order. Is the requirement about facts that change or differ per user? Use RAG. Is it about consistent form, tone or task behavior that prompting cannot pin down? Collect examples and fine-tune. Is it both? Build RAG first, since it is easier to evaluate and update, then fine-tune for the behavior gap. Is it neither? Improve the prompt, the schema or the surrounding code.",
+        "Add a data question: do you have at least a few hundred high-quality labeled examples and a way to score outputs? Without that, fine-tuning is a gamble. RAG needs less labeled data but more engineering: parsing, chunking, retrieval evaluation.",
+        "Finally, consider latency and privacy. RAG adds a retrieval hop and a longer prompt; fine-tuning can shorten prompts but may require hosting a model. Both can run with data you control, but the data paths differ."
+      ],
+      "diagram": {
+        "title": "Choosing between RAG, fine-tuning and both",
+        "caption": "Start from the requirement, not the tool. The hybrid exit is the common production outcome, with each layer evaluated separately.",
+        "nodes": [
+          { "id": "need", "label": "Define the failing requirement", "detail": "fact · form · skill · none", "kind": "start" },
+          { "id": "facts", "label": "Needs fresh or private facts?", "detail": "documents · permissions · citations", "kind": "decision" },
+          { "id": "rag", "label": "Build RAG", "detail": "retrieval + grounded prompt", "kind": "step" },
+          { "id": "behavior", "label": "Needs consistent behavior?", "detail": "format · tone · tool schema", "kind": "decision" },
+          { "id": "ft", "label": "Fine-tune on examples", "detail": "LoRA or managed fine-tune", "kind": "step" },
+          { "id": "both", "label": "Hybrid: RAG + fine-tuned behavior", "detail": "separate evals per layer", "kind": "step" },
+          { "id": "prompt", "label": "Fix prompting or schema first", "detail": "no training needed", "kind": "end" },
+          { "id": "ship", "label": "Evaluate and ship", "detail": "golden set · regression suite", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "need", "to": "facts" },
+          { "from": "facts", "to": "rag", "label": "yes" },
+          { "from": "facts", "to": "behavior", "label": "no" },
+          { "from": "rag", "to": "behavior" },
+          { "from": "behavior", "to": "ft", "label": "yes" },
+          { "from": "behavior", "to": "prompt", "label": "no" },
+          { "from": "ft", "to": "both", "label": "RAG exists" },
+          { "from": "ft", "to": "ship", "label": "no RAG" },
+          { "from": "both", "to": "ship" }
+        ]
+      }
+    },
+    {
+      "id": "cost-and-latency",
+      "heading": "Cost, Latency and Maintenance",
+      "paragraphs": [
+        "RAG's costs are ongoing infrastructure: embedding and re-embedding, vector storage, retrieval latency and longer prompts. Its maintenance is document-shaped, which is usually good news because content teams already exist. Fine-tuning's costs are dataset creation, training runs and model hosting, plus re-training whenever behavior drifts or the base model is upgraded. Its maintenance is ML-shaped, which is harder to staff.",
+        "Latency has two profiles. RAG adds a retrieval round trip and a bigger input, typically tens to hundreds of milliseconds plus token cost. Fine-tuning adds nothing at query time and can reduce prompt length, but a larger fine-tuned model can be slower than a small base model with retrieval.",
+        "For a small team, RAG usually ships faster and stays debuggable: you can inspect the retrieved passages. Fine-tuning is worth it when you have a repeatable task, a real eval set and a behavior gap that prompts cannot close."
+      ],
+      "table": {
+        "headers": ["Dimension", "RAG", "Fine-tuning"],
+        "rows": [
+          ["Fixes", "Knowledge, freshness, citations, permissions", "Format, tone, classification, tool protocol, distillation"],
+          ["Data needed", "Documents plus retrieval eval set", "Hundreds of labeled examples plus task eval set"],
+          ["Update cost", "Reindex changed documents", "Retrain and redeploy the model"],
+          ["Latency", "Retrieval hop plus longer prompt", "No retrieval hop; can shorten prompts"],
+          ["Attribution", "Can cite sources", "No reliable citations"],
+          ["Maintenance", "Parsing, indexing, freshness", "Datasets, training, model hosting, drift"],
+          ["Best first move", "Most knowledge problems", "Narrow, repetitive behavior problems"]
+        ]
+      }
+    },
+    {
+      "id": "hybrid",
+      "heading": "The Hybrid Strategy",
+      "paragraphs": [
+        "The most common production architecture is both: fine-tune or prompt for behavior, retrieve for facts. A support assistant can be fine-tuned to always produce a structured answer with an uncertainty field, while RAG supplies the current policy text and the citation. A document extractor can be fine-tuned for the schema and use RAG to pull the right section first.",
+        "A second hybrid pattern uses fine-tuning inside the retrieval stack: train a cheap classifier or reranker on your query logs, or fine-tune the query-rewriting step. That improves RAG without asking one model to memorize everything.",
+        "Keep the layers separable. Evaluate retrieval with recall@k, behavior with exact-match or rubric scores on a fixed input set, and the combined system with end-to-end task success. When the combined score drops, you want to know which layer moved."
+      ]
+    },
+    {
+      "id": "rollout",
+      "heading": "A Practical Rollout Checklist",
+      "paragraphs": [
+        "Start with a golden set of 50 to 200 real examples with expected answers or expected properties. Baseline the current prompt. Build the simplest RAG pipeline you can evaluate, then only if the behavior gap remains, create a fine-tuning dataset from curated examples plus model-generated drafts that humans corrected.",
+        "Split the data by time or by customer, not randomly, so your evaluation measures generalization rather than memorization. Keep a held-out set that nobody tunes on. Version prompts, indexes and model checkpoints together, and record which version produced which metric.",
+        "Roll out behind a flag, compare against the baseline on live traffic with task-level metrics, and keep the previous system runnable. The goal is not to win an argument about RAG versus fine-tuning; it is to ship the smallest system that meets the requirement and can be debugged when it does not."
+      ],
+      "bullets": [
+        "Write the requirement as a testable property before choosing a method.",
+        "Baseline the prompt and the schema; many gaps close without training.",
+        "For RAG, measure retrieval and generation separately.",
+        "For fine-tuning, audit labels and hold out a clean evaluation split.",
+        "Version data, prompt, index and weights together.",
+        "Ship behind a flag with a rollback path and online metrics."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can fine-tuning replace RAG for company knowledge?",
+      "answer": "It can appear to work on a static test set, but it cannot cite sources, respect per-user permissions or stay current without retraining. Use fine-tuning for behavior and RAG for knowledge; revisit only if your documents never change and all users may see everything."
+    },
+    {
+      "question": "Does fine-tuning reduce hallucinations?",
+      "answer": "It can reduce certain failure patterns by teaching the model to abstain or follow a grounded format, but it does not make facts reliable. Grounding with retrieval, requiring citations and evaluating faithfulness do more for hallucination than training alone."
+    },
+    {
+      "question": "How much data do I need for fine-tuning?",
+      "answer": "For style or format with LoRA, a few hundred clean examples can be enough; classification and tool-call behavior often want more. Quality and coverage of edge cases matter more than raw count. Start small, evaluate, and add data where the model fails."
+    },
+    {
+      "question": "Which is cheaper?",
+      "answer": "It depends on volume and prompt size. RAG pays per query in retrieval and extra input tokens; fine-tuning pays upfront for data and training plus hosting. At high volume with a long fixed prompt, a fine-tuned smaller model can be cheaper; at low volume with changing documents, RAG usually is."
+    }
+  ],
+  "references": [
+    { "title": "Fine-Tuning Guide", "url": "https://platform.openai.com/docs/guides/fine-tuning", "publisher": "OpenAI" },
+    { "title": "PEFT Documentation", "url": "https://huggingface.co/docs/peft", "publisher": "Hugging Face" },
+    { "title": "LangChain Documentation", "url": "https://docs.langchain.com/", "publisher": "LangChain" }
+  ],
+  "relatedLinks": [
+    { "label": "How to Build a RAG Pipeline", "href": "/blog/rag-guide" },
+    { "label": "Vector Databases: Choosing and Tuning One", "href": "/blog/vector-database-guide" },
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" }
+  ]
+}

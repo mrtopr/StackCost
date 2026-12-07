@@ -1,0 +1,159 @@
+{
+  "id": "guide-ai-for-students",
+  "slug": "ai-for-students",
+  "title": "How Students Can Use AI to Learn, Not Cheat",
+  "excerpt": "A student's guide to using AI honestly and effectively: the difference between assistance and substitution, a tutor-style study loop, retrieval practice, writing feedback, course policies and fact-checking habits.",
+  "category": "Tech Guide",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-10-25T09:00:00.000Z",
+  "updatedAt": "2026-10-25T09:00:00.000Z",
+  "readingTimeMin": 8,
+  "coverImage": "/images/blog/guide-ai-for-students.svg",
+  "coverAlt": "Student study loop using AI for hints, explanation, practice and verification",
+  "keywords": [
+    "students use AI",
+    "AI study tools",
+    "AI tutor",
+    "academic integrity AI",
+    "learn with ChatGPT"
+  ],
+  "highlights": [
+    "The useful test is whether you did the thinking: AI before an attempt (planning), during a stuck moment (hints), or after (feedback) supports learning; AI instead of the attempt does not.",
+    "Prompt for hints and explanations before answers, then close the loop by solving the problem yourself and explaining it back.",
+    "Retrieval practice beats rereading: use AI to generate questions from your notes, space them over days, and grade your answers against a rubric.",
+    "Check your course policy before pasting anything; syllabi differ wildly on allowed tools, citation format and disclosure.",
+    "Treat every AI citation and statistic as unverified until you find the primary source, because fabricated references are common."
+  ],
+  "bodyParagraphs": [
+    "Every student now has a fluent assistant in the browser, and the interesting question is no longer whether to use it but what you do with it. The same tool that writes an essay you did not think about can quiz you, explain a proof three ways, critique your draft and build a spaced-repetition deck from your notes. The difference between learning and cheating is not the software; it is whether you perform the cognitive work or outsource it.",
+    "This guide sets out a practical, honest system: a tutor-style loop for problem solving, a retrieval-based study routine, writing workflows that keep your voice, and the policy and fact-checking habits that keep you out of trouble. It assumes you want to understand the material, not just clear the assignment."
+  ],
+  "sections": [
+    {
+      "id": "assistance-vs-substitution",
+      "heading": "The Line Between Assistance and Substitution",
+      "paragraphs": [
+        "Learning requires effort. Retrieval, struggle, error correction and explanation are what move knowledge into long-term memory; a model that produces the answer removes exactly those steps. Psychologists call the shortcut cognitive offloading, and it feels productive because the output looks good while your own skill stays flat.",
+        "A workable rule: AI can go before your attempt (planning, background, defining terms), beside it when you are genuinely stuck (a hint, a smaller example, a different explanation), or after it (feedback, grading, follow-up questions). It should not replace the attempt itself. If you cannot solve a similar problem without the model afterward, you did not learn it yet.",
+        "This is also why 'AI detector' anxiety misses the point. The reliable detector is your own ability to reproduce the work in an exam, a discussion or a cold problem. Aim for that."
+      ]
+    },
+    {
+      "id": "tutor-loop",
+      "heading": "Use AI as a Tutor, Not an Answer Key",
+      "paragraphs": [
+        "The most useful prompts ask for guidance rather than solutions: 'I am stuck on this step; give me one hint, not the answer', 'explain this concept using a different analogy', 'ask me one question at a time until I can explain it myself'. A tutor that quizzes you is doing more for you than one that writes the solution.",
+        "When you do get an answer, reverse-engineer it. Ask why each step follows, what would change if a condition were different, and where a common mistake hides. Then close the session by solving a fresh problem cold and explaining the method out loud. Explanation is the cheapest test of understanding you have."
+      ],
+      "diagram": {
+        "title": "The tutor loop for one problem",
+        "caption": "The answer is the last resort, not the first response. Every pass through the loop ends with you doing the work.",
+        "nodes": [
+          { "id": "attempt", "label": "Attempt it yourself", "detail": "write down what you know", "kind": "start" },
+          { "id": "stuck", "label": "Stuck?", "detail": "identify exactly where", "kind": "decision" },
+          { "id": "hint", "label": "Ask for one hint", "detail": "not the solution", "kind": "step" },
+          { "id": "retry", "label": "Retry with the hint", "detail": "keep your own working visible", "kind": "step" },
+          { "id": "explain", "label": "Ask for an explanation", "detail": "why each step works", "kind": "step" },
+          { "id": "cold", "label": "Solve a fresh problem cold", "detail": "no AI, timed", "kind": "decision" },
+          { "id": "teach", "label": "Teach it back", "detail": "explain out loud or in writing", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "attempt", "to": "stuck" },
+          { "from": "stuck", "to": "hint", "label": "yes, after real effort" },
+          { "from": "stuck", "to": "cold", "label": "solved it" },
+          { "from": "hint", "to": "retry" },
+          { "from": "retry", "to": "explain", "label": "still stuck" },
+          { "from": "explain", "to": "cold" },
+          { "from": "cold", "to": "teach", "label": "correct" },
+          { "from": "cold", "to": "hint", "label": "wrong: find the gap" }
+        ]
+      }
+    },
+    {
+      "id": "study-loop",
+      "heading": "Build a Study Loop: Retrieval, Spacing, Feedback",
+      "paragraphs": [
+        "The evidence on studying is boring and reliable: test yourself instead of rereading, space the tests over days, and interleave related topics. AI fits neatly into that loop. Paste your notes and ask for twenty exam-style questions with an answer key, or ask it to quiz you one question at a time and grade your answers against a rubric.",
+        "Spaced repetition works best with a tool that schedules reviews, such as Anki, and AI can help you write better cards: one fact per card, a question that forces recall, and a context clue that makes it unambiguous. Bad cards waste months; a few minutes of editing is worth it.",
+        "Keep a mistake log. Every wrong answer gets one line: what I thought, what is true, why I confused them. Feed the log back into your next study session. That log is a far better use of AI than another summary of the textbook.",
+        "Use the model to explain your wrong answers, not just to mark them. The useful question is 'what misconception would lead to this answer?', because it turns a red X into a diagnosis. Then write one sentence in your log that captures it."
+      ]
+    },
+    {
+      "id": "writing",
+      "heading": "Writing with AI Without Losing Your Voice",
+      "paragraphs": [
+        "For essays, do the thinking before the prompting. Read the sources, take notes in your own words, write a one-sentence argument, then outline it yourself. Now AI has something to work with, and you have something to defend.",
+        "Use it for critique rather than composition: 'where is my argument weakest', 'what counterargument am I ignoring', 'mark this paragraph against the rubric', 'is this transition logical'. Ask it to ask you questions. Then revise the draft yourself so the final text is your reasoning in your words.",
+        "If you do use AI to help with phrasing, disclose it according to your course policy and keep a record of what you used it for. The habit protects you when a detector or a suspicious instructor asks.",
+        "Cite sources the old-fashioned way even when AI helped you find them: open the source, quote it accurately, and format the citation yourself. That habit covers you in every course, not just the ones with AI rules."
+      ]
+    },
+    {
+      "id": "course-policy",
+      "heading": "Know Your Course Policy Before You Paste",
+      "paragraphs": [
+        "Policies range from 'AI is banned' to 'AI is encouraged if disclosed' within the same department. Read the syllabus, the assignment sheet and the academic integrity page. If it is ambiguous, email the instructor with a specific question: 'May I use AI to brainstorm or only to check grammar?' A written answer is worth more than a guess.",
+        "Consequences are real: failed assignments, conduct hearings, and in some professional programs a permanent record. Group projects add another layer, since a teammate's AI use can implicate the whole submission.",
+        "Never paste confidential material: unpublished research, classmates' drafts, or anything covered by a data restriction. Use institution-approved tools when they exist, and turn off training on your data where the settings allow."
+      ]
+    },
+    {
+      "id": "verify",
+      "heading": "Fact-Check Like a Grader",
+      "paragraphs": [
+        "Models generate plausible text, which includes plausible citations. A reference that looks perfect can combine a real author with a journal that never published it. The rule is simple: no AI-provided citation goes into your work until you have opened the source yourself.",
+        "Ask for the exact quote and the section where it appears, then search the source for that string. If you cannot find it, the citation is probably a hallucination, even when it looks perfectly formatted.",
+        "Verify numbers against the primary source, not a secondary summary. Check dates, definitions and quotes character by character. If a source is paywalled, use the library or an official abstract rather than trusting the model's paraphrase.",
+        "Finally, check whether the answer even addresses your question. Models are agreeable; they will happily answer a slightly different question than the one your assignment asks. Restate the requirement before you accept the output."
+      ]
+    },
+    {
+      "id": "healthy-vs-risky",
+      "heading": "Healthy and Risky Patterns at a Glance",
+      "paragraphs": [
+        "The same tool can be a tutor or a crutch depending on the pattern, not the subject or the grade level. Use the table as a mirror for last week's habits, not as a verdict about any single tool."
+      ],
+      "table": {
+        "headers": ["Use case", "Healthy pattern", "Risky pattern"],
+        "rows": [
+          ["Problem sets", "Hint after a real attempt, then re-solve cold", "Paste the problem, copy the solution"],
+          ["Reading", "Ask for a simpler explanation, then return to the text", "Ask for a summary and skip the reading"],
+          ["Essays", "Critique outlines and drafts you wrote", "Generate the whole essay and lightly edit it"],
+          ["Exam prep", "AI-generated questions, spaced over days", "Rereading AI summaries the night before"],
+          ["Research", "Ask for directions, verify primary sources", "Trust generated citations without opening them"],
+          ["Group work", "Disclose tool use, divide the thinking", "One member generates everything silently"]
+        ]
+      }
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is using AI to study cheating?",
+      "answer": "Usually not, if you are doing the learning work: quizzing, explaining, getting feedback. It becomes cheating when you submit AI output as your own work against course rules, or skip the thinking an assignment is designed to assess. Your course policy and disclosure requirements decide the rest."
+    },
+    {
+      "question": "Can my professor detect AI use?",
+      "answer": "Detectors are unreliable and produce both false positives and false negatives, so instructors often rely on contextual signals instead: writing style shifts, fabricated citations, impossible references, and whether you can explain your own work. Keeping drafts and notes is the best protection if you are questioned."
+    },
+    {
+      "question": "How do I cite AI in a paper?",
+      "answer": "Follow your instructor's or style guide's current guidance. Most styles treat AI output as a non-recoverable source: name the tool, version, publisher, date and the prompt in your reference or appendix. Never cite AI for facts; cite the primary source it pointed you toward."
+    },
+    {
+      "question": "What is the best AI study tool?",
+      "answer": "The one that fits an evidence-based loop: a chatbot for explanations and quizzes, a spaced-repetition app like Anki for memory, and your own mistake log. Fancy note apps matter far less than testing yourself regularly and sleeping enough."
+    }
+  ],
+  "references": [
+    { "title": "Khan Academy", "url": "https://www.khanacademy.org/", "publisher": "Khan Academy" },
+    { "title": "MIT OpenCourseWare", "url": "https://ocw.mit.edu/", "publisher": "MIT" },
+    { "title": "Anki", "url": "https://apps.ankiweb.net/", "publisher": "Anki" },
+    { "title": "OpenAI", "url": "https://openai.com/", "publisher": "OpenAI" }
+  ],
+  "relatedLinks": [
+    { "label": "More Tech Guides", "href": "/blog" },
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" }
+  ]
+}

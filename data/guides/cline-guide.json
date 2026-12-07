@@ -1,0 +1,188 @@
+{
+  "id": "guide-cline-guide",
+  "slug": "cline-guide",
+  "title": "How to Use Cline inside VS Code",
+  "excerpt": "Cline is an open-source autonomous agent in your VS Code sidebar. Learn plan-versus-act mode, context mentions, .clinerules, checkpoints, MCP servers and the approval settings that keep it safe.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-10-08T09:00:00.000Z",
+  "updatedAt": "2026-10-08T09:00:00.000Z",
+  "readingTimeMin": 11,
+  "coverImage": "/images/blog/guide-cline-guide.svg",
+  "coverAlt": "Cline cover: a VS Code sidebar agent planning, acting, running terminal commands and creating checkpoints",
+  "keywords": [
+    "Cline tutorial",
+    "Cline VS Code",
+    "Cline rules",
+    "Cline checkpoints",
+    "open source coding agent"
+  ],
+  "highlights": [
+    "Cline is an open-source agent in the VS Code sidebar: it edits files, runs terminal commands and drives a browser, with every step gated by approval settings you control.",
+    "Plan mode is cheap and Act mode is expensive: discuss in Plan, approve a direction, then switch to Act with a narrow task.",
+    "Checkpoints use a shadow git snapshot, so you can restore both the code and the conversation when a run goes wrong.",
+    "@-mentions decide context: @file, @folder, @url, @problems and @terminal beat hoping the agent guesses right.",
+    ".clinerules and custom instructions are the durable layer that stops the agent from repeating the same mistake across sessions."
+  ],
+  "bodyParagraphs": [
+    "Cline is an open-source coding agent that lives in the VS Code sidebar. Unlike autocomplete-style assistants, it works like a junior developer with tools: it reads files, writes and edits them, runs terminal commands, opens a browser to check UI changes, and reports back after each step. It is model-agnostic, so you bring an API key from a provider you trust rather than being locked to one vendor.",
+    "The appeal is transparency and control. Every action is shown and can be approved, auto-approved within limits, or rejected, and checkpoints let you roll back a bad run. The cost is that it is only as good as the context you give it and the guardrails you set. This guide walks through setup, the plan-then-act workflow, a realistic feature walkthrough, MCP and the mistakes that make agent runs expensive."
+  ],
+  "sections": [
+    {
+      "id": "agent-in-sidebar",
+      "heading": "An Agent in the Sidebar",
+      "paragraphs": [
+        "Cline runs as a VS Code extension with a chat panel. You type a task, it proposes a plan, and when it acts you see each file edit and terminal command as a discrete step with an approve or reject control. That step-by-step visibility is the product's personality: it is not trying to be invisible.",
+        "Under the hood it is a ReAct-style loop: reason about the task, call a tool, observe the result, repeat. The tools include reading and writing files, terminal execution, browser automation and any MCP tools you install. The model does the reasoning; Cline supplies the loop, the tools and the approval interface.",
+        "It is also genuinely open source, which matters if you need to audit what the extension does with your code or extend it. The agent's intelligence comes from whatever model you connect, so two users with the same extension can have very different results."
+      ]
+    },
+    {
+      "id": "setup",
+      "heading": "Install, Connect a Model, Set Guardrails",
+      "paragraphs": [
+        "Install the extension from the VS Code marketplace, open the Cline panel and choose a provider. You can use a direct provider key (Anthropic, OpenAI, Google and others), an aggregator like OpenRouter, cloud marketplaces such as Bedrock or Vertex, or a local runtime like Ollama. Pick the model deliberately: a strong model for planning, a cheaper one for mechanical edits if your setup allows switching.",
+        "Before the first task, review the auto-approve settings. By default Cline asks before edits and commands; you can auto-approve reads, file edits, commands or browser actions separately. The sane progression is reads only at first, then edits on a branch, and commands only with a denylist that excludes destructive operations.",
+        "Create a branch and keep the workspace free of production credentials. Unlike a cloud agent, Cline runs with your machine's permissions, which is exactly the risk and exactly the point."
+      ],
+      "bullets": [
+        "Branch first: `git switch -c cline/<task>`.",
+        "Start with no auto-approval for commands.",
+        "Keep `.env` files out of the workspace it can read.",
+        "Know your test command before you start."
+      ]
+    },
+    {
+      "id": "plan-act",
+      "heading": "Plan First, Act Second",
+      "paragraphs": [
+        "Cline distinguishes planning from acting. In Plan mode it can read and discuss but not modify the workspace; in Act mode it executes with the tools. This mirrors how you would brief a colleague: agree on the approach, then let them implement it.",
+        "In practice: describe the problem, let it explore, and ask for a plan with files, risks and a test strategy. Push back on the plan while it is still cheap. Then switch to Act with an explicit instruction to implement only the agreed step.",
+        "It is tempting to skip planning on \"obvious\" tasks, and occasionally that is fine. But the expensive failures are usually tasks that looked obvious and turned out to touch four subsystems. The plan is where that surprise surfaces."
+      ],
+      "diagram": {
+        "title": "Plan versus Act in Cline",
+        "caption": "The loop is deliberate: checkpoint before acting, verify after, and restore instead of arguing with a confused agent.",
+        "nodes": [
+          { "id": "task", "label": "Describe the task", "kind": "start" },
+          { "id": "plan", "label": "Plan mode: explore", "detail": "read-only, ask questions", "kind": "step" },
+          { "id": "approve", "label": "Approve the plan", "kind": "decision" },
+          { "id": "act", "label": "Act mode: edit and run", "detail": "files, terminal, browser", "kind": "step" },
+          { "id": "verify", "label": "Run tests, read diff", "kind": "decision" },
+          { "id": "checkpoint", "label": "Checkpoint / restore", "detail": "discard a bad run", "kind": "step" },
+          { "id": "done", "label": "Commit", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "task", "to": "plan" },
+          { "from": "plan", "to": "approve" },
+          { "from": "approve", "to": "act", "label": "direction agreed" },
+          { "from": "approve", "to": "plan", "label": "revise" },
+          { "from": "act", "to": "verify" },
+          { "from": "verify", "to": "done", "label": "green" },
+          { "from": "verify", "to": "checkpoint", "label": "bad run" },
+          { "from": "checkpoint", "to": "plan", "label": "retry narrower" }
+        ]
+      }
+    },
+    {
+      "id": "context-rules",
+      "heading": "Context Mentions and Rules",
+      "paragraphs": [
+        "Cline supports @-mentions in the chat: @file for a specific file, @folder for a directory, @url for a web page, @problems for the current diagnostics and @terminal for recent terminal output. These are the difference between \"it edited the wrong module\" and a precise brief. Mention the three files that matter instead of adding the whole repo.",
+        "Rules are the durable layer. A `.clinerules` file or directory in the repository holds standing instructions: stack, commands, conventions, forbidden paths. Custom instructions do the same at the user level across workspaces. Keep both short and imperative, and update them when the agent repeats a mistake instead of repeating yourself in chat.",
+        "Many teams also maintain a lightweight memory-bank pattern: a few markdown files describing architecture, decisions and current state that get mentioned at the start of a session. It is a convention, not magic, but it makes long-running projects much easier to resume."
+      ],
+      "code": {
+        "language": "markdown",
+        "filename": ".clinerules",
+        "snippet": "# Cline rules\n\n- Package manager: pnpm. Tests: `pnpm test`.\n- API code in `src/api`, types in `src/types`.\n- Never edit `src/gen/` or `migrations/`.\n- Use `ApiError` from `src/lib/errors.ts`.\n- Ask before adding dependencies; prefer existing helpers in `src/lib`."
+      }
+    },
+    {
+      "id": "walkthrough",
+      "heading": "Walkthrough: Shipping a Feature with Tests",
+      "paragraphs": [
+        "Suppose you need a \"forgot password\" endpoint. Start in Plan mode: \"@folder src/api @folder src/lib read the auth code and propose an endpoint design for password reset requests, including token storage, expiry, rate limiting and the tests you would write. Do not edit anything.\" The plan should name the files and the edge cases; if it misses token invalidation after use, add it now.",
+        "Switch to Act with a narrow first step: \"implement the request endpoint and its tests only, do not touch the email sending yet, run the auth test suite.\" Cline will create files, run tests and iterate. Approve the test command, reject anything that touches unrelated modules, and read the diff after each step.",
+        "When the run drifts, use a checkpoint to restore rather than trying to steer it back. A confused agent with a long history is slower than a fresh one with a tighter brief. Then repeat for the reset endpoint and the email piece as separate tasks."
+      ],
+      "callout": "One feature is not one task. Split endpoint, email and UI into separate Act runs so each has its own diff and test signal."
+    },
+    {
+      "id": "checkpoints-mcp",
+      "heading": "Checkpoints, MCP and the Trust Surface",
+      "paragraphs": [
+        "Cline creates checkpoints as it works, backed by a shadow git snapshot of the workspace. Restoring a checkpoint can roll back the code, the conversation or both. This is the feature that makes experimentation affordable: you can let the agent try an approach and discard it cleanly instead of hunting for stray edits.",
+        "MCP servers extend the agent's tools. Cline has a marketplace-style install flow, and each server adds capabilities such as database access, issue tracker integration or browser control. Every server is a trust decision: read what it can do, prefer read-only scopes and do not auto-approve tools you have not reviewed.",
+        "Browser use is powerful for UI verification and also the easiest way to leak a logged-in session. Point it at localhost or a staging URL with a dedicated profile, not your everyday browser session.",
+        "The overall trust surface is: your machine's filesystem, your shell, your browser sessions and every MCP server. Keep it small on purpose."
+      ]
+    },
+    {
+      "id": "pricing",
+      "heading": "Pricing, Limits and Who Should Skip It",
+      "paragraphs": [
+        "The extension is free and open source; you pay for model tokens through whichever provider you connect, or buy credits through Cline's own provider option. Costs are extremely model-dependent and can spike when an agent loops through a large codebase. Watching token usage and stopping runaway runs is part of the skill.",
+        "Skip Cline if you need fully unattended cloud execution (look at Codex cloud or Copilot's coding agent), if you are not going to review its diffs, or if a hosted-API policy at your organization rules out the providers available to you. It is a strong choice when you want an open-source, visible agent inside the editor you already use."
+      ],
+      "table": {
+        "headers": ["Tool", "Best for", "Watch out for"],
+        "rows": [
+          ["Cline", "Open-source, step-by-step agent in VS Code", "Token cost; approval fatigue"],
+          ["Cursor", "Fast in-editor edits and Composer", "Metered premium models"],
+          ["GitHub Copilot", "Inline completion and issue-to-PR flows", "Premium request limits"],
+          ["Claude Code", "Terminal-first agent work and CI", "No GUI diff review"]
+        ]
+      }
+    },
+    {
+      "id": "mistakes",
+      "heading": "Mistakes That Make Cline Expensive",
+      "paragraphs": [
+        "The first mistake is auto-approving everything because the prompts are annoying. The prompts are the product; a denylist and a branch are a better fix than blanket approval. The second is giant tasks: \"build the dashboard\" guarantees a long, costly run with a diff you cannot review.",
+        "The third is ignoring checkpoints. If a run is going badly, restore rather than negotiate. The fourth is stale rules: a `.clinerules` file that describes last quarter's architecture quietly misleads every session. Review it like code."
+      ],
+      "bullets": [
+        "Blanket auto-approval for shell commands.",
+        "Whole-repository context instead of three relevant files.",
+        "No test command → the agent's summary is the only verification.",
+        "Skipping Plan mode on multi-file work.",
+        "Forgetting that browser sessions and MCP servers are part of the trust surface."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is Cline free?",
+      "answer": "The extension is open source and free. You pay for the model you connect, either through your provider's API or through Cline's own credit option, so total cost depends on usage."
+    },
+    {
+      "question": "Which models can Cline use?",
+      "answer": "Cline is model-agnostic: it connects to Anthropic, OpenAI, Google, OpenRouter, AWS Bedrock, Google Vertex, local runtimes like Ollama, and Cline's own provider. Pick a strong model for planning and a cheaper one for routine edits."
+    },
+    {
+      "question": "What is the difference between Plan and Act mode in Cline?",
+      "answer": "Plan mode can read and discuss but not change the workspace; Act mode executes edits, commands and browser actions. Planning first keeps expensive runs focused."
+    },
+    {
+      "question": "What are Cline checkpoints?",
+      "answer": "Workspace snapshots backed by a shadow git repository. You can restore the code, the conversation or both after a failed or unwanted run."
+    },
+    {
+      "question": "Does Cline support MCP?",
+      "answer": "Yes. You can install MCP servers to extend its tools, and each one should be reviewed and scoped before you enable auto-approval."
+    }
+  ],
+  "references": [
+    { "title": "Cline documentation", "url": "https://docs.cline.bot", "publisher": "Cline" },
+    { "title": "Cline product site", "url": "https://cline.bot", "publisher": "Cline" },
+    { "title": "Cline repository", "url": "https://github.com/cline/cline", "publisher": "Cline" },
+    { "title": "Model Context Protocol", "url": "https://modelcontextprotocol.io", "publisher": "MCP" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

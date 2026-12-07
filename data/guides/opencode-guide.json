@@ -1,0 +1,182 @@
+{
+  "id": "guide-opencode-guide",
+  "slug": "opencode-guide",
+  "title": "How to Use OpenCode: The Open-Source Terminal Coding Agent",
+  "excerpt": "Install OpenCode, connect any model provider, and run a disciplined plan-build-review loop in your terminal. Includes AGENTS.md context, agents, MCP, permissions and cost control.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-12-05T09:00:00.000Z",
+  "updatedAt": "2026-12-05T09:00:00.000Z",
+  "readingTimeMin": 11,
+  "coverImage": "/images/blog/guide-opencode-guide.svg",
+  "coverAlt": "OpenCode terminal agent loop cover with plan, build and review stages",
+  "keywords": [
+    "OpenCode",
+    "OpenCode tutorial",
+    "terminal coding agent",
+    "open source AI coding",
+    "AGENTS.md"
+  ],
+  "highlights": [
+    "OpenCode is a provider-agnostic terminal agent: you bring an API key (or a local model) instead of being locked to one vendor.",
+    "The plan/build split is the core safety mechanism: plan mode reads and reasons, build mode edits and runs commands.",
+    "A good AGENTS.md with commands, architecture and conventions improves output more than any prompt trick.",
+    "Permissions, not prompts, are what stop an agent from deleting the wrong thing or pushing to main.",
+    "Terminal agents are strongest in repos you can test: the test suite is the feedback loop that keeps edits honest."
+  ],
+  "bodyParagraphs": [
+    "OpenCode is an open-source AI coding agent that runs in your terminal. It reads your repository, proposes changes, edits files, runs commands and iterates, all inside a TUI or a scripted session. The distinguishing feature is that it is model-agnostic: you authenticate against the provider you already use, or point it at a local model, and keep the same workflow when you switch.",
+    "That flexibility is liberating and slightly dangerous. A powerful model with file-write and shell access can do a week of work in an afternoon, or delete a week of work in a minute. This guide focuses on the operating discipline: how to scope a session, what to put in your project context, when to use plan versus build, and how to review an agent's work like a skeptical senior engineer."
+  ],
+  "sections": [
+    {
+      "id": "why-terminal",
+      "heading": "Why a Terminal Agent Instead of an IDE Sidebar",
+      "paragraphs": [
+        "An IDE assistant optimizes for the line you are looking at. A terminal agent optimizes for the task: it can grep the repo, read ten files, run the test suite, inspect the failure and try again without you copying output between windows. That loop is the whole value proposition. It is also why terminal agents feel slower at first: you are delegating a workflow, not autocompleting a token.",
+        "OpenCode adds two practical advantages. First, it is open source, so the behavior is inspectable and extensible through plugins and configuration. Second, it is provider-agnostic, which means you can use a frontier model for planning, a cheaper model for mechanical edits, and a local model for sensitive repositories without changing tools.",
+        "There is also a collaboration benefit: because the session lives in a terminal, it composes with everything else you already script. You can run it over SSH, inside a container, in a CI job or behind a tmux session, and the transcript is text you can save, diff or grep. IDE agents are convenient; terminal agents are composable. Most engineers end up wanting both, using the IDE for tight edits and the terminal for tasks that span files and commands."
+      ]
+    },
+    {
+      "id": "install",
+      "heading": "Install and Connect a Provider",
+      "paragraphs": [
+        "Install the CLI with your package manager of choice, then authenticate. The exact command surface evolves, but the flow is stable: install, log in to a provider, start a session inside a project directory.",
+        "Keep credentials out of the repository. Use the CLI's auth store or environment variables from your shell profile, never a committed `.env` file that the agent might read into context."
+      ],
+      "code": {
+        "language": "bash",
+        "filename": "terminal",
+        "snippet": "# install (example)\nnpm install -g opencode-ai\n\n# authenticate with your provider, then start a session\nopencode auth login\ncd ~/projects/my-app\nopencode"
+      },
+      "bullets": [
+        "Start in the repo root so the agent sees the real project structure.",
+        "Check `git status` first; a clean tree makes every agent edit attributable.",
+        "Create a branch per session: `git switch -c agent/<task>`.",
+        "Have a test command ready before you ask for changes."
+      ]
+    },
+    {
+      "id": "session-loop",
+      "heading": "The Session Loop: Explore, Plan, Build, Verify",
+      "paragraphs": [
+        "Productive sessions follow the same shape. First the agent explores: it searches for the relevant files and summarizes how the feature works. Then it plans: a short list of edits, risks and questions. Only then does it build, and only after that does it verify with tests, type checks or a manual reproduction.",
+        "Do not skip the explore step on an unfamiliar codebase. If the agent starts editing in the first thirty seconds, it is guessing. Ask it to map the call path first, then propose a plan, then implement the smallest change that satisfies the plan."
+      ],
+      "diagram": {
+        "title": "A disciplined OpenCode session",
+        "caption": "The loop is deliberately boring: understand, plan, change one thing, verify, review. Skipping verification is how agents ship confident nonsense.",
+        "nodes": [
+          { "id": "scope", "label": "Scope the task", "detail": "one outcome + acceptance criteria", "kind": "start" },
+          { "id": "explore", "label": "Explore the codebase", "detail": "grep, read, trace the call path", "kind": "step" },
+          { "id": "plan", "label": "Plan mode", "detail": "files, steps, risks, test command", "kind": "decision" },
+          { "id": "build", "label": "Build mode", "detail": "edit files, run commands", "kind": "step" },
+          { "id": "verify", "label": "Run tests and type checks", "detail": "exit codes are the source of truth", "kind": "decision" },
+          { "id": "review", "label": "Review the diff and commit", "detail": "small, reversible commits", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "scope", "to": "explore" },
+          { "from": "explore", "to": "plan" },
+          { "from": "plan", "to": "build", "label": "approved" },
+          { "from": "build", "to": "verify" },
+          { "from": "verify", "to": "review", "label": "green" },
+          { "from": "verify", "to": "build", "label": "red" }
+        ]
+      }
+    },
+    {
+      "id": "plan-vs-build",
+      "heading": "Plan Mode vs Build Mode (and Permissions)",
+      "paragraphs": [
+        "Plan mode is read-only by default: the agent can inspect, reason and propose, but it cannot surprise you with edits. Build mode can write files and execute commands, subject to your permission settings. Use plan mode for anything that touches more than one file, and switch to build only when the plan is something you would approve in a code review.",
+        "Permissions are the real safety layer. Decide up front whether the agent may run arbitrary shell commands, only tests, or nothing without approval. Destructive commands (`rm -rf`, `git reset --hard`, database migrations, deploy scripts) should always require a human gate. If a command is irreversible, it does not belong in an agent's autonomous loop."
+      ],
+      "callout": "A useful rule: the agent may do anything you would let a new contractor do on their first day, with the same review and the same staging credentials."
+    },
+    {
+      "id": "context",
+      "heading": "Context That Actually Helps: AGENTS.md and File References",
+      "paragraphs": [
+        "OpenCode reads project instructions from AGENTS.md (and compatible context files). This is the highest-leverage file in the repository. Write down the commands that work, the architecture in five lines, the conventions that are non-obvious, and the things that must never be touched.",
+        "Reference specific files when precision matters (`@src/lib/billing.ts`), and let the agent search when you do not know where something lives. Paste error output rather than describing it: a stack trace is worth a paragraph of explanation."
+      ],
+      "code": {
+        "language": "markdown",
+        "filename": "AGENTS.md",
+        "snippet": "# Project: billing-service\n\n## Commands\n- Dev: `pnpm dev`\n- Test: `pnpm test -- --run`\n- Typecheck: `pnpm typecheck`\n\n## Architecture\n- Next.js App Router in `src/app`\n- Domain logic in `src/lib`, never in components\n- Postgres via `src/lib/db.ts`\n\n## Rules\n- Do not modify `prisma/migrations/` by hand.\n- Money is integer cents; never floats.\n- Add a test for every behavior change."
+      }
+    },
+    {
+      "id": "agents-and-mcp",
+      "heading": "Agents, Subagents and MCP",
+      "paragraphs": [
+        "OpenCode supports specialized agents with their own prompts, models and tool permissions, plus subagents that run isolated tasks and report back. Use them to separate roles: an explorer that only reads, a test-writer that may edit tests but not source, a reviewer that must not edit at all. Role separation reduces the chance that the same context that wrote a bug also approves the fix.",
+        "MCP servers extend the tool surface to external systems such as issue trackers, browsers, databases and documentation. Add one when it removes a manual copy-paste step, and remove it when it does not. Every server is a new capability with its own credentials and failure modes; a lean toolset is easier to reason about."
+      ]
+    },
+    {
+      "id": "cost",
+      "heading": "Model Choice and Cost Control",
+      "paragraphs": [
+        "Token cost is a function of context size, not just model price. Long agent sessions re-send the conversation and file contents on every turn, so a cheap model in a bloated session can cost more than an expensive model in a tight one. Start a fresh session per task, keep files scoped, and summarize instead of pasting entire directories.",
+        "Match the model to the phase: a strong reasoning model for planning and tricky debugging, a fast cheap model for mechanical renames and test scaffolding. If you run local models, expect a quality drop on multi-file reasoning but a privacy win for sensitive code."
+      ],
+      "table": {
+        "headers": ["Task type", "Model tier", "Why"],
+        "rows": [
+          ["Architecture plan, multi-file refactor", "Frontier reasoning", "Needs strong planning and long context"],
+          ["Mechanical edits, formatting, test stubs", "Fast/cheap", "High volume, low ambiguity"],
+          ["Sensitive repository", "Local model", "Data never leaves the machine"],
+          ["Final review of a risky diff", "Different strong model", "Fresh eyes catch different mistakes"]
+        ]
+      }
+    },
+    {
+      "id": "mistakes",
+      "heading": "Common Mistakes and a Review Checklist",
+      "paragraphs": [
+        "The most expensive mistake is a vague task in a dirty repository. The agent cannot distinguish your uncommitted experiment from intended code, and you cannot tell which changes are its fault. Commit or stash first.",
+        "The second is trusting a summary. Agents are optimized to sound finished; the diff and the test output are the only evidence that matters. Read the diff before you commit, even when the tests pass, because tests only cover what someone thought to assert.",
+        "Commit in small, coherent chunks as you go. If the agent goes off the rails, a clean revert to the last good commit costs seconds; untangling a 40-file uncommitted diff costs an afternoon. Small commits also make the review easier: one commit should tell one story that you can verify with one command."
+      ],
+      "bullets": [
+        "Dirty git tree → commit or stash before the session.",
+        "No acceptance criteria → write them in the prompt.",
+        "Agent running destructive commands → add permission gates.",
+        "Huge context → start fresh, reference files explicitly.",
+        "Passing tests but a weird diff → review anyway.",
+        "Secrets in the repo → rotate and remove them."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is OpenCode free?",
+      "answer": "The tool itself is open source. You pay for the model provider you connect, or nothing extra if you run a local model. Check the official docs for current licensing and provider support."
+    },
+    {
+      "question": "Which models does OpenCode support?",
+      "answer": "It is provider-agnostic and supports many cloud providers plus local models through OpenAI-compatible endpoints. The exact list changes often; see opencode.ai/docs."
+    },
+    {
+      "question": "Is it safe to let it run shell commands?",
+      "answer": "Only with permission gates and a disposable branch. Treat shell access as a privilege: allow tests and read-only commands, require approval for anything destructive or networked."
+    },
+    {
+      "question": "How is OpenCode different from Claude Code?",
+      "answer": "Both are terminal agents. OpenCode is open source and model-agnostic, while Claude Code is tied to Anthropic's models and ecosystem. The workflow discipline is similar; the choice is mostly about model flexibility versus vendor integration."
+    }
+  ],
+  "references": [
+    { "title": "OpenCode Documentation", "url": "https://opencode.ai/docs", "publisher": "OpenCode" },
+    { "title": "OpenCode on GitHub", "url": "https://github.com/sst/opencode", "publisher": "SST" },
+    { "title": "AGENTS.md Convention", "url": "https://agents.md/", "publisher": "AGENTS.md" },
+    { "title": "Model Context Protocol", "url": "https://modelcontextprotocol.io/", "publisher": "MCP" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

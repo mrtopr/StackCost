@@ -1,0 +1,178 @@
+{
+  "id": "guide-submagic-guide",
+  "slug": "submagic-guide",
+  "title": "How to Use Submagic for Viral Captions",
+  "excerpt": "A hands-on Submagic guide: getting accurate auto-captions, styling them for retention without clutter, cleaning up shorts, and exporting captions that survive every platform's safe zones.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-08-12T09:00:00.000Z",
+  "updatedAt": "2026-08-12T09:00:00.000Z",
+  "readingTimeMin": 9,
+  "coverImage": "/images/blog/guide-submagic-guide.svg",
+  "coverAlt": "Submagic cover: a vertical video with animated word-by-word captions",
+  "keywords": [
+    "Submagic tutorial",
+    "AI captions for shorts",
+    "viral captions",
+    "auto subtitle generator",
+    "TikTok caption style"
+  ],
+  "highlights": [
+    "Submagic's core job is timing and typography: accurate word-level captions, styled templates and a transcript editor that fixes both in one place.",
+    "Fix the transcript before touching the design; a wrong name or number is more damaging than a plain caption style.",
+    "One to three words per line with a highlighted keyword outperforms long subtitle blocks on a phone screen.",
+    "Keep captions inside the middle-safe area of a 1080x1920 frame -- roughly the central 1080x1200 -- so platform UI does not cover them.",
+    "Most caption tools look the same at a glance; the real differentiators are language support, export formats and how fast you can correct the transcript."
+  ],
+  "bodyParagraphs": [
+    "Submagic is a short-form video editor built around one job: making captions that hold attention. You upload a vertical clip, it transcribes the speech, and you get animated word-by-word captions you can edit, style and embellish with emojis, zooms, B-roll and sound effects. It is aimed at creators who post to TikTok, Reels and Shorts and want a polished caption look without opening a full timeline editor.",
+    "Captions are not decoration. Most short-form viewing happens with sound off or in noisy places, so the text is often the only thing carrying the joke, the number or the name. This guide covers the workflow, the styling decisions that actually affect retention, and the checks that keep a good clip from looking cheap."
+  ],
+  "sections": [
+    {
+      "id": "mental-model",
+      "heading": "The Mental Model: Timing, Text and Typography",
+      "paragraphs": [
+        "A caption is three things stacked: when words appear, what they say, and how they look. Submagic automates all three from the audio, then gives you an editor for each. Timing errors show up as captions that lag the speech or flash too fast; text errors show up as wrong names, dropped words and misheard jargon; typography errors show up as text that is unreadable on a phone or hidden behind platform buttons.",
+        "The order of operations matters. Fixing text first is cheap; fixing text after you have styled and embellished is expensive because every change ripples through the layout. Think of it as a pipeline: transcribe, correct, style, embellish, export. Skipping the correction step is the single most common reason a caption video looks amateur."
+      ]
+    },
+    {
+      "id": "setup",
+      "heading": "Setup: Project, Language and Template",
+      "paragraphs": [
+        "Create a project and upload an MP4, MOV or a link depending on what the workspace supports. Set the spoken language explicitly -- auto-detect works for clear English but struggles with accents, code-switching and noisy rooms. Pick a template close to what you want before generating, because the template determines font, animation, line breaks and highlight behavior.",
+        "Work in a 9:16 project for Shorts, Reels and TikTok, and check the platform safe zones immediately. The top roughly 10 percent and the bottom roughly 20 percent of a 1080x1920 frame are covered by app UI on at least one platform. If your captions sit there, the funniest line of the clip will be hidden behind a username."
+      ],
+      "bullets": [
+        "Upload the highest-bitrate copy of the clip you have.",
+        "Set language manually instead of trusting auto-detect.",
+        "Choose a template with strong contrast and a readable font.",
+        "Preview on a phone-sized canvas, not just the desktop editor.",
+        "Keep the raw transcript exported before making edits."
+      ]
+    },
+    {
+      "id": "caption-workflow",
+      "heading": "The Caption Workflow, Step by Step",
+      "paragraphs": [
+        "Generate captions, then read the transcript top to bottom while listening to the clip. Correct names, numbers, product terms and filler words. Delete repeated stutters; keep intentional ones, because they carry personality. If the tool supports speaker labels, assign them, since many templates color captions by speaker.",
+        "Next, style. Choose a highlight color that matches your brand, set one to three words per line, and decide whether to emphasize every line or only keywords. Then embellish sparingly: an emoji on a punchline, a zoom on a reveal, a sound effect on a cut. Every extra element should mark a moment, not fill space.",
+        "Finally, export. Check the output at 1080x1920 with captions burned in, and export an SRT or VTT as well if you may need to re-edit without the tool. Watch the full export once on your phone before publishing; the desktop preview lies about size more often than you would expect."
+      ],
+      "diagram": {
+        "title": "Caption pipeline",
+        "caption": "Correct the text before styling. Each later stage multiplies the cost of an earlier mistake.",
+        "nodes": [
+          { "id": "upload", "label": "Upload clip", "detail": "vertical MP4 or link", "kind": "start" },
+          { "id": "transcribe", "label": "Transcribe", "detail": "language set manually", "kind": "step" },
+          { "id": "correct", "label": "Correct the transcript", "detail": "names · numbers · filler", "kind": "step" },
+          { "id": "style", "label": "Pick and tune a template", "detail": "line length · highlight · contrast", "kind": "step" },
+          { "id": "embellish", "label": "Add emoji, zooms, B-roll", "detail": "one effect per moment", "kind": "step" },
+          { "id": "export", "label": "Export and phone-check", "detail": "MP4 + SRT", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "upload", "to": "transcribe" },
+          { "from": "transcribe", "to": "correct", "label": "first pass" },
+          { "from": "correct", "to": "style" },
+          { "from": "style", "to": "embellish" },
+          { "from": "embellish", "to": "export" }
+        ]
+      }
+    },
+    {
+      "id": "styling-tactics",
+      "heading": "Styling Tactics That Actually Affect Retention",
+      "paragraphs": [
+        "Line length is the biggest lever. Two or three words per line keeps the viewer's eye anchored to the speaker's face; five or six words force them to read instead of watch. If the template supports keyword highlighting, use it on the single most important word per line and leave the rest neutral. Rainbow captions compete with everything else on screen.",
+        "Contrast beats color. White text with a heavy dark outline or a solid backing box survives every background; a pastel font on a pastel wall does not. Keep the font size large enough that the caption is readable at arm's length, and avoid placing it over the speaker's mouth. Bottom-center or mid-lower third is usually right, inside the safe area.",
+        "Emoji and effects should be punctuation, not content. One emoji per punchline, one zoom per reveal, one whoosh per hard cut. If you strip all the embellishments and the clip still works, you have used them correctly. If it collapses, you were covering for a weak edit."
+      ],
+      "callout": "Mute the clip and watch it once. If you cannot follow the story from the captions alone, the text is too sparse -- not the effects."
+    },
+    {
+      "id": "walkthrough",
+      "heading": "A Real Walkthrough: 45-Second Talking-Head Clip",
+      "paragraphs": [
+        "Take a 45-second clip of a founder explaining a pricing mistake: 1080x1920, clean lav audio, one speaker, a white wall behind them. The raw transcript contains two wrong numbers and a repeated 'um' at the start. After correction, the line reads 'we were charging $19 for a plan that cost us $23 to run' -- the numbers matter, and the auto-transcript had both wrong.",
+        "The template choice is a bold sans-serif with a yellow keyword highlight and no backing box, since the wall is plain. Captions run at two words per line, with the key number highlighted on the punchline. One zoom lands on 'cost us $23', one emoji marks the reaction, and nothing else is added. Export time is under two minutes for the render.",
+        "The finished clip is 45 seconds, 1080x1920, burned-in captions plus an SRT. The before/after is not dramatic in a screenshot, but the corrected numbers are the difference between a credible story and a clip that gets corrected in the comments."
+      ],
+      "table": {
+        "headers": ["Decision", "Choice", "Why"],
+        "rows": [
+          ["Words per line", "2", "Keeps eyes on the face, not the text"],
+          ["Highlight", "One keyword", "Signals the punchline without noise"],
+          ["Box behind text", "None", "Plain background, outline is enough"],
+          ["Emoji", "One", "Marks the reaction, not every line"],
+          ["Export", "MP4 + SRT", "Re-editable if the platform changes"]
+        ]
+      }
+    },
+    {
+      "id": "pricing-and-limits",
+      "heading": "Pricing, Limits and Who Should Skip It",
+      "paragraphs": [
+        "Submagic sells subscriptions tiered by how many videos you process per month, with a free entry point that is limited and typically watermarked, and higher plans that add minutes, languages and team features. Check the pricing page for current allowances, because caption tools compete aggressively on limits. As a rule of thumb, a single 60-second short is cheap to process; a weekly podcast clip batch is what actually consumes a plan.",
+        "Skip it if you need a full multi-track editor, frame-accurate color work or long-form output. Skip it too if you already have a caption workflow you like inside CapCut or Premiere and only need occasional subtitles. It earns its subscription when captions are the bottleneck and you publish vertical video several times a week."
+      ],
+      "table": {
+        "headers": ["Tool", "Best for", "Watch out for"],
+        "rows": [
+          ["Submagic", "Fast, stylish captions on short clips", "Template sameness across a batch"],
+          ["CapCut", "Free captioning plus a full timeline", "Manual styling is slower"],
+          ["VEED", "Browser editing with captions and translation", "Heavier editor, more clicks"],
+          ["OpusClip", "Cutting long videos into shorts first", "Clip selection is the weak link, not captions"]
+        ]
+      }
+    },
+    {
+      "id": "mistakes",
+      "heading": "Mistakes and Quality Checks",
+      "paragraphs": [
+        "The classic mistake is styling before correcting. A beautiful caption that says the wrong product name is worse than a plain one that says the right thing. The second is over-embellishing: when every line has an emoji, none of them mean anything. The third is ignoring the safe zone, which makes the best part of the clip invisible on at least one platform.",
+        "The fourth is exporting only the burned-in file. Keep an SRT or the raw transcript so you can re-edit when you change platforms or want to translate. The fifth is judging on the desktop preview; phone screens are smaller and brighter than you think, and a font that looks elegant in the editor can turn to mush at 1080 pixels wide."
+      ],
+      "bullets": [
+        "Transcript corrected before any styling.",
+        "Two to three words per line, one highlighted keyword.",
+        "Captions inside the middle-safe area.",
+        "Emoji and zooms only on real moments.",
+        "Full export watched on a phone with sound off.",
+        "SRT kept alongside the MP4."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is Submagic free?",
+      "answer": "There is a free entry point with limits, and paid plans tiered by video volume and features. Exact allowances change, so check the official pricing page before relying on the free tier for a publishing schedule."
+    },
+    {
+      "question": "Does Submagic support languages other than English?",
+      "answer": "Yes, it supports many languages for transcription and captions, though quality varies by language and accent. Set the language explicitly and check the transcript before styling -- the automatic detection is the weakest link."
+    },
+    {
+      "question": "Can I edit the captions after they are generated?",
+      "answer": "Yes. The transcript editor lets you fix words, retime lines and remove filler. That is the most important feature in the tool: accurate text matters more than the animation."
+    },
+    {
+      "question": "Does Submagic export SRT files?",
+      "answer": "SRT or similar subtitle exports are available depending on the plan. Keep one alongside the burned-in MP4 so you can re-edit or translate later without redoing the captions."
+    },
+    {
+      "question": "Should I use Submagic or my editor's built-in captions?",
+      "answer": "Use Submagic when captions are the main deliverable and you want a styled, animated look quickly. Use your editor's built-in captions when you are already in a timeline for other reasons and just need accurate subtitles."
+    }
+  ],
+  "references": [
+    { "title": "Submagic", "url": "https://www.submagic.co/", "publisher": "Submagic" },
+    { "title": "Submagic Documentation", "url": "https://docs.submagic.co/", "publisher": "Submagic" },
+    { "title": "Submagic Pricing", "url": "https://www.submagic.co/pricing", "publisher": "Submagic" }
+  ],
+  "relatedLinks": [
+    { "label": "More AI Tool Guides", "href": "/blog" },
+    { "label": "Compare SaaS Tool Pricing", "href": "/saas-tools" }
+  ]
+}

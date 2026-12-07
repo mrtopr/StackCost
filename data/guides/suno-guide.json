@@ -1,0 +1,180 @@
+{
+  "id": "guide-suno-guide",
+  "slug": "suno-guide",
+  "title": "How to Use Suno to Generate Songs and Soundtracks",
+  "excerpt": "A practical Suno guide: writing style prompts, using Custom mode with structure tags, extending and refining songs, and knowing when generated music is legally safe to publish.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-08-17T09:00:00.000Z",
+  "updatedAt": "2026-08-17T09:00:00.000Z",
+  "readingTimeMin": 9,
+  "coverImage": "/images/blog/guide-suno-guide.svg",
+  "coverAlt": "Suno cover: a prompt box turning into a waveform and song structure blocks",
+  "keywords": [
+    "Suno tutorial",
+    "AI music generator",
+    "generate songs with AI",
+    "Suno prompts",
+    "AI soundtrack"
+  ],
+  "highlights": [
+    "Suno turns a text prompt into a complete song -- vocals, instruments and mix -- and Custom mode lets you control lyrics and structure.",
+    "Describe genre, mood, instrumentation, tempo and vocal type in that order; vague prompts produce generic pop.",
+    "Structure tags like [Verse], [Chorus] and [Bridge] are the difference between a generated song and a generated jingle.",
+    "Generate several takes of the same prompt, then extend or remix the best one instead of rewriting from scratch.",
+    "Commercial use depends on your plan and the terms; copyright in purely AI-generated music is legally unsettled, so keep human input and records."
+  ],
+  "bodyParagraphs": [
+    "Suno is an AI music generator: you describe a song in text, and it produces audio with instruments, vocals and lyrics. It is used for background tracks, podcast intros, game prototypes, ad demos and hobby songwriting -- anywhere you need music in minutes instead of a studio session.",
+    "The output is only as good as the prompt and the editing around it. This guide covers the two modes, how to describe a style so Suno actually follows it, how to structure lyrics, how to extend a promising generation, and where the legal lines are before you publish."
+  ],
+  "sections": [
+    {
+      "id": "mental-model",
+      "heading": "The Mental Model: Prompt, Mode and Structure",
+      "paragraphs": [
+        "Suno has two ways in. Simple mode takes a description -- or just a mood -- and writes the lyrics and music for you. Custom mode takes your own lyrics and a style prompt, which is what you want for anything intentional. Both modes generate two variations per request, and each variation can be extended, remixed or edited afterward.",
+        "Think of the prompt as a producer's brief, not a search query. It should name the genre, the mood, the instruments, the tempo, the vocal type and the production era. The model weighs earlier descriptors more heavily, so put the most important words first. 'Melancholy acoustic folk, fingerpicked guitar, slow tempo, intimate female vocal, no drums' behaves very differently from 'sad song'."
+      ]
+    },
+    {
+      "id": "setup",
+      "heading": "Setup: Account, Credits and a Prompt Scratchpad",
+      "paragraphs": [
+        "Create an account and check your daily credit balance. Each generation costs credits, and extending or remixing costs more, so a free account is for experimentation and a paid plan is for actual production. Keep a plain text scratchpad of prompts and lyrics outside the tool -- regenerating is easier when you can compare versions.",
+        "Before generating, decide the use case. A 30-second podcast intro needs a strong opening and a clean ending, not a three-minute arc. A background track needs low intensity and no vocals. A full song needs a verse-chorus structure and a lyric you are willing to iterate on. Write that decision down; it changes the prompt."
+      ],
+      "bullets": [
+        "Track credits per session; extensions add up quickly.",
+        "Keep prompts and lyrics in a scratchpad with version numbers.",
+        "Decide duration and use case before the first generation.",
+        "Use instrumental mode for anything that will sit under speech.",
+        "Save the best generation ID or link so you can return to it."
+      ]
+    },
+    {
+      "id": "workflow",
+      "heading": "The Song Workflow, Step by Step",
+      "paragraphs": [
+        "Start with a style prompt and generate two takes. Listen for the overall vibe, not the details -- you are choosing a direction, not a final mix. If both takes are wrong in the same way, the prompt is wrong; if one is close, keep it and refine.",
+        "Switch to Custom mode for the keeper. Paste your lyrics with structure tags, tighten the style prompt, and regenerate. Compare the new pair against the old one. When a section is good but the rest is not, extend from the good section rather than starting over.",
+        "Finish with the practical steps: download the best take as WAV if your plan allows, trim the intro and outro in an editor, and normalize the loudness to match the rest of your project. If the song will sit under voice, duck it by a few dB rather than lowering the whole track."
+      ],
+      "diagram": {
+        "title": "Suno generation loop",
+        "caption": "Judge direction first, details later. Extension is cheaper than rewriting a prompt from zero.",
+        "nodes": [
+          { "id": "brief", "label": "Write the producer brief", "detail": "genre · mood · instruments · tempo", "kind": "start" },
+          { "id": "generate", "label": "Generate two takes", "detail": "Simple or Custom", "kind": "step" },
+          { "id": "judge", "label": "Judge the direction", "detail": "vibe first, details second", "kind": "decision" },
+          { "id": "refine", "label": "Refine prompt and lyrics", "detail": "structure tags · descriptor order", "kind": "step" },
+          { "id": "extend", "label": "Extend the best section", "detail": "continue rather than restart", "kind": "step" },
+          { "id": "export", "label": "Download and edit", "detail": "trim · normalize · duck", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "brief", "to": "generate" },
+          { "from": "generate", "to": "judge" },
+          { "from": "judge", "to": "extend", "label": "close enough" },
+          { "from": "judge", "to": "refine", "label": "wrong direction" },
+          { "from": "refine", "to": "generate" },
+          { "from": "extend", "to": "export" }
+        ]
+      }
+    },
+    {
+      "id": "prompt-and-lyrics",
+      "heading": "Prompt and Lyric Tactics That Actually Work",
+      "paragraphs": [
+        "Order your descriptors deliberately: genre, mood, instrumentation, tempo, vocal type, production style. 'Lo-fi hip hop, rainy night, warm vinyl crackle, mellow piano, 80 BPM, instrumental' is a brief. Add negative direction when it matters -- 'no drums', 'no vocals', 'no build' -- because the model otherwise fills space with what it has heard most.",
+        "Use structure tags in the lyrics: [Intro], [Verse], [Pre-Chorus], [Chorus], [Bridge], [Instrumental], [Outro]. They tell the model where to change energy. Keep lines singable -- eight to twelve syllables per line is a good starting range -- and rhyme loosely rather than forcing a perfect rhyme that sounds like a greeting card.",
+        "Avoid naming living artists in prompts; most platforms restrict it and it is the wrong way to get a style anyway. Describe the sound instead: era, instruments, production, vocal texture. Iterate one variable at a time so you can tell what changed the output."
+      ],
+      "callout": "If a chorus is weak, shorten it. AI songs often bury a hook under too many words -- four lines with repetition beat eight lines with new information."
+    },
+    {
+      "id": "walkthrough",
+      "heading": "A Real Walkthrough: Podcast Intro and a Full Track",
+      "paragraphs": [
+        "For the intro: prompt 'upbeat tech podcast intro, 8 seconds, synth bass, clean guitar, no vocals, energetic but not aggressive, ends on a clean hit'. Two takes come back; one has a vocal chop, so regenerate with 'no vocals' repeated and extend the cleaner one. Trim to 8 seconds, fade the tail and normalize to the voiceover level.",
+        "For the full track: write a 16-line lyric with [Verse], [Chorus], [Verse], [Chorus], [Bridge], [Final Chorus]. Style prompt: 'anthemic indie pop, bright piano, driving drums, 120 BPM, male vocal, warm 2000s production'. Generate, keep the take with the better chorus, regenerate the verse with a tighter prompt, then extend the outro. Export WAV, edit the first 20 seconds down, and you have a demo worth sharing.",
+        "Both jobs take under an hour. The intro is the more useful daily workflow because it is short, reusable and easy to re-generate when the show rebrands."
+      ],
+      "table": {
+        "headers": ["Project", "Prompt focus", "Post-production"],
+        "rows": [
+          ["Podcast intro", "8 sec, no vocals, clean ending", "Trim, fade, normalize to -16 LUFS"],
+          ["Background bed", "Low intensity, instrumental, loopable", "Duck under voice, loop seamlessly"],
+          ["Full song demo", "Structure tags, strong chorus", "Extend outro, trim intro, light master"],
+          ["Ad jingle", "Hook first, brand-friendly, 15 sec", "Cut to picture, leave room for voice"]
+        ]
+      }
+    },
+    {
+      "id": "pricing-and-rights",
+      "heading": "Pricing, Rights and Who Should Skip It",
+      "paragraphs": [
+        "Suno uses daily or monthly credits with a free tier and paid plans that add credits, higher-quality downloads and commercial terms. Check the pricing page for the current allowance, because generations, extensions and downloads consume credits differently. The practical budgeting question is how many finished tracks you need per month, not how many generations you can burn.",
+        "Rights are the part to read carefully. The terms allow commercial use on paid plans, but copyright in purely AI-generated music is legally unsettled in many jurisdictions and may not be protectable. Keep records of your prompts, lyrics and edits, add meaningful human arrangement and lyrics where you can, and do not assume a generated track gives you exclusive rights.",
+        "Skip Suno if you need a specific performance, a real instrument solo, or music that must clear a particular copyright. For those, hire a musician or license stock music. Use it when you need a decent, original-sounding track fast and can do the editing yourself."
+      ],
+      "table": {
+        "headers": ["Option", "Best for", "Watch out for"],
+        "rows": [
+          ["Suno", "Fast original songs and beds", "Rights uncertainty, generic takes"],
+          ["Udio", "A second opinion on AI music", "Different style bias, same legal questions"],
+          ["Stock music library", "Cleared, predictable background", "Sounds familiar, subscription cost"],
+          ["Human composer", "Specific performance and emotion", "Cost and turnaround"]
+        ]
+      }
+    },
+    {
+      "id": "mistakes",
+      "heading": "Mistakes and Quality Checks",
+      "paragraphs": [
+        "The most common mistake is a vague prompt. 'Epic music' produces generic epic music; 'epic orchestral trailer, low brass, taiko drums, 90 BPM, no vocals, slow build' produces something usable. The second is over-long lyrics: too many words per section makes the vocal rush and the hook disappear.",
+        "The third is accepting the first take. Always generate a pair, compare, and extend the better one. The fourth is forgetting post-production: a raw generation often has a long intro, a messy ending and inconsistent loudness. Trim, fade and normalize before it touches a real project.",
+        "The fifth is legal sloppiness. If the track goes into an ad, a course or a monetized video, read the terms for your plan, keep your prompt and edit records, and avoid imitating an artist or a copyrighted melody."
+      ],
+      "bullets": [
+        "Prompt names genre, mood, instruments, tempo and vocals.",
+        "Structure tags present in every song lyric.",
+        "Two takes generated and compared before choosing.",
+        "Intro trimmed, outro faded, loudness normalized.",
+        "Terms for your plan read before publishing.",
+        "Prompt, lyrics and edits archived with the track."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is Suno free?",
+      "answer": "There is a free tier with a daily credit allowance, and paid plans add credits, higher-quality downloads and commercial terms. Check the official pricing page for the current limits."
+    },
+    {
+      "question": "Can I use Suno songs commercially?",
+      "answer": "Paid plans generally allow commercial use under the terms, but copyright in AI-generated music is legally uncertain and you may not get exclusive rights. Read the current terms and keep records of your prompts and edits."
+    },
+    {
+      "question": "Can I write my own lyrics in Suno?",
+      "answer": "Yes, Custom mode accepts your lyrics. Add structure tags like [Verse] and [Chorus] so the model knows where to change energy, and keep lines short enough to sing comfortably."
+    },
+    {
+      "question": "How long can a Suno song be?",
+      "answer": "A single generation is a few minutes at most, but you can extend a song section by section. Plan the length by use case: 8 seconds for an intro, 30-60 for a bed, several minutes for a full track."
+    },
+    {
+      "question": "Do I own the copyright to a Suno song?",
+      "answer": "That depends on jurisdiction and on how much human authorship is involved. Purely AI-generated output may not be copyrightable, so adding original lyrics, arrangement and editing is both a creative and a practical choice."
+    }
+  ],
+  "references": [
+    { "title": "Suno", "url": "https://suno.com/", "publisher": "Suno" },
+    { "title": "Suno Help Center", "url": "https://help.suno.com/", "publisher": "Suno" },
+    { "title": "Suno Pricing", "url": "https://suno.com/pricing", "publisher": "Suno" }
+  ],
+  "relatedLinks": [
+    { "label": "More AI Tool Guides", "href": "/blog" },
+    { "label": "Compare SaaS Tool Pricing", "href": "/saas-tools" }
+  ]
+}

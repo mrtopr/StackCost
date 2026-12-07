@@ -1,0 +1,200 @@
+{
+  "id": "guide-how-to-use-ai-guide",
+  "slug": "how-to-use-ai-guide",
+  "title": "How to Use AI: A Practical Beginner-to-Advanced Guide",
+  "excerpt": "A durable mental model for using AI well: pick the right tool, write prompts that specify outcomes, verify claims, protect private data, and build workflows that survive model upgrades.",
+  "category": "Tech Guide",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-12-02T09:00:00.000Z",
+  "updatedAt": "2026-12-02T09:00:00.000Z",
+  "readingTimeMin": 12,
+  "coverImage": "/images/blog/guide-how-to-use-ai-guide.svg",
+  "coverAlt": "Practical AI usage guide cover showing a task, verification and workflow loop",
+  "keywords": [
+    "how to use AI",
+    "AI beginner guide",
+    "AI workflow",
+    "prompting basics",
+    "AI verification"
+  ],
+  "highlights": [
+    "AI is a probabilistic assistant, not an oracle: it is strongest at drafting, transforming and explaining, weakest at knowing facts it was not given.",
+    "The highest-leverage prompt pattern is task + context + constraints + output format + an example of good output.",
+    "Verify anything that will be published, sent, deployed or used to make a decision; treat unverified output as a draft.",
+    "Never paste secrets, customer data or unreleased material into a consumer AI tool unless your policy explicitly allows it.",
+    "The durable skill is workflow design: decide which steps AI drafts, which steps humans approve, and where the evidence comes from."
+  ],
+  "bodyParagraphs": [
+    "Using AI well is less about finding the perfect prompt and more about knowing what kind of task you are handing over. Large language models are excellent at transforming text, generating options, explaining concepts, writing first drafts and gluing tools together. They are unreliable at recalling precise facts, doing arithmetic without tools, and knowing what happened after their training data ends.",
+    "This guide gives you a mental model, a prompt pattern, a verification habit and a privacy policy you can apply to any tool, from ChatGPT and Claude to Gemini, local models and coding agents. It deliberately avoids tool-specific tricks that expire in a quarter."
+  ],
+  "sections": [
+    {
+      "id": "mental-model",
+      "heading": "The Mental Model: What AI Is Good At",
+      "paragraphs": [
+        "Think of a language model as a very well-read intern who works at lightning speed, never says 'I don't know' unless trained to, and cannot access the world unless you give it tools. That framing predicts both its strengths and its failure modes: it will produce a confident, well-formatted answer whether or not the underlying facts are right.",
+        "Match the task to the capability. Drafting, summarizing, rewriting, brainstorming, translating, explaining, classifying and extracting structure are high-reliability tasks. Recalling a specific number, citing a source, legal or medical judgment, and anything requiring fresh live data are low-reliability tasks unless you supply the source or a tool."
+      ],
+      "table": {
+        "headers": ["Task", "AI reliability", "Human role"],
+        "rows": [
+          ["Drafting an email or outline", "High", "Edit tone and facts"],
+          ["Summarizing a document you provide", "High", "Check omissions"],
+          ["Recalling exact statistics", "Low", "Verify the source"],
+          ["Explaining a concept", "High", "Check with a primary source"],
+          ["Legal / medical / financial decision", "Low", "Consult a professional"],
+          ["Code generation with tests", "Medium-high", "Review and run tests"]
+        ]
+      }
+    },
+    {
+      "id": "choose-tool",
+      "heading": "Choose the Tool by the Job",
+      "paragraphs": [
+        "Most tools now overlap heavily. Choose by the job's shape: a chat assistant for thinking and drafting, a research tool with citations for web questions, a coding agent for repository work, an image or video model for media, and an automation platform for repetitive multi-step tasks.",
+        "Avoid tool sprawl. One assistant you know deeply beats five you use shallowly. Add a tool only when it removes a specific bottleneck: citations, video, code execution, or access to your private documents."
+      ]
+    },
+    {
+      "id": "prompt-pattern",
+      "heading": "The Prompt Pattern That Works Everywhere",
+      "paragraphs": [
+        "A useful prompt has five parts: the task, the context, the constraints, the output format, and an example. The example is optional but disproportionately powerful when you care about style or structure.",
+        "Iterate in one conversation rather than starting over. Tell the model what is wrong with the last answer: too long, too generic, wrong audience, missing a counterargument. Specific critique produces specific improvement."
+      ],
+      "code": {
+        "language": "text",
+        "filename": "prompt-pattern.txt",
+        "snippet": "Task: [what you want produced]\nContext: [audience, situation, source material]\nConstraints: [length, tone, things to avoid]\nFormat: [bullets, table, JSON, sections]\nExample: [a short sample of good output]\n\nCritique loop: 'Keep X, fix Y, make Z more concrete.'"
+      }
+    },
+    {
+      "id": "verification",
+      "heading": "Verification: The Non-Negotiable Habit",
+      "paragraphs": [
+        "Anything that leaves your hands needs a verification step proportional to its consequence. A brainstorm needs none. A customer email needs a read. A published article needs source checks. Code needs tests. A medical or legal claim needs a professional.",
+        "Check citations by opening them, not by trusting the link text. Ask the model for its uncertainty and for what would change its answer. When a number matters, ask for the calculation and redo it yourself or in a spreadsheet."
+      ],
+      "diagram": {
+        "title": "Before you trust an AI output",
+        "caption": "The more consequential the output, the more independent evidence it needs. A confident tone is not evidence.",
+        "nodes": [
+          { "id": "task", "label": "What will you do with the output?", "kind": "start" },
+          { "id": "consequence", "label": "Is it consequential?", "detail": "published · sent · deployed · decision", "kind": "decision" },
+          { "id": "draft", "label": "Use it as a draft", "detail": "edit for tone and facts", "kind": "step" },
+          { "id": "verify", "label": "Verify independently", "detail": "sources · tests · expert · data", "kind": "step" },
+          { "id": "refine", "label": "Refine with specific critique", "detail": "keep X · fix Y · add Z", "kind": "step" },
+          { "id": "ship", "label": "Publish or act", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "task", "to": "consequence" },
+          { "from": "consequence", "to": "draft", "label": "low stakes" },
+          { "from": "consequence", "to": "verify", "label": "high stakes" },
+          { "from": "draft", "to": "refine" },
+          { "from": "verify", "to": "refine" },
+          { "from": "refine", "to": "ship" }
+        ]
+      }
+    },
+    {
+      "id": "privacy",
+      "heading": "Privacy, Security and Data Hygiene",
+      "paragraphs": [
+        "Assume anything you paste into a consumer tool may be stored, reviewed or used according to that vendor's terms. Read the data controls once per tool and decide: does it train on my content, how long is it retained, can I turn it off, and where is it processed?",
+        "Use enterprise or API tiers for customer data, redact identifiers, and never paste credentials, API keys, full card numbers or health records into a chat window. For sensitive documents, a local model or an approved enterprise deployment is the right tool."
+      ],
+      "bullets": [
+        "Redact names, emails, account numbers and locations.",
+        "Turn off training where the setting exists.",
+        "Use an approved enterprise workspace for work data.",
+        "Never paste secrets; rotate anything you accidentally shared.",
+        "Check the vendor's retention policy before uploading files."
+      ]
+    },
+    {
+      "id": "workflows",
+      "heading": "Four Workflows to Copy",
+      "paragraphs": [
+        "Writing: outline with AI, write the draft yourself or with AI, then use AI as an editor with a specific brief ('cut 20%, remove hedging, keep the technical terms'). Learning: ask for a explanation at three levels, then a quiz, then have AI grade your answer and point to the gap. Research: gather sources yourself, paste them in, ask for a synthesis that cites each claim back to the source. Coding: describe the change, ask for a plan, implement in small steps, and require tests."
+      ]
+    },
+    {
+      "id": "learning-plan",
+      "heading": "A 30-Day Plan to Get Good",
+      "paragraphs": [
+        "Week one: pick one assistant and use it for a single recurring job every day, such as summarizing meetings or drafting replies. Keep a file of prompts that worked and prompts that failed. The goal is calibration: you want to feel where the model is reliable before you trust it with anything larger.",
+        "Week two: add verification. For every consequential answer, open the primary source or run the calculation yourself. Notice how often the model is directionally right but numerically wrong, or confident about a detail that does not exist. This is the week most people skip, and it is the week that separates useful users from disappointed ones.",
+        "Week three: build one small workflow end to end, for example research → outline → draft → edit → fact-check. Write the steps down and notice which steps the model accelerates and which steps it makes worse. Week four: automate the boring middle step with a template or a structured output, and invite a coworker to run your workflow without your help. If they cannot, the workflow is still in your head, not in your system."
+      ],
+      "bullets": [
+        "Keep a prompt journal with the task, the prompt and the outcome.",
+        "Verify one claim per day against a primary source.",
+        "Build one complete workflow rather than ten half-workflows.",
+        "Teach the workflow to someone else to find the hidden steps.",
+        "Re-test your assumptions whenever the tool updates."
+      ]
+    },
+    {
+      "id": "measuring-value",
+      "heading": "How to Tell If AI Is Actually Helping",
+      "paragraphs": [
+        "Measure the workflow, not the output. Pick one recurring task, record how long it takes without AI and how long it takes with AI including review, and compare quality on a simple rubric. Most first attempts show a speed gain on drafting and a speed loss on verification; the net win appears when you keep the verified parts and stop re-doing the model's work.",
+        "Watch for the two failure modes: false speed, where you save ten minutes writing and spend twenty fixing, and false quality, where the output looks polished enough that you stop checking. A weekly ten-minute review of your own workflow catches both before they become habits.",
+        "Keep the human steps explicit in whatever system you build. If a step requires judgment, name it as a human step rather than hoping the model will get it right."
+      ]
+    },
+    {
+      "id": "automation",
+      "heading": "From Chat to Automation to Agents",
+      "paragraphs": [
+        "Once a prompt works reliably, automate it. The ladder is: save the prompt as a template, turn it into a workflow with structured inputs and outputs, then give an agent tools and let it act in a loop with checkpoints.",
+        "Each step up the ladder increases leverage and risk. Add autonomy only where you have a verification signal: tests for code, a schema for data, a human approval for anything irreversible."
+      ]
+    },
+    {
+      "id": "mistakes",
+      "heading": "Common Mistakes",
+      "paragraphs": [
+        "Most disappointment comes from expecting the wrong thing: asking for truth when you wanted creativity, or asking for creativity when you needed a fact. Be explicit about which one you want."
+      ],
+      "bullets": [
+        "Treating fluent output as verified output.",
+        "Writing a vague prompt and blaming the model.",
+        "Pasting confidential data into a consumer tool.",
+        "Using AI for decisions that require accountability.",
+        "Not iterating: accepting the first draft.",
+        "Automating a process before it works manually."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which AI should a beginner start with?",
+      "answer": "Start with one general assistant you can use daily, learn its strengths, and add a specialized tool only when you hit a concrete limit. The skill transfers between products."
+    },
+    {
+      "question": "Can I trust AI answers?",
+      "answer": "Trust them as drafts, not as facts. Verify anything consequential against a primary source, and ask the model to show its reasoning and uncertainty."
+    },
+    {
+      "question": "Is my data safe in AI tools?",
+      "answer": "It depends on the vendor and plan. Check training and retention settings, redact sensitive data, and use enterprise or local deployments for confidential material."
+    },
+    {
+      "question": "Do I need to learn prompt engineering?",
+      "answer": "Learn the basic pattern (task, context, constraints, format, example) and how to give specific critique. That is 90% of practical prompting; the rest is tool-specific."
+    }
+  ],
+  "references": [
+    { "title": "OpenAI Help Center", "url": "https://help.openai.com/", "publisher": "OpenAI" },
+    { "title": "Anthropic Documentation", "url": "https://docs.anthropic.com/", "publisher": "Anthropic" },
+    { "title": "Google AI", "url": "https://ai.google/", "publisher": "Google" },
+    { "title": "NIST AI Risk Management Framework", "url": "https://www.nist.gov/itl/ai-risk-management-framework", "publisher": "NIST" }
+  ],
+  "relatedLinks": [
+    { "label": "Prompt Engineering Framework", "href": "/blog/prompt-engineering-guide" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

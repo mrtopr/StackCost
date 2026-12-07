@@ -1,0 +1,195 @@
+{
+  "id": "guide-continue-dev-guide",
+  "slug": "continue-dev-guide",
+  "title": "How to Use Continue: Open-Source AI Coding Assistant",
+  "excerpt": "Set up Continue in VS Code or JetBrains, connect local or hosted models, curate context with @-providers, and version a team config that keeps code where you want it.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-09-01T09:00:00.000Z",
+  "updatedAt": "2026-09-01T09:00:00.000Z",
+  "readingTimeMin": 8,
+  "coverImage": "/images/blog/guide-continue-dev-guide.svg",
+  "coverAlt": "Continue assistant loop cover: configure models, select context, generate, review",
+  "keywords": [
+    "Continue.dev",
+    "open-source AI coding assistant",
+    "Continue VS Code setup",
+    "local LLM autocomplete",
+    "Continue config.yaml"
+  ],
+  "highlights": [
+    "Continue is open source and model-agnostic: the extension is free, and your real cost is whichever provider you connect, from Ollama on a laptop to Anthropic or OpenAI APIs.",
+    "The config file is the product: models, context providers, rules and slash commands all live there, so it can be reviewed and versioned like code.",
+    "Context providers such as @file, @codebase, @docs and @diff decide what the model sees, and better retrieval usually beats a bigger model on repo questions.",
+    "Autocomplete, chat and edit are separate pipelines with separate models; using one expensive model for all three is the most common way to overspend.",
+    "A team rollout needs a provider allowlist and a secrets policy before it needs a fancier assistant preset."
+  ],
+  "bodyParagraphs": [
+    "Continue is an open-source AI coding assistant that plugs into VS Code and JetBrains IDEs and lets you choose the models behind autocomplete, chat and edits. Instead of bundling one vendor's model, it acts as a client: you point it at Anthropic, OpenAI, Google, Mistral, a local Ollama server or any OpenAI-compatible endpoint, then decide which context and commands each mode gets. That flexibility is the point, and it is also the catch: the quality of your setup depends more on configuration than on any single benchmark score.",
+    "This guide is for developers who want an assistant they can inspect, version and self-host. It covers the mental model, a clean install, the context providers that actually matter, a real refactor walkthrough, team configuration, pricing realities and the mistakes that make Continue feel worse than it is. If you only want autocomplete and never want to think about a config file, a bundled product will be less work. If you want control over where your code goes and which model sees it, Continue is one of the few serious options."
+  ],
+  "sections": [
+    {
+      "id": "mental-model",
+      "heading": "The Mental Model: Three Pipelines, One Config",
+      "paragraphs": [
+        "The extension is a thin client around three pipelines: autocomplete, chat, and edit or agent mode. Each pipeline has its own model, its own context assembly and its own interface. Autocomplete fires on almost every keystroke, so it should use a fast, cheap model with a small context window. Chat is where you ask questions across files, so it wants a strong model plus retrieval over your codebase. Edit applies a diff to real files, so it needs a capable model and a review step before anything is written to disk.",
+        "The second idea is that context is explicit. Continue does not silently upload your whole repository; it assembles a prompt from the context providers you invoke, such as the open file, pinned files, codebase search results, documentation indexes, terminal output or the current diff. That is a feature and a burden. You get predictable, auditable prompts, but you have to learn to feed them. Developers who get the most from Continue treat context selection as part of the task rather than an afterthought."
+      ],
+      "diagram": {
+        "title": "The Continue request loop",
+        "caption": "Every interaction is the same loop: choose a model, assemble context, generate, then review. The back edge is where quality comes from: when the answer is wrong, add context or change the model instead of re-rolling the prompt.",
+        "nodes": [
+          { "id": "install", "label": "Install the extension", "detail": "VS Code or JetBrains", "kind": "start" },
+          { "id": "models", "label": "Pick models per pipeline", "detail": "autocomplete · chat · edit", "kind": "step" },
+          { "id": "index", "label": "Index the codebase and docs", "detail": "embeddings · docs sources", "kind": "step" },
+          { "id": "context", "label": "Assemble context", "detail": "@file · @codebase · @diff · @terminal", "kind": "step" },
+          { "id": "generate", "label": "Generate a response or diff", "detail": "chat answer · proposed edit", "kind": "step" },
+          { "id": "review", "label": "Review against tests and the diff", "detail": "accept · reject · refine", "kind": "decision" },
+          { "id": "commit", "label": "Accept and commit", "detail": "small, attributable change", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "install", "to": "models" },
+          { "from": "models", "to": "index" },
+          { "from": "index", "to": "context" },
+          { "from": "context", "to": "generate" },
+          { "from": "generate", "to": "review" },
+          { "from": "review", "to": "commit", "label": "good diff" },
+          { "from": "review", "to": "context", "label": "missing context" }
+        ]
+      }
+    },
+    {
+      "id": "setup",
+      "heading": "Setup: Install Once, Configure Deliberately",
+      "paragraphs": [
+        "Install the Continue extension from the VS Code Marketplace or the JetBrains Marketplace, then open the Continue panel. On first run it offers a set of assistant presets; pick the most minimal one and edit the configuration rather than stacking presets on top of each other. Configuration lives in `~/.continue/config.yaml`, or in a workspace-level `.continue/config.yaml` if you want per-repository behavior. Open it from the panel's gear menu and keep it in source control for team projects.",
+        "For a first setup, connect one hosted model and one local model. The hosted model gives you a strong chat experience on day one; the local model gives you offline autocomplete and a fallback on restricted networks. Keep API keys in environment variables or Continue's secret store, never in a repository config. Then open a real project, index it, and use chat for a week before you customize anything else. Most configuration churn comes from changing five things at once and losing track of what helped."
+      ],
+      "code": {
+        "language": "yaml",
+        "filename": ".continue/config.yaml",
+        "snippet": "name: local-dev\nversion: 1.0.0\nmodels:\n  - name: chat\n    provider: anthropic\n    model: claude-sonnet-4-5\n    roles: [chat, edit]\n  - name: autocomplete\n    provider: ollama\n    model: qwen2.5-coder:7b\n    roles: [autocomplete]\ncontext:\n  - provider: code\n  - provider: docs\n  - provider: diff"
+      },
+      "bullets": [
+        "Open the repository as a workspace folder so @codebase indexes the right root.",
+        "Pull a local model first: `ollama pull qwen2.5-coder:7b`.",
+        "Add a `.continueignore` for generated files, vendored dependencies and build output.",
+        "Index the codebase from the panel, then re-index after large merges.",
+        "Pin your framework documentation as a @docs source instead of pasting it into chat."
+      ]
+    },
+    {
+      "id": "context-providers",
+      "heading": "Context Providers: The Real Quality Lever",
+      "paragraphs": [
+        "Continue's @-providers are how you tell the model what to read. `@file` attaches a specific file, `@codebase` runs semantic search over the index, `@folder` attaches a directory, `@docs` queries indexed documentation, `@terminal` includes recent shell output, `@diff` includes uncommitted changes and `@problems` includes editor diagnostics. The list looks long, but most days you need four of them: the open file, codebase search, the diff and terminal output.",
+        "The practical rule is to attach the smallest set that makes the question answerable. A stack trace plus @terminal and the failing file usually beats dumping the entire src directory. For architectural questions, @codebase plus a short description of the subsystem works better than @folder on a huge tree, because semantic search ranks relevant chunks instead of truncating alphabetically. If an answer is vague, the fix is usually more specific context, not a longer prompt."
+      ],
+      "table": {
+        "headers": ["Provider", "Use it for", "Watch out for"],
+        "rows": [
+          ["@file / @folder", "Exact code you already suspect", "Large folders crowd out the question"],
+          ["@codebase", "Finding where something lives", "Stale index after big merges"],
+          ["@docs", "Framework and API specifics", "Docs must be indexed first"],
+          ["@diff", "Reviewing or explaining changes", "Includes scratch edits you forgot"],
+          ["@terminal", "Debugging failures and test output", "Truncates long logs"]
+        ]
+      }
+    },
+    {
+      "id": "daily-workflow",
+      "heading": "The Daily Workflow: Autocomplete, Chat, Edit",
+      "paragraphs": [
+        "Autocomplete is a background habit, not a conversation. Accept small completions, reject the ones that invent APIs, and never let it write a line you could not explain in review. If completions feel noisy, lower the model size or narrow the context before you turn the feature off. A cheap local model that suggests idiomatic one-liners is more valuable than a frontier model that writes half a function you have to delete.",
+        "Chat and edit are where you should slow down. Use chat to locate code, compare approaches and draft a plan; use edit to apply a focused change with a clear diff. Slash commands such as `/explain`, `/edit` and `/comment` are just prompts with context baked in, and they are a good template for your own commands. The workflow that scales is: ask in chat, agree on the change, run edit on a small scope, run the tests, then review the diff like a pull request from a stranger."
+      ],
+      "bullets": [
+        "Select code before invoking edit; scope is the cheapest form of control.",
+        "Ask for a plan in chat before a multi-file edit.",
+        "Run the test suite after every accepted diff, not at the end of the day.",
+        "Use /explain on unfamiliar code before asking for changes.",
+        "Keep one chat per task so context does not bleed between problems."
+      ]
+    },
+    {
+      "id": "team-config",
+      "heading": "Team Configuration: Make the Good Setup Repeatable",
+      "paragraphs": [
+        "Once one developer has a working setup, move it into the repository. A shared `.continue/config.yaml` with a small set of approved providers, a rules file describing conventions, and a handful of custom slash commands gives everyone the same baseline. Continue Hub assistants are useful for distributing that baseline, but a plain config file reviewed in a pull request is often enough and much easier to audit.",
+        "The non-negotiable part is the provider allowlist. If everyone can paste a personal API key into a shared config, you will eventually leak one, or route sensitive code to a consumer account nobody reviewed. Decide which providers are approved for which repositories, document the data-retention posture of each, and keep secrets in environment variables or the OS keychain. For regulated work, prefer a local model or a provider with a signed data-processing agreement."
+      ],
+      "callout": "Treat `.continue/config.yaml` like any other dependency file: review changes, pin model IDs, and never merge a diff that adds a raw API key."
+    },
+    {
+      "id": "walkthrough",
+      "heading": "Walkthrough: Add Cursor Pagination to an Orders API",
+      "paragraphs": [
+        "Suppose an Express API returns all orders with offset pagination, and the list endpoint is timing out. Start in chat with @file on the route and the repository layer, plus @codebase for anything else that touches orders. Ask for a plan: which callers depend on the response shape, what the database index situation is, and what tests exist. You will often discover the real problem is a missing index, not the pagination style.",
+        "Once the plan is agreed, run edit on the two files in scope with an explicit contract: keep the existing response fields, add an opaque cursor, return 400 on a malformed cursor, and update the tests. Then run the suite with @terminal attached and ask Continue to explain any failure before you ask it to fix the failure. The last step is a manual diff review. Generated code is a draft; the cursor encoding, boundary conditions and error handling are exactly where drafts are weakest."
+      ],
+      "code": {
+        "language": "text",
+        "filename": "edit-brief.txt",
+        "snippet": "Scope: src/routes/orders.ts, src/repositories/orders.ts\nGoal: cursor-based pagination for GET /orders\nKeep: response fields id, total, items\nAdd: nextCursor (opaque, base64), 400 on invalid cursor\nTests: update orders.test.ts, all existing cases must pass"
+      }
+    },
+    {
+      "id": "pricing-and-limits",
+      "heading": "Cost, Hardware and Who Should Skip It",
+      "paragraphs": [
+        "The extension itself is free and open source; you pay for inference. Hosted models bill per token, and chat with a large context is where the bill accumulates. Local models cost nothing per token but need real hardware: a 7B coding model runs comfortably on a modern laptop with 16 GB of RAM, while larger models want a discrete GPU with enough VRAM to hold the weights plus context. Autocomplete is the best candidate for a small local model because it runs constantly and tolerates a weaker model.",
+        "Skip Continue if you want a zero-configuration product, need a vendor support contract with a single throat to choke, or work in an organization that will not let developers manage their own model keys. It is also a poor fit if nobody on the team will own the configuration. Continue rewards a tinkerer; it punishes a team that installs it and walks away."
+      ]
+    },
+    {
+      "id": "mistakes",
+      "heading": "The Mistakes That Make Continue Feel Bad",
+      "paragraphs": [
+        "The most common complaint is that the assistant does not know the codebase, and the most common cause is a stale or missing index. Re-index after large merges, exclude build output, and check that the workspace root is the repository and not your home directory. The second complaint is cost: people put a frontier model behind autocomplete and then blame the tool for a large bill. Split the pipelines and use the cheap model where latency and volume dominate.",
+        "Finally, resist the urge to accept diffs without reading them. Continue shows you the diff; use it. Run the tests, read the error, and ask for an explanation when something looks clever. The tool is a force multiplier for a careful developer and a source of confident nonsense for an uncritical one."
+      ],
+      "bullets": [
+        "Indexing the wrong root folder, then blaming retrieval.",
+        "One frontier model for autocomplete, chat and edit.",
+        "Committing API keys in a shared config.",
+        "Accepting multi-file edits without running tests.",
+        "Pasting a whole repository into chat instead of using @codebase.",
+        "Never pruning context providers you no longer use."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is Continue free?",
+      "answer": "The extension is free and open source. You pay only for the model provider you connect, or nothing per token if you run a local model, though local inference needs capable hardware."
+    },
+    {
+      "question": "Can Continue work completely offline?",
+      "answer": "Yes, if you run a local model through Ollama, LM Studio or another local server. Autocomplete, chat and edit can all target local models, though quality depends heavily on the model size your hardware can run."
+    },
+    {
+      "question": "Which models work with Continue?",
+      "answer": "Continue supports Anthropic, OpenAI, Google, Mistral, Ollama, and any OpenAI-compatible endpoint, plus enterprise gateways. Check the official docs for the current provider list because it changes often."
+    },
+    {
+      "question": "Does Continue send my code to the cloud?",
+      "answer": "Only to the provider you configure. Context is assembled locally from the providers you invoke, then sent to the selected model endpoint. With a local model, code stays on your machine."
+    },
+    {
+      "question": "Continue vs GitHub Copilot?",
+      "answer": "Copilot is a bundled product with a single vendor's models and less configuration. Continue is a client you assemble yourself, which is better when you need model choice, self-hosting or auditable context, and worse when you want zero setup."
+    }
+  ],
+  "references": [
+    { "title": "Continue Documentation", "url": "https://docs.continue.dev/", "publisher": "Continue" },
+    { "title": "Continue", "url": "https://continue.dev/", "publisher": "Continue" },
+    { "title": "Continue source code", "url": "https://github.com/continuedev/continue", "publisher": "GitHub" },
+    { "title": "Ollama", "url": "https://ollama.com/", "publisher": "Ollama" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

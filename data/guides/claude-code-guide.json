@@ -1,0 +1,193 @@
+{
+  "id": "guide-claude-code-guide",
+  "slug": "claude-code-guide",
+  "title": "How to Use Claude Code for Real Repository Work",
+  "excerpt": "A practical guide to running Claude Code on real repositories: the agent loop, CLAUDE.md memory, permission modes, headless runs, context hygiene and the review habits that keep diffs trustworthy.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-10-01T09:00:00.000Z",
+  "updatedAt": "2026-10-01T09:00:00.000Z",
+  "readingTimeMin": 11,
+  "coverImage": "/images/blog/guide-claude-code-guide.svg",
+  "coverAlt": "Claude Code agent loop cover: brief, explore, edit, verify and commit",
+  "keywords": [
+    "Claude Code tutorial",
+    "Claude Code CLAUDE.md",
+    "terminal coding agent",
+    "Claude Code headless mode",
+    "Anthropic Claude Code"
+  ],
+  "highlights": [
+    "Claude Code works directly on your checkout: it reads files, edits them, runs commands and tests, and asks for permission before most actions.",
+    "CLAUDE.md is the cheapest quality lever: put build commands, test commands, conventions and forbidden paths in it so every session starts informed.",
+    "Context is the real budget: use /clear between tasks, /compact when a session drags on, and one git worktree per parallel task.",
+    "Headless mode (claude -p) with --allowedTools turns the same agent into a scriptable step you can run in CI or a cron job.",
+    "Review the diff and rerun the tests yourself; keep push, deploy and migration commands behind a human gate."
+  ],
+  "bodyParagraphs": [
+    "Claude Code is Anthropic's agentic coding tool that runs in your terminal and operates on the repository you are already in. It is not autocomplete: it can read a codebase, edit several files, run shell commands and test suites, and then explain what it changed. If you have used Cursor or Copilot Chat, the surprise is how much of the work is delegated rather than suggested.",
+    "That power is also the risk. The agent is only as good as the brief, the context it receives and the review that follows, and a vague request can produce a large, plausible diff that quietly breaks something. This guide walks through the full workflow on a realistic task, with the configuration, context management and review habits that make Claude Code dependable rather than merely impressive."
+  ],
+  "sections": [
+    {
+      "id": "what-it-actually-does",
+      "heading": "What Claude Code Actually Does",
+      "paragraphs": [
+        "Under the hood, Claude Code is a tool-using agent loop. The model is given a set of tools: read a file, search the repository, edit a file, run a shell command, and so on. It chooses one, observes the result, and repeats until it believes the task is done. Every edit lands in your normal working tree, which means git remains your undo button and your diff viewer.",
+        "Because it acts on the real checkout, the right mental model is a fast junior engineer working in the same directory as you, not a chatbot in a sidebar. You still own the branch, the tests and the merge. The agent owns exploration, mechanical edits and the boring parts of verification.",
+        "Two properties shape everything else. First, the context window is large but finite, and every file the agent reads competes with your instructions. Second, sessions start fresh, so anything you want remembered across runs has to live in a file such as CLAUDE.md rather than in the conversation."
+      ]
+    },
+    {
+      "id": "setup",
+      "heading": "Install, Authenticate, and Initialize the Repository",
+      "paragraphs": [
+        "You need a current Node.js LTS release, a terminal, and a repository you are allowed to modify. Install the CLI globally, then start it from the repository root so it can see the project. Authentication is either a paid Anthropic subscription or an API key; the subscription route is simpler for daily use, while the API route is easier to meter per project.",
+        "Before the first session, create a branch. This is not bureaucracy: it makes every agent edit attributable and trivially revertible. Then run /init inside the session. Claude Code scans the repository and writes a starter CLAUDE.md, which you should immediately edit down to the parts a new teammate would actually need."
+      ],
+      "code": {
+        "language": "bash",
+        "snippet": "npm install -g @anthropic-ai/claude-code\ncd path/to/repo\ngit switch -c claude/rate-limit\nclaude\n# inside the session:\n/init\n/status"
+      },
+      "bullets": [
+        "Start on a clean tree: `git status` should be empty so every change in the diff is the agent's.",
+        "Copy `.env.example` to a local env file with non-production credentials.",
+        "Know the three commands that matter: install, dev server, and test.",
+        "Keep the first task small enough that a human could finish it in under an hour."
+      ]
+    },
+    {
+      "id": "core-loop",
+      "heading": "The Core Loop: Brief, Explore, Edit, Verify",
+      "paragraphs": [
+        "A healthy Claude Code run is a loop, not a single prompt. You give a brief with a goal and constraints. The agent explores the relevant files. It proposes or performs edits. It runs tests or commands. You inspect the result and either accept it or send it back with specific feedback.",
+        "The permission system sits between the agent and your machine. By default, file edits and especially shell commands require approval, and you can approve once, for the session, or persistently. Approve narrowly. A command like `npm test` is routine; `rm -rf`, database migrations and anything touching production credentials deserve a hard stop and a human decision.",
+        "The most common failure at this stage is a task that is too broad. \"Improve error handling\" invites a sprawling diff. \"Make the /api/login handler return 429 with a Retry-After header after 10 failed attempts per IP, and add a test for the 11th attempt\" is reviewable."
+      ],
+      "diagram": {
+        "title": "The Claude Code task loop",
+        "caption": "The back edge matters: a failing test should reopen the edit step, not be explained away in the summary.",
+        "nodes": [
+          { "id": "brief", "label": "Write the brief", "detail": "goal, constraints, files, acceptance", "kind": "start" },
+          { "id": "explore", "label": "Explore the repository", "detail": "read, search, map dependencies", "kind": "step" },
+          { "id": "plan", "label": "Review the plan", "detail": "scope, risks, open questions", "kind": "decision" },
+          { "id": "edit", "label": "Edit files", "detail": "targeted patches in the working tree", "kind": "step" },
+          { "id": "test", "label": "Run tests and checks", "detail": "unit, lint, typecheck", "kind": "decision" },
+          { "id": "commit", "label": "Review diff and commit", "detail": "human gate before merge", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "brief", "to": "explore" },
+          { "from": "explore", "to": "plan" },
+          { "from": "plan", "to": "edit", "label": "approved" },
+          { "from": "plan", "to": "explore", "label": "wrong assumptions" },
+          { "from": "edit", "to": "test" },
+          { "from": "test", "to": "edit", "label": "failures" },
+          { "from": "test", "to": "commit", "label": "green" }
+        ]
+      }
+    },
+    {
+      "id": "claude-md",
+      "heading": "CLAUDE.md and Standing Instructions",
+      "paragraphs": [
+        "CLAUDE.md is project memory. It is loaded at the start of a session and can be edited with /memory. A good one is short, specific and operational: how to install dependencies, how to run the dev server, how to run a single test file, where the entry points live, which patterns to follow and which directories are off limits.",
+        "Treat it like onboarding notes for a contractor, not a manifesto. \"Use the existing Button component from src/components/ui\" changes behavior; \"write clean code\" does not. Anything that is a hard rule (never edit migrations by hand, never call the production API) belongs there in imperative language.",
+        "Long memory files are counterproductive because they consume tokens on every task and bury the important lines. Review CLAUDE.md monthly, delete stale commands, and move task-specific instructions into the prompt instead of the permanent file."
+      ],
+      "callout": "If the agent keeps making the same mistake, do not repeat yourself in chat. Add one line to CLAUDE.md and rerun."
+    },
+    {
+      "id": "walkthrough",
+      "heading": "A Real Walkthrough: Adding Rate Limiting",
+      "paragraphs": [
+        "Suppose the login endpoint has no brute-force protection. You create a branch, start a session, and give a brief that includes the goal, the implementation constraint, the files in scope and the evidence you expect. The key is to name the existing Redis client so the agent does not invent a second connection, and to state the exact status code and header you want.",
+        "The agent will typically read the route handler, the middleware directory and the Redis helper, then propose a plan. Read the plan before approving: it should touch the middleware, the route wiring and one test file, not twelve files. During execution it will edit, run the test suite, see a failure, and iterate. That is normal; a run with no failures is often a run that did not test anything.",
+        "When it finishes, do not trust the summary. Run `git diff` and read the changes, then run the tests yourself. If the diff is larger than the task, ask it to revert the unrelated edits. Commit only when the diff is boring and the tests are green."
+      ],
+      "code": {
+        "language": "text",
+        "filename": "brief.txt",
+        "snippet": "Goal: rate-limit /api/login to 10 attempts per minute per IP.\nUse the existing Redis client in src/lib/redis.ts; no new dependencies.\nReturn 429 with a Retry-After header when the limit is hit.\nIn scope: src/routes/login.ts, src/middleware/, tests/login.test.ts.\nDo not change the success response shape.\nAcceptance: a test proves the 11th attempt in a minute gets 429.\nRun npm test before you report done."
+      }
+    },
+    {
+      "id": "context-hygiene",
+      "heading": "Context Hygiene, Worktrees and Parallel Work",
+      "paragraphs": [
+        "Long sessions degrade. The symptoms are familiar: the agent forgets a constraint from earlier, re-reads the same files, or starts editing things you told it to leave alone. The fix is to manage context deliberately. Use /clear between unrelated tasks, /compact when a single task has accumulated a lot of exploration, and /resume when you want to return to an earlier thread.",
+        "For parallel work, use git worktrees instead of switching branches in one directory. Each worktree gets its own checkout and its own session, so two agents cannot fight over the same files. This is also the cleanest way to compare two approaches: same brief, two worktrees, then keep the better diff.",
+        "Headless mode is the other big unlock. `claude -p` runs a single prompt and exits, and `--allowedTools` restricts what it may do without asking. That combination is how people run the agent in CI for triage, changelog generation or scheduled dependency updates, with the output captured as text or JSON for the next step."
+      ],
+      "code": {
+        "language": "bash",
+        "snippet": "git worktree add ../repo-rate-limit -b rate-limit\ncd ../repo-rate-limit && claude\n\n# one-shot, restricted run\nclaude -p \"Summarize failing tests in tests/ and propose fixes\" \\\n  --allowedTools \"Read,Bash(npm test)\" \\\n  --output-format json"
+      }
+    },
+    {
+      "id": "pricing-and-limits",
+      "heading": "Plans, Limits and Who Should Not Use It",
+      "paragraphs": [
+        "Claude Code is a paid product. It is included in Anthropic's Claude subscription plans with usage limits, or billed per token through the API. Subscription limits are metered over rolling windows, and heavy agent use burns through them quickly because every tool call adds context. If your team needs predictable spend, the API route with per-project keys is easier to budget than a shared personal plan.",
+        "It is a poor fit if you will not read diffs, if your workflow is entirely mouse-driven, or if your environment requires production credentials in the same shell where the agent runs. It is also weaker than a purpose-built IDE for fine-grained visual UI work, where seeing the result matters more than reasoning about files."
+      ],
+      "table": {
+        "headers": ["Tool", "Best at", "Main trade-off"],
+        "rows": [
+          ["Claude Code", "Repo-wide terminal work, scripting, CI", "Text-first; review discipline required"],
+          ["Cursor", "Fast in-editor edits with visual diff", "Editor-bound; less scriptable"],
+          ["GitHub Copilot", "Inline completion and PR workflows", "Less autonomous on long tasks"],
+          ["OpenAI Codex", "Delegated cloud tasks and PR generation", "Cloud environments need setup"]
+        ]
+      }
+    },
+    {
+      "id": "mistakes",
+      "heading": "Mistakes and Safety Checks",
+      "paragraphs": [
+        "Most disappointing runs are scoping failures, not model failures. A task that mixes a refactor, a feature and a dependency upgrade will produce a diff nobody can review. Split it. A task with explicit acceptance criteria and a tiny blast radius usually succeeds even on a busy day.",
+        "The second failure is trusting the narrative. The agent is an optimistic narrator by construction; \"all tests pass\" is a claim until you see the exit code. Read the evidence, run the suite once yourself, and open the files it touched.",
+        "Finally, treat the shell as a privilege. Use a disposable branch, non-production keys and a workspace without credentials you would not paste into a chat window. Clean up worktrees and scratch files after the run so the next session starts from a known state."
+      ],
+      "bullets": [
+        "Dirty git tree → you cannot tell agent edits from your own.",
+        "No test command → verification collapses into vibes.",
+        "Approving every command without reading it → the fastest path to an incident.",
+        "Letting the agent push or deploy → keep irreversible actions manual.",
+        "A stale CLAUDE.md → the agent confidently follows last quarter's commands."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is Claude Code free?",
+      "answer": "No. It is included with paid Anthropic subscription plans up to their usage limits, or billed per token through the API. Check the official pricing page for current allowances."
+    },
+    {
+      "question": "Does Claude Code only work in the terminal?",
+      "answer": "The terminal is the core experience, but there are also IDE integrations and a headless mode for scripts and CI. The mental model is the same everywhere: an agent working on your checkout with tools."
+    },
+    {
+      "question": "Which model does Claude Code use?",
+      "answer": "It uses Anthropic's Claude models, and you can switch models inside a session with /model. Pick the strongest model for planning and tricky refactors, and a cheaper one for mechanical edits."
+    },
+    {
+      "question": "Can Claude Code run commands without asking?",
+      "answer": "Yes, if you choose an auto-accept or less restrictive permission mode. That convenience is exactly why you should work on a disposable branch with non-production credentials."
+    },
+    {
+      "question": "Does it work outside a git repository?",
+      "answer": "It can run in any directory, but git is what gives you diffs, blame and a reliable undo. Use a repository even for throwaway experiments."
+    }
+  ],
+  "references": [
+    { "title": "Claude Code documentation", "url": "https://docs.anthropic.com", "publisher": "Anthropic" },
+    { "title": "Claude Code product page", "url": "https://www.anthropic.com/claude-code", "publisher": "Anthropic" },
+    { "title": "Anthropic pricing", "url": "https://www.anthropic.com/pricing", "publisher": "Anthropic" },
+    { "title": "Model Context Protocol", "url": "https://modelcontextprotocol.io", "publisher": "MCP" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

@@ -1,0 +1,169 @@
+{
+  "id": "guide-ai-agents-guide",
+  "slug": "ai-agents-guide",
+  "title": "How to Design AI Agents That Finish Tasks",
+  "excerpt": "An agent is a loop with a budget, not a chatbot with tools. How to design the model, tool surface, state and stopping policy, with a worked triage example, evaluation metrics and the failure modes that keep agents from finishing.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-11-12T09:00:00.000Z",
+  "updatedAt": "2026-11-12T09:00:00.000Z",
+  "readingTimeMin": 10,
+  "coverImage": "/images/blog/guide-ai-agents-guide.svg",
+  "coverAlt": "Agent loop: plan, act with a tool, observe, verify and stop",
+  "keywords": [
+    "AI agent design",
+    "agent loop",
+    "tool calling",
+    "agent evaluation",
+    "agentic workflows"
+  ],
+  "highlights": [
+    "An agent is a model plus a tool surface, an explicit state object and a policy that decides when to continue, stop or escalate; design all four before writing the prompt.",
+    "Give every loop three budgets (steps, tokens, wall-clock time) and two exits (success with evidence, escalation with a reason).",
+    "Tools are where agents meet reality: one job per tool, typed arguments, compact structured results, and errors the model can act on.",
+    "Measure task success rate, steps, cost, tool error rate and false-success rate, and review trajectories by hand; demo quality hides the failures that matter.",
+    "Prefer a workflow until the task proves it needs a loop. Most production agents are workflows with one model call and a switch statement, and that is fine."
+  ],
+  "bodyParagraphs": [
+    "An agent is a model that can act, observe the result and decide what to do next, repeated until a stopping condition. The model is one component. The rest is a loop, a tool surface, a state object and a policy that decides when to continue, when to stop and when to ask a human.",
+    "That framing explains why so many demos impress and so few agents ship. A demo needs one good trajectory. A product needs the loop to terminate reliably across thousands of inputs, with bounded cost, recoverable errors and an audit trail.",
+    "Design the loop and the budget before you write the prompt. If you cannot state the stopping condition, the maximum number of steps and the maximum spend, you are not building an agent; you are opening a tab."
+  ],
+  "sections": [
+    {
+      "id": "agent-is-a-loop",
+      "heading": "An Agent Is a Loop with a Budget",
+      "paragraphs": [
+        "The minimum viable agent is a while loop: call the model, if it requests a tool run the tool and append the result, otherwise stop. Everything else is engineering around that loop. The engineering is what makes it finish.",
+        "A loop without budgets is a denial-of-service attack on your own API bill. A loop without a stopping policy is a machine for producing plausible partial work. A loop without state is a conversation that forgets the one observation that mattered.",
+        "The budget should be visible to the model, not just enforced by the harness. If the state says step 7 of 10, the model can prioritize and wrap up. If it finds out only when the loop kills the run, you get nine steps of exploration and a truncated answer. Tell it how much room it has left."
+      ]
+    },
+    {
+      "id": "anatomy",
+      "heading": "The Anatomy: Model, Tools, State and Policy",
+      "paragraphs": [
+        "Model: choose for reasoning and tool-call reliability, not for personality. Tools: a small, well-typed surface with clear names, descriptions, side effects and error semantics. State: everything the loop needs to resume, including the task, the observations so far, the plan and the budget consumed. Policy: rules for retries, escalation, irreversible actions and termination.",
+        "Keep state explicit rather than relying on the conversation history. Long histories overflow context, get truncated, and hide the one observation that mattered. A compact state object you control is easier to debug and cheaper to run.",
+        "Decide early which actions are reversible. Reading a log is reversible. Posting a comment is mostly reversible. Refunding a payment is not. Irreversible actions deserve a human gate, an idempotency key and a dry-run mode.",
+        "Choose the smallest model that can drive the loop reliably. Most steps are tool selection and summarization, which a mid-tier model handles; reserve the expensive reasoning model for the planning step or for the hard diagnosis. Mixing models per role is one of the cheapest cost wins in agent design."
+      ]
+    },
+    {
+      "id": "design-the-loop",
+      "heading": "Design the Loop Before the Prompt",
+      "paragraphs": [
+        "The core loop is plan, act, observe, update. The interesting design work is in the edges: what happens when a tool fails, when the model repeats itself, when the plan is wrong, and when the task is impossible.",
+        "Give every loop three budgets: steps, tokens and wall-clock time. Give it two exits: success with evidence, and escalation with a clear reason. An agent that cannot say 'I am stuck, here is what I tried' will burn your budget pretending to make progress."
+      ],
+      "diagram": {
+        "title": "An agent loop that terminates",
+        "caption": "The two decision diamonds are the difference between a demo and a product: one bounds the budget, the other demands evidence before success.",
+        "nodes": [
+          { "id": "task", "label": "Task arrives with a contract", "detail": "goal · constraints · acceptance", "kind": "start" },
+          { "id": "plan", "label": "Plan the next step", "detail": "based on state, not the whole history", "kind": "step" },
+          { "id": "enough", "label": "Enough information to answer?", "detail": "check against the contract", "kind": "decision" },
+          { "id": "tool", "label": "Choose and call a tool", "detail": "typed arguments · one job", "kind": "step" },
+          { "id": "observe", "label": "Observe result, update state", "detail": "compact summary, not raw dump", "kind": "step" },
+          { "id": "budget", "label": "Within budget?", "detail": "steps · tokens · time", "kind": "decision" },
+          { "id": "verify", "label": "Verify against evidence", "detail": "tests · sources · tool results", "kind": "decision" },
+          { "id": "done", "label": "Deliver result with evidence", "detail": "answer + what supports it", "kind": "end" },
+          { "id": "escalate", "label": "Escalate with a reason", "detail": "what was tried, what is missing", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "task", "to": "plan" },
+          { "from": "plan", "to": "enough" },
+          { "from": "enough", "to": "tool", "label": "no" },
+          { "from": "tool", "to": "observe" },
+          { "from": "observe", "to": "budget" },
+          { "from": "budget", "to": "plan", "label": "yes: continue" },
+          { "from": "budget", "to": "escalate", "label": "no: out of budget" },
+          { "from": "enough", "to": "verify", "label": "yes" },
+          { "from": "verify", "to": "done", "label": "passes" },
+          { "from": "verify", "to": "plan", "label": "fails: replan" }
+        ]
+      }
+    },
+    {
+      "id": "tools",
+      "heading": "Tools Are the Product",
+      "paragraphs": [
+        "Tools are where agents meet reality, and most agent failures are tool failures. A tool should do one thing, have a name that says what it does, take typed arguments, return a compact structured result, and fail with an error the model can act on.",
+        "Write descriptions for the model, not for your API docs. Say when to use the tool, when not to, what the arguments mean and what the result contains. A tool that returns a 40 KB JSON blob will flood the context; return the fields the loop needs and a reference for the rest.",
+        "Make side effects explicit and idempotent where possible. A retry after a timeout must not send the email twice. If the underlying action is not idempotent, wrap it with a dedupe key.",
+        "Error messages are prompts. 'Error 500' teaches nothing; 'ticket not found: id 1234 does not exist, list tickets with search_tickets' teaches the next action. Write tool errors the way you would write a hint for a new teammate, and include the valid range or the closest match when you can."
+      ]
+    },
+    {
+      "id": "worked-example",
+      "heading": "Worked Example: A Log Triage Agent",
+      "paragraphs": [
+        "Task: triage an alert. Tools: search_logs with query and time range, read_runbook for a service, open_ticket with summary and severity, post_update for a ticket, and escalate with a team and reason. Policy: read-only except posting; escalating requires a reason; stop after 10 steps or 5 minutes.",
+        "A good run: search logs for the error signature, find a deploy four minutes before the spike, read the runbook for the service, open a ticket with the deploy ID and an error sample, post the summary, stop. Evidence: log lines, the deploy timestamp, the runbook section.",
+        "A bad run: the agent searches the same query three times, ignores a timeout, and posts 'investigating' with no evidence. The fix is not a better model. It is a loop-level rule: repeated identical tool calls count as a failure and trigger escalation, and posting requires at least one evidence field."
+      ]
+    },
+    {
+      "id": "evaluation",
+      "heading": "Evaluation and Failure Modes",
+      "paragraphs": [
+        "Measure task success rate, not demo quality. Add steps per task, cost per task, tool error rate, escalation rate and false-success rate, meaning the agent claims done when it is not. Grade a sample of trajectories by hand; the failures you see will cluster.",
+        "A trajectory is the unit of debugging. Store every step: the model's request, the tool call, the arguments, the result and the state after. When an agent fails, the trajectory usually shows a wrong assumption in step two that every later step inherited.",
+        "Cost deserves its own dashboard. Break spend down per task, per tool call and per model, because the expensive part is rarely the model you expected: a retry loop on a flaky tool can dominate. Alert on cost per successful task rather than cost per call, and watch the p95 rather than the average. One runaway trajectory is what turns a promising pilot into a budget conversation. The same dashboard should show the escalation rate, because escalations only count as successes when a human can act on them. Finally, review ten trajectories a week by hand. The patterns you find, such as a tool the model never uses or a step where it always guesses, are worth more than another metric."
+      ],
+      "bullets": [
+        "Loop without progress: detect repeated states and stop.",
+        "Tool misuse: tighten schemas and descriptions.",
+        "Prompt injection via tool output: treat observations as untrusted.",
+        "Premature success: require evidence before the final answer.",
+        "Context overflow: summarize observations into state.",
+        "Non-determinism: pin temperature and version the prompt and tools."
+      ]
+    },
+    {
+      "id": "when-not",
+      "heading": "When Not to Build an Agent",
+      "paragraphs": [
+        "Prefer a workflow until the task proves it needs a loop. Most agents in production are workflows with one model call and a switch statement, and that is fine. Reach for an agent when the sequence of steps genuinely depends on what the tools return."
+      ],
+      "table": {
+        "headers": ["Approach", "Use when", "Weakness"],
+        "rows": [
+          ["Single prompt", "One-shot transformation", "No adaptation"],
+          ["Workflow (fixed steps)", "The process is known", "Brittle when inputs vary"],
+          ["Agent (dynamic loop)", "The path is unknown and tools matter", "Cost, non-determinism, hard to test"],
+          ["Multi-agent", "Genuinely parallel or distinct roles", "Coordination overhead, error propagation"]
+        ]
+      }
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Do I need an agent framework?",
+      "answer": "Not necessarily. A loop, a tool registry and a state object are small to write. Frameworks help with tracing, integrations and standard interfaces, which matters more as the system grows."
+    },
+    {
+      "question": "How many tools should an agent have?",
+      "answer": "As few as the task needs. A focused set of five to ten well-described tools beats fifty overlapping ones, both for accuracy and for the security review."
+    },
+    {
+      "question": "How do I stop an agent from looping?",
+      "answer": "Set step, token and time budgets, detect repeated states, and make no-progress a reason to escalate. A model that is told to keep trying will keep trying."
+    },
+    {
+      "question": "How do I test an agent?",
+      "answer": "Use a set of tasks with expected outcomes, adversarial tools that fail or return junk, and trajectory review. Track success rate, cost and false-success rate rather than judging a single demo."
+    }
+  ],
+  "references": [
+    { "title": "OpenAI Agents SDK", "url": "https://openai.github.io/openai-agents-python/", "publisher": "OpenAI" },
+    { "title": "LangGraph Documentation", "url": "https://langchain-ai.github.io/langgraph/", "publisher": "LangChain" },
+    { "title": "Anthropic Engineering", "url": "https://www.anthropic.com/engineering", "publisher": "Anthropic" },
+    { "title": "ReAct: Synergizing Reasoning and Acting in Language Models", "url": "https://arxiv.org/abs/2210.03629", "publisher": "arXiv (Yao et al.)" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

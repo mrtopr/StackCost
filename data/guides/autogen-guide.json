@@ -1,0 +1,166 @@
+{
+  "id": "guide-autogen-guide",
+  "slug": "autogen-guide",
+  "title": "How to Use AutoGen for Agent Conversations",
+  "excerpt": "A practical AutoGen guide: conversable agents and teams, setup, group chat with speaker selection, code execution sandboxes, human input, termination conditions, and safety habits.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-10-14T09:00:00.000Z",
+  "updatedAt": "2026-10-14T09:00:00.000Z",
+  "readingTimeMin": 11,
+  "coverImage": "/images/blog/guide-autogen-guide.svg",
+  "coverAlt": "AutoGen conversation diagram with assistant, user proxy, critic and a code executor in a group chat",
+  "keywords": [
+    "AutoGen tutorial",
+    "AutoGen agents",
+    "multi-agent conversation",
+    "AutoGen group chat",
+    "agent code execution"
+  ],
+  "highlights": [
+    "AutoGen models collaboration as conversation: agents exchange messages inside a team, and speaker selection plus termination conditions decide when the conversation ends.",
+    "The modern stack is layered: autogen-core for event-driven primitives, autogen-agentchat for agents and teams, autogen-ext for model clients, code executors and other integrations.",
+    "Always combine termination conditions: MaxMessageTermination as a hard cap plus TextMentionTermination for a natural finish, joined with the | operator.",
+    "Code execution belongs in a container with no credentials mounted; a LocalCommandLineCodeExecutor on your host is a remote code execution feature, not a convenience.",
+    "Conversation transcripts are the debugging interface: save state, log every message, and replay a failing run instead of re-prompting and hoping."
+  ],
+  "bodyParagraphs": [
+    "AutoGen is Microsoft's open-source framework for building multi-agent applications around conversation. Agents are participants that send and receive messages; a team coordinates who speaks next; termination conditions decide when the exchange is over. Around that core sit model clients, tools and code executors, which is why AutoGen can go from a two-agent chat to a group of agents that write and run code.",
+    "The framework has evolved from a research prototype into a layered SDK, and that history shows up in tutorials: older examples use different package names and agent classes than current ones. This guide sticks to the concepts that survive version churn, with code shaped like the current AutoGen AgentChat API, and focuses on what actually makes conversations useful and safe."
+  ],
+  "sections": [
+    {
+      "id": "mental-model",
+      "heading": "AutoGen's Model: Conversable Agents and Teams",
+      "paragraphs": [
+        "An agent is a participant with a name, a description, a model client and optional tools. The assistant agent is the standard LLM participant: it reads the conversation and replies. A user proxy stands in for a human or executes code on their behalf. A critic, planner or specialist is just another assistant with a different system prompt.",
+        "A team wraps agents in a coordination policy. RoundRobinGroupChat cycles through participants in order; SelectorGroupChat asks a model to choose the next speaker based on the conversation; Swarm hands off between agents based on their own decisions. Each policy is a different answer to the same question: who talks next?",
+        "Termination is part of the model, not an afterthought. A team runs until a termination condition fires, so an unbounded conversation is the default failure mode. Treat the condition as a required argument even when the API makes it optional."
+      ]
+    },
+    {
+      "id": "setup",
+      "heading": "Setup and a Two-Agent Conversation",
+      "paragraphs": [
+        "Install the agentchat package and the extensions you need, then configure a model client. The client wraps provider credentials and model parameters; agents share it or get their own. Keep keys in environment variables and pin versions, because the package split means imports change between minor releases.",
+        "Start with two agents and a simple task: one drafts a short explanation, one critiques it. A round-robin team with a two-message cap is enough to see the mechanics and the transcript format before you add tools or code execution."
+      ],
+      "code": {
+        "language": "bash",
+        "filename": "setup.sh",
+        "snippet": "python -m venv .venv\nsource .venv/bin/activate\npip install -U \"autogen-agentchat\" \"autogen-ext[openai]\"\nexport OPENAI_API_KEY=..."
+      }
+    },
+    {
+      "id": "group-chat",
+      "heading": "Group Chat and Speaker Selection",
+      "paragraphs": [
+        "A group chat is a shared conversation with a policy for turn-taking. Round-robin is deterministic and cheap: good for writer-critic pairs and for tests. Selector chat is more flexible: a model reads the conversation and picks the next agent, which helps when a planner, a researcher and a coder all need to chime in at different moments. It costs an extra model call per turn and can pick the same verbose agent repeatedly.",
+        "Give each agent a description that explains when to pick it, not just what it is. The selector reads descriptions, so \"Use when a claim needs a source\" beats \"Researcher agent\". Keep the cast small; five agents with overlapping roles produce mush, while three with sharp roles produce useful disagreement.",
+        "Cap the conversation with a max-message termination and log every message with its sender. The transcript is the only reliable record of what happened."
+      ],
+      "code": {
+        "language": "python",
+        "filename": "group_chat.py",
+        "snippet": "import asyncio\nfrom autogen_agentchat.agents import AssistantAgent\nfrom autogen_agentchat.conditions import MaxMessageTermination, TextMentionTermination\nfrom autogen_agentchat.teams import RoundRobinGroupChat\nfrom autogen_ext.models.openai import OpenAIChatCompletionClient\n\nmodel = OpenAIChatCompletionClient(model=\"gpt-4o-mini\")\nwriter = AssistantAgent(\"writer\", model_client=model, system_message=\"Draft a tight 3-paragraph explainer.\")\ncritic = AssistantAgent(\"critic\", model_client=model, system_message=\"Find factual errors. Say APPROVE when done.\")\n\ntermination = MaxMessageTermination(6) | TextMentionTermination(\"APPROVE\")\nteam = RoundRobinGroupChat([writer, critic], termination_condition=termination)\n\nasync def main():\n    result = await team.run(task=\"Explain HNSW vs IVF indexing for a junior engineer.\")\n    print(result.messages[-1].content)\n\nasyncio.run(main())"
+      }
+    },
+    {
+      "id": "code-execution",
+      "heading": "Code Execution and Tools",
+      "paragraphs": [
+        "AutoGen can run code an agent writes, which is its most useful and most dangerous feature. The executor is an agent in the conversation: the assistant emits a code block, the executor runs it and returns the output, and the conversation continues with real results instead of imagined ones. That loop is excellent for data analysis, file transforms and test-driven coding.",
+        "Use the Docker executor for anything untrusted. Mount only the working directory, pass no API keys or cloud credentials, set memory and CPU limits, and use a network-disabled container when the task does not need the internet. A local executor on your host has the same permissions as your shell; treat it as a remote code execution capability you chose to enable.",
+        "Tools are the narrower alternative: a function with a typed schema and a bounded effect. Prefer tools over free-form code execution when the operation is known, such as querying one table or calling one API."
+      ]
+    },
+    {
+      "id": "human-and-termination",
+      "heading": "Human-in-the-Loop and Termination",
+      "paragraphs": [
+        "Human input is just another agent. A user proxy can pause the team and ask for approval, clarification or a correction, then feed the response back into the conversation. Put it before irreversible steps: sending an email, spending money, writing to a production system.",
+        "Termination deserves two conditions at minimum: a natural one such as a keyword or a task-completion tool call, and a hard one such as a message cap or timeout. Join them with the framework's OR combinator. For code-executing teams, also stop on repeated identical errors, because a conversation can otherwise loop on the same failing traceback until the cap.",
+        "Save team state after each run if you plan to resume. State serialization is what makes a long conversation restartable instead of something you must finish in one sitting."
+      ],
+      "diagram": {
+        "title": "AutoGen group chat loop",
+        "caption": "Speaker selection, execution and termination form the loop. The two exit edges matter: a natural finish and a hard cap.",
+        "nodes": [
+          { "id": "task", "label": "Task message", "detail": "goal · constraints", "kind": "start" },
+          { "id": "select", "label": "Select next speaker", "detail": "round-robin or model", "kind": "step" },
+          { "id": "speak", "label": "Agent responds", "detail": "assistant · critic · planner", "kind": "step" },
+          { "id": "code", "label": "Code requested?", "detail": "inspect message", "kind": "decision" },
+          { "id": "exec", "label": "Execute in sandbox", "detail": "Docker · no secrets", "kind": "step" },
+          { "id": "done", "label": "Termination hit?", "detail": "APPROVE or max messages", "kind": "decision" },
+          { "id": "answer", "label": "Return final answer", "detail": "transcript saved", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "task", "to": "select" },
+          { "from": "select", "to": "speak" },
+          { "from": "speak", "to": "code" },
+          { "from": "code", "to": "exec", "label": "yes" },
+          { "from": "exec", "to": "done", "label": "output" },
+          { "from": "code", "to": "done", "label": "no" },
+          { "from": "done", "to": "answer", "label": "yes" },
+          { "from": "done", "to": "select", "label": "no" }
+        ]
+      }
+    },
+    {
+      "id": "worked-example",
+      "heading": "Worked Example: A Data Analysis Conversation",
+      "paragraphs": [
+        "Goal: given a CSV of sales data, produce a short report with three verified findings. Agents: a planner that splits the question, an analyst that writes pandas code, a code executor in Docker, and a critic that checks each claim against the printed output. Termination: the critic says APPROVE or twelve messages pass.",
+        "The planner produces three sub-questions. The analyst writes and runs code, receives the output, and revises. The critic compares each finding to the actual numbers in the transcript and rejects unsupported claims. The final report includes the code that produced each number, which is what makes it auditable.",
+        "Without the critic, the failure mode is a confident narrative with a number that came from the model rather than the data. With it, the conversation has an adversarial check, and the transcript shows exactly which claim survived and why."
+      ]
+    },
+    {
+      "id": "safety-and-debugging",
+      "heading": "Safety, Cost and Debugging",
+      "paragraphs": [
+        "Conversations multiply cost: every turn resends history, and selector policies add calls of their own. Track tokens per agent, cap messages, and use cheaper models for critics and routers while reserving the strong model for the work that needs it.",
+        "Keep a transcript log with sender, message, tool calls and outputs. When a run goes wrong, replay from the last good state rather than starting over. For regulated data, redact before logging and think about where the Docker sandbox writes its files.",
+        "Version pinning is its own safety measure. AutoGen's package split means imports and class names differ between releases, and a tutorial copied from a blog may silently mix APIs. Pin the agentchat and ext packages, read the changelog before upgrading, and keep a tiny smoke test that runs a two-message team. When something breaks after an upgrade, that test tells you whether the problem is your graph or the framework. Budget upgrades as small projects: run the smoke test and re-check termination behavior, since condition combinators are exactly the kind of API that changes quietly.",
+        "The framework is a good fit for exploratory, conversational work and code-heavy analysis. It is a poor fit for a fixed pipeline with one model call, where a plain script is simpler, and for latency-critical paths, where multi-turn chatter is pure overhead."
+      ],
+      "table": {
+        "headers": ["Framework", "Best for", "Tradeoff"],
+        "rows": [
+          ["AutoGen", "Conversational multi-agent work, code execution loops", "Harder to constrain; transcripts get long"],
+          ["CrewAI", "Role-based teams with readable task handoffs", "Less fine-grained control of turn-taking"],
+          ["LangGraph", "Explicit state machines, durable pauses, HITL", "You design every node and edge"],
+          ["Single agent + tools", "One job, a few bounded tools", "No built-in collaboration or code loop"]
+        ]
+      }
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is AutoGen the same as AutoGen Studio?",
+      "answer": "No. AutoGen is the Python framework; AutoGen Studio is a low-code interface built on top of it for prototyping teams visually. Studio is useful for demos, but production work usually moves to code where you can control termination, tools and logging."
+    },
+    {
+      "question": "Can AutoGen agents run code safely?",
+      "answer": "Only if you make it safe. Use the Docker executor with a minimal image, no credentials mounted, a working-directory-only mount and resource limits. A local executor runs with your own permissions, so treat it as arbitrary code execution."
+    },
+    {
+      "question": "How do I stop a group chat that runs forever?",
+      "answer": "Pass a termination condition that combines a natural stop with a hard cap, for example MaxMessageTermination(10) | TextMentionTermination('DONE'). Add a timeout in your own runner and watch for repeated identical errors."
+    },
+    {
+      "question": "Which model should each agent use?",
+      "answer": "Use a strong model for the agent doing the main reasoning and a cheaper one for routing, critique or summarization. Measure on your own task; the selector policy alone can add a model call per turn."
+    }
+  ],
+  "references": [
+    { "title": "AutoGen Documentation", "url": "https://microsoft.github.io/autogen/", "publisher": "Microsoft" },
+    { "title": "AutoGen on GitHub", "url": "https://github.com/microsoft/autogen", "publisher": "Microsoft" },
+    { "title": "Docker Documentation", "url": "https://docs.docker.com/", "publisher": "Docker" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

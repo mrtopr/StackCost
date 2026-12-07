@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" fill="none">
+  <rect width="1200" height="520" fill="#f7f3eb"/>
+  <g stroke="#e5dccb" stroke-width="1">
+    <path d="M0 65h1200M0 130h1200M0 195h1200M0 260h1200M0 325h1200M0 390h1200M0 455h1200"/>
+    <path d="M100 0v520M200 0v520M300 0v520M400 0v520M500 0v520M600 0v520M700 0v520M800 0v520M900 0v520M1000 0v520M1100 0v520"/>
+  </g>
+  <rect x="48" y="36" width="185" height="34" rx="17" fill="#e6f2ea" stroke="#14532d" stroke-opacity="0.25"/>
+  <text x="140" y="58" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700" fill="#14532d">WEB &amp; SYSTEMS</text>
+  <text x="48" y="106" font-family="Georgia, serif" font-size="30" font-weight="700" fill="#181715">Distributed Resilience: Rate Limiter, Idempotency &amp; Circuit Breaker</text>
+  <text x="48" y="132" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" fill="#5c574d">Atomic Redis Lua Token Bucket · SETNX State Machine · Fail-Fast Isolation</text>
+
+  <!-- Token Bucket -->
+  <rect x="48" y="176" width="348" height="290" rx="16" fill="#fffdf8" stroke="#14532d" stroke-width="2"/>
+  <text x="222" y="210" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700" fill="#14532d">1. Redis Lua Token Bucket</text>
+  <rect x="72" y="232" width="300" height="64" rx="10" fill="#e6f2ea" stroke="#14532d"/>
+  <text x="222" y="258" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#14532d">Single-Threaded Atomic Lua</text>
+  <text x="222" y="278" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#37352f">tokens = min(C, prev + dt * rate)</text>
+  <text x="72" y="330" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#37352f">• Zero read-modify-write races</text>
+  <text x="72" y="356" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#37352f">• Allows bursts up to Capacity C</text>
+  <text x="72" y="382" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#37352f">• Returns X-RateLimit-Remaining</text>
+  <text x="72" y="424" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#14532d">Fail-open if Redis unreachable</text>
+
+  <!-- Idempotency -->
+  <rect x="426" y="176" width="348" height="290" rx="16" fill="#fffdf8" stroke="#b45309" stroke-width="2"/>
+  <text x="600" y="210" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700" fill="#b45309">2. Idempotency State Machine</text>
+  <rect x="450" y="232" width="300" height="44" rx="10" fill="#fef9ec" stroke="#b45309"/>
+  <text x="600" y="259" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#92400e">SET key IN_PROGRESS NX PX 30000</text>
+  <rect x="450" y="294" width="142" height="58" rx="10" fill="#faf6ee" stroke="#cfc6b4"/>
+  <text x="521" y="319" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="700" fill="#181715">Exists: Busy</text>
+  <text x="521" y="338" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#5c574d">409 Retry-After</text>
+  <rect x="608" y="294" width="142" height="58" rx="10" fill="#e6f2ea" stroke="#14532d"/>
+  <text x="679" y="319" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="700" fill="#14532d">Completed</text>
+  <text x="679" y="338" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#37352f">Replay cached</text>
+  <text x="450" y="388" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#37352f">• Prevents double charges on retry</text>
+  <text x="450" y="414" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#37352f">• Scoped per tenant + 24h TTL</text>
+
+  <!-- Circuit Breaker -->
+  <rect x="804" y="176" width="348" height="290" rx="16" fill="#fffdf8" stroke="#0f766e" stroke-width="2"/>
+  <text x="978" y="210" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700" fill="#0f766e">3. Circuit Breaker FSM</text>
+  <rect x="832" y="236" width="128" height="44" rx="22" fill="#e6f2ea" stroke="#14532d"/>
+  <text x="896" y="263" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="700" fill="#14532d">CLOSED</text>
+  <rect x="996" y="236" width="128" height="44" rx="22" fill="#fef3c7" stroke="#b45309"/>
+  <text x="1060" y="263" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="700" fill="#92400e">OPEN</text>
+  <rect x="914" y="308" width="128" height="44" rx="22" fill="#faf6ee" stroke="#0f766e"/>
+  <text x="978" y="335" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="700" fill="#0f766e">HALF-OPEN</text>
+  <line x1="960" y1="258" x2="994" y2="258" stroke="#b45309" stroke-width="2"/>
+  <line x1="1060" y1="280" x2="1018" y2="308" stroke="#0f766e" stroke-width="2"/>
+  <line x1="938" y1="308" x2="896" y2="280" stroke="#14532d" stroke-width="2"/>
+  <text x="832" y="388" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#37352f">• Trips when error rate &gt; threshold</text>
+  <text x="832" y="414" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#37352f">• Fails fast + returns fallback</text>
+</svg>

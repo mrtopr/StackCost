@@ -1,0 +1,166 @@
+{
+  "id": "guide-ai-for-marketers",
+  "slug": "ai-for-marketers",
+  "title": "AI for Marketers: A Practical Stack",
+  "excerpt": "A marketer's AI stack organized by job rather than hype: research and positioning, content production with an edit gate, creative variants, analytics, lifecycle automation and brand governance.",
+  "category": "Tech Guide",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-10-28T09:00:00.000Z",
+  "updatedAt": "2026-10-28T09:00:00.000Z",
+  "readingTimeMin": 9,
+  "coverImage": "/images/blog/guide-ai-for-marketers.svg",
+  "coverAlt": "Marketing AI stack mapped to research, content, creative, analytics and governance",
+  "keywords": [
+    "AI for marketers",
+    "marketing AI stack",
+    "AI content workflow",
+    "AI marketing analytics",
+    "brand voice AI"
+  ],
+  "highlights": [
+    "Map tools to jobs in the funnel, not to a vendor list: research, production, distribution, measurement and governance each need different capabilities.",
+    "The content workflow should have an explicit human edit gate between draft and publication; speed without review is how brands publish confident nonsense.",
+    "Use AI to generate variants and hypotheses, then test one variable at a time with your own analytics rather than trusting the model's prediction.",
+    "Verify every number an AI reports against your actual analytics export; models summarize and round, and sometimes simply invent.",
+    "A one-page brand voice guide plus a list of approved tools and data rules does more for consistency than any single prompt."
+  ],
+  "bodyParagraphs": [
+    "Marketers are drowning in AI tools and starving for a system. Every platform has added an assistant, every agency pitches 'AI-powered' services, and the actual work still has to get done: understand the customer, make the thing, distribute it, measure it and keep the brand intact. A practical stack is organized around those jobs, not around the products that happen to be trending.",
+    "This guide maps AI to the marketing workflow, shows where it earns its keep, where it quietly damages quality, and how to set up the review and governance habits that let a small team move fast without publishing something they regret. The examples assume you already have a product, a basic analytics setup and a CRM."
+  ],
+  "sections": [
+    {
+      "id": "stack-map",
+      "heading": "Map the Stack to the Funnel, Not the Hype",
+      "paragraphs": [
+        "Think in five layers. Research: understanding customers, competitors and categories. Production: writing, design, video, landing pages. Distribution: ads, email, social, SEO. Measurement: analytics, attribution, reporting. Governance: brand voice, legal review, data handling. Each layer has different quality bars and different risk.",
+        "Buy or adopt one tool per job, not five overlapping ones. A general assistant can handle drafting and analysis; specialized tools are worth it when they connect to your data source (your CRM, your ad accounts, your analytics) or when the output format matters (video, design, audio).",
+        "Write down the job each tool does and who owns it. A stack nobody can explain is a subscription bill with extra steps."
+      ]
+    },
+    {
+      "id": "research",
+      "heading": "Research and Positioning",
+      "paragraphs": [
+        "AI is excellent at synthesis: clustering interview notes, mining reviews for objections, comparing competitor messaging, and turning a pile of support tickets into themes. It is poor at knowing which theme matters. That decision stays with you, backed by evidence.",
+        "A good workflow: collect raw material (reviews, calls, chats, sales notes), ask for themes with quotes as evidence, then verify the quotes yourself. Build a customer profile from what people actually said, not from what the model imagines a persona would be.",
+        "For competitive research, ask for a structured comparison across dimensions you choose, and require a source for each claim. Then check the sources. Models summarize competitors plausibly, including features that do not exist.",
+        "Message testing is the next step: turn your themes into five distinct value propositions, write a short ad or landing-page variant for each, and test them with real traffic. AI can generate the variants and summarize the results, but the market decides."
+      ]
+    },
+    {
+      "id": "content",
+      "heading": "Content Production with a Human Edit Gate",
+      "paragraphs": [
+        "The reliable content workflow separates generation from judgment. A human writes the brief with the audience, the angle, the proof and the desired action. AI drafts, expands and restructures. A human fact-checks, edits for voice, and decides whether it deserves to exist.",
+        "The edit gate is not a formality. AI drafts tend to be fluent, symmetric and empty: every section the same length, every claim hedged, no specific example. The editor's job is to add the specificity (numbers, names, screenshots), cut a third of the words, and make the argument actually land.",
+        "Keep a library of your best-performing pieces and feed their structure, not their text, into the brief. Over time, the brief becomes the real intellectual property: it encodes what your audience responds to."
+      ],
+      "diagram": {
+        "title": "Content pipeline with an edit gate",
+        "caption": "The measurement loop feeds the next brief. Publishing is the middle of the process, not the end.",
+        "nodes": [
+          { "id": "brief", "label": "Human writes the brief", "detail": "audience, angle, proof, action", "kind": "start" },
+          { "id": "research", "label": "Research and sources", "detail": "primary data, expert input", "kind": "step" },
+          { "id": "draft", "label": "AI drafts and restructures", "detail": "from the brief, not from scratch", "kind": "step" },
+          { "id": "facts", "label": "Fact-check", "detail": "numbers, names, quotes, links", "kind": "decision" },
+          { "id": "edit", "label": "Human edit for voice and proof", "detail": "cut, sharpen, add specifics", "kind": "step" },
+          { "id": "approve", "label": "Legal and brand approval", "detail": "claims, disclosure, tone", "kind": "decision" },
+          { "id": "publish", "label": "Publish and distribute", "detail": "channel-specific versions", "kind": "step" },
+          { "id": "measure", "label": "Measure and feed the next brief", "detail": "engagement, conversion, revenue", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "brief", "to": "research" },
+          { "from": "research", "to": "draft" },
+          { "from": "draft", "to": "facts" },
+          { "from": "facts", "to": "draft", "label": "unsupported claim" },
+          { "from": "facts", "to": "edit", "label": "verified" },
+          { "from": "edit", "to": "approve" },
+          { "from": "approve", "to": "edit", "label": "changes required" },
+          { "from": "approve", "to": "publish", "label": "cleared" },
+          { "from": "publish", "to": "measure" },
+          { "from": "measure", "to": "brief", "label": "next piece" }
+        ]
+      }
+    },
+    {
+      "id": "creative",
+      "heading": "Creative and Campaign Variants",
+      "paragraphs": [
+        "AI is strongest at variation: twenty headline options, five email subject lines, three landing-page angles, a set of ad hooks built on different objections. It is weakest at knowing which one works. Generate broadly, choose with judgment, and test one variable at a time so the result means something.",
+        "For images and video, use AI for concepts, moodboards and low-stakes assets, and check the rights and disclosure requirements before anything goes live. Likeness, trademark and training-data issues are real; a marketing asset that cannot be used is not cheap because it was fast.",
+        "Keep a swipe file of winning variants with their metrics attached. When you ask for new options, include the winners as examples of the style and the losers as counterexamples. The model is much better at 'more like this, less like that' than at 'be creative'.",
+        "Use a naming convention for every variant so results stay joinable across platforms. Most AI creative programs fail at measurement, not generation."
+      ]
+    },
+    {
+      "id": "analytics",
+      "heading": "Analytics, Reporting and Attribution",
+      "paragraphs": [
+        "Use AI to explain, not to calculate. Ask it to interpret a CSV export you provide, suggest hypotheses for a drop, or turn a monthly report into a narrative for executives. Then verify the numbers yourself against the source system. Models round, misread rows and occasionally fabricate a metric that sounds right.",
+        "A solid monthly routine: export the key metrics from Google Analytics or your warehouse, compute the changes yourself, paste the verified table into the model, and ask for three explanations ranked by plausibility plus the query that would test each one. That turns reporting into a decision queue instead of a summary.",
+        "Attribution is a modeling problem, not a prompting problem. AI can help you compare models and communicate their limits, but it cannot tell you what actually caused a sale. Triangulate platform data, incrementality tests and customer interviews.",
+        "Dashboards are another good use: ask the model to write the SQL or spreadsheet formula from a schema you provide, then inspect it and compare against a manual count. AI drafting plus deterministic verification is where most practical value sits."
+      ]
+    },
+    {
+      "id": "lifecycle",
+      "heading": "Lifecycle and Automation",
+      "paragraphs": [
+        "Email and lifecycle marketing are where personalization stops being a slogan. AI can segment by behavior, draft sequence variants per segment, summarize a customer's history before a sales email, and keep CRM fields clean. The constraint is data quality: personalization built on wrong fields is worse than no personalization.",
+        "Automate the plumbing, not the promises. A welcome sequence can be generated and reviewed once; a discount offer or a legal claim should have a named approver and a hard limit. Build a kill switch and a frequency cap before you build the clever part.",
+        "Measure lifecycle by cohort, not by open rate. A sequence that gets opens because the subject line is clickbait but raises unsubscribes is a net loss.",
+        "Retention is the quiet ROI: a lifecycle email that reactivates dormant customers is often worth more than a new ad campaign, and AI makes segmentation and drafting cheap enough for a small team to run."
+      ]
+    },
+    {
+      "id": "governance",
+      "heading": "Brand Voice, Disclosure and Governance",
+      "paragraphs": [
+        "Brand voice is a written asset: a one-page guide with three adjectives, do and do not examples, banned phrases, and a couple of paragraphs that sound exactly right. Give it to every tool and every teammate. Review outputs against it, not against your mood.",
+        "Disclose AI where it matters: synthetic media, AI-generated influencers, and any claim or testimonial that could mislead. Ad platforms and regulators increasingly require labels, and audiences punish what they discover later more than what was disclosed up front.",
+        "Keep a human accountable for every published asset. 'The AI wrote it' has never worked as a defense, and it never will. The marketer who signs off owns the outcome."
+      ],
+      "table": {
+        "headers": ["Stack layer", "Core job", "What to evaluate"],
+        "rows": [
+          ["Research", "Understand customers and competitors", "Source grounding, interview synthesis, privacy terms"],
+          ["Production", "Create and edit content", "Draft quality, brand voice controls, export formats"],
+          ["Distribution", "Schedule, target and personalize", "Integrations, approval flows, frequency controls"],
+          ["Measurement", "Explain performance", "Data connectors, calculation reliability, attribution limits"],
+          ["Governance", "Keep the brand and the law intact", "Retention, training opt-out, disclosure features, audit trail"]
+        ]
+      }
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What AI tools should a marketer start with?",
+      "answer": "Start with one general assistant for research and drafting, your existing analytics and CRM, and one design or video tool only if you need it. Add specialized tools when a specific job is blocked, not because a listicle recommended them."
+    },
+    {
+      "question": "Will AI replace marketers?",
+      "answer": "It replaces tasks, not the role: first drafts, variants, summaries and routine reporting get faster. Judgment, positioning, relationships and accountability remain human, and the marketers who benefit most are those who review and direct the output."
+    },
+    {
+      "question": "How do I keep brand voice consistent with AI?",
+      "answer": "Write a one-page voice guide with examples, give it to every tool, and edit every output against it. Consistency comes from the guide plus a single owner for final review, not from a magic prompt."
+    },
+    {
+      "question": "Can AI do SEO?",
+      "answer": "It helps with research, briefs, internal-link ideas and drafts, but it cannot substitute for first-hand knowledge of the query and the reader. Search engines reward helpful, people-first content and penalize scaled, low-value pages, so use AI to improve quality rather than multiply volume."
+    }
+  ],
+  "references": [
+    { "title": "HubSpot", "url": "https://www.hubspot.com/", "publisher": "HubSpot" },
+    { "title": "Google Analytics Help", "url": "https://support.google.com/analytics", "publisher": "Google" },
+    { "title": "Google Ads Help", "url": "https://support.google.com/google-ads", "publisher": "Google" },
+    { "title": "Meta Business Help Center", "url": "https://www.facebook.com/business/help", "publisher": "Meta" },
+    { "title": "Semrush", "url": "https://www.semrush.com/", "publisher": "Semrush" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More Tech Guides", "href": "/blog" }
+  ]
+}

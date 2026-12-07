@@ -1,0 +1,158 @@
+{
+  "id": "guide-ai-for-teachers",
+  "slug": "ai-for-teachers",
+  "title": "How Teachers Can Use AI Without Outsourcing Thinking",
+  "excerpt": "A teacher's guide to AI that saves preparation time without flattening pedagogy: planning and differentiation, feedback with a human gate, material generation, assignment design and student-data privacy.",
+  "category": "Tech Guide",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-10-26T09:00:00.000Z",
+  "updatedAt": "2026-10-26T09:00:00.000Z",
+  "readingTimeMin": 9,
+  "coverImage": "/images/blog/guide-ai-for-teachers.svg",
+  "coverAlt": "Teacher workflow showing AI for preparation and a human gate for feedback and judgment",
+  "keywords": [
+    "teachers use AI",
+    "AI lesson planning",
+    "AI grading",
+    "AI in education",
+    "teacher productivity"
+  ],
+  "highlights": [
+    "Delegate preparation and variation, keep judgment, relationships and final assessment decisions: that split protects both your time and your students.",
+    "AI-generated lesson content must be checked for accuracy before it reaches a classroom; confident wrong explanations are the main failure mode.",
+    "Use AI for a first-pass rubric check and feedback drafts, but a teacher must read every comment that goes to a student.",
+    "Assignment design is the real integrity lever: in-class drafts, process notes, oral checks and tasks tied to local context are harder to outsource than essays.",
+    "Never paste identifiable student data, IEP details or sensitive records into unapproved tools; district policy and student-privacy law come first."
+  ],
+  "bodyParagraphs": [
+    "Teachers are pulled in two directions by AI. It can cut hours of preparation, generate differentiated versions of a worksheet, and draft the first pass of feedback. It can also flatten the part of teaching that matters: noticing which student is stuck, choosing the right example, deciding what deserves to be assessed. The goal is not to use AI less or more, but to put it on the preparation side of the line and keep judgment on yours.",
+    "This guide covers the practical split: how to plan and differentiate with AI, how to run feedback with a human gate, how to generate materials safely, how to design assignments that still require thinking, and how to handle student data. It is written for K-12 and higher-education instructors who have to make these calls in real classrooms, not in a think tank."
+  ],
+  "sections": [
+    {
+      "id": "the-principle",
+      "heading": "Keep the Thinking, Delegate the Preparation",
+      "paragraphs": [
+        "The useful question for any task is whether it involves a relationship or a judgment. Providing feedback to a struggling student is relational; producing ten variants of a practice problem is preparation. Planning a unit around your students' misconceptions is judgment; formatting the slides is preparation. AI is good at volume, variation and format. It is bad at knowing your class.",
+        "A second rule: anything that will be shown to students needs a teacher's eyes. Models make confident errors, especially in math steps, historical detail, citation, and anything that requires reading a student's emotional state. Treat generated material like a draft from a capable substitute who does not know your curriculum.",
+        "That framing also answers the integrity debate. If an assignment's learning objective is the thinking, then the design should make the thinking visible. If the objective is the product, then AI is just another tool and should be allowed with disclosure."
+      ]
+    },
+    {
+      "id": "planning",
+      "heading": "Planning and Differentiation",
+      "paragraphs": [
+        "AI is genuinely strong at generating options: three ways to explain a concept, a scaffolded version of a reading, a set of worked examples at increasing difficulty, or a list of likely misconceptions with a quick diagnostic question for each. It is also good at converting your existing unit plan into a week-by-week outline you can edit.",
+        "The workflow that keeps quality high is: you decide the objective and the assessment, AI generates variations and materials, you select and correct, then you pilot with one class before scaling. Ask for the answer key alongside anything generated, and check every item yourself; a wrong answer key is worse than no worksheet.",
+        "For differentiation, give the model real parameters rather than labels: reading level, sentence length, prior knowledge, language support, and the specific skill being practiced. 'A 9th-grade version' is vague; 'same content, shorter sentences, glossary for these five terms, and one worked example' is usable.",
+        "Accessibility is another place to ask for help: alt text drafts, plain-language versions, captions and transcripts, and checks for color contrast. You still review them, but the first pass is much faster."
+      ]
+    },
+    {
+      "id": "feedback",
+      "heading": "Feedback and Assessment with a Human Gate",
+      "paragraphs": [
+        "AI can make feedback faster and more consistent if you treat it as a first pass against a rubric you wrote. Paste the rubric and the anonymized work, ask for evidence-based comments that cite the rubric criteria, and require it to flag uncertainty instead of inventing strengths. Then you read, cut and personalize.",
+        "Do not automate the grade. Even where a district permits AI-assisted scoring, the teacher owns the judgment, especially for borderline work, accommodations and anything with a conduct component. The table stakes are that the student gets comments a human stands behind."
+      ],
+      "diagram": {
+        "title": "Feedback loop with a human gate",
+        "caption": "AI speeds up the first pass and the consistency check; the teacher remains the decision-maker and the relationship.",
+        "nodes": [
+          { "id": "work", "label": "Student submits work", "detail": "anonymized where possible", "kind": "start" },
+          { "id": "rubric", "label": "Teacher supplies the rubric", "detail": "criteria, levels, exemplars", "kind": "step" },
+          { "id": "firstpass", "label": "AI first pass", "detail": "evidence-based comments, flags uncertainty", "kind": "step" },
+          { "id": "review", "label": "Teacher reviews every comment", "detail": "cut, correct, personalize", "kind": "decision" },
+          { "id": "return", "label": "Return feedback", "detail": "specific, actionable, kind", "kind": "step" },
+          { "id": "revise", "label": "Student revises", "detail": "respond to each point", "kind": "step" },
+          { "id": "final", "label": "Teacher grades the revision", "detail": "final judgment stays human", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "work", "to": "rubric" },
+          { "from": "rubric", "to": "firstpass" },
+          { "from": "firstpass", "to": "review" },
+          { "from": "review", "to": "firstpass", "label": "draft too generic: rerun with exemplars" },
+          { "from": "review", "to": "return", "label": "approved and edited" },
+          { "from": "return", "to": "revise" },
+          { "from": "revise", "to": "final" }
+        ]
+      }
+    },
+    {
+      "id": "materials",
+      "heading": "Making Materials: Slides, Examples and Question Banks",
+      "paragraphs": [
+        "Material generation is where the hours hide. Ask for a question bank aligned to a specific standard, with difficulty labels and an answer key. Ask for a set of multiple-choice distractors based on common misconceptions rather than random wrong answers. Ask for a worked example with a deliberate error for students to find, then verify the error is the only one.",
+        "Keep a house style: your slide template, your sentence length, your notation. AI output pasted raw looks generic and students notice. Editing for your voice takes ten minutes and makes the material feel like the course rather than a search result.",
+        "Be careful with copyrighted text. Generating a summary of a chapter you own is different from reproducing a publisher's assessment items. Follow your institution's policy and the license on the source.",
+        "Save everything you generate and correct in a shared department folder. The corrected version is more valuable than the raw output, and it stops five colleagues from repeating the same verification."
+      ]
+    },
+    {
+      "id": "assignment-design",
+      "heading": "Assignment Design That Still Asks for Thinking",
+      "paragraphs": [
+        "You cannot detector-proof an assignment, but you can design for evidence of process. Require proposals, drafts, reflection notes and a short oral check. Use in-class writing, annotated bibliographies with the student's own commentary, and tasks that depend on local or classroom context the model cannot know.",
+        "You can also teach the tool explicitly: allow AI for brainstorming with disclosure, ban it for the final draft, and assess the reasoning in a follow-up conversation. Students need practice with these tools in guided settings, not just a vague prohibition they will ignore at 11 p.m.",
+        "Make the criteria visible. If you value original argument, say so in the rubric and show an exemplar. Students optimize for what is graded, and a rubric that rewards polish over thinking will get you polish."
+      ]
+    },
+    {
+      "id": "privacy",
+      "heading": "Privacy, FERPA and What Never Goes Into a Prompt",
+      "paragraphs": [
+        "Student records are protected. In the US, FERPA governs education records, and districts add their own policies; elsewhere, GDPR or local student-privacy rules apply. The practical rule is to never paste names, ID numbers, grades, IEP or 504 details, disciplinary records, or anything from which a student could be identified into a tool that is not approved for that purpose.",
+        "Use district- or institution-approved tools with the right data terms, turn off training on your inputs where possible, and anonymize work before analysis. If a tool requires an account tied to your personal email, that is a warning sign for student data.",
+        "Model the behavior for colleagues too: a shared department document with 'approved tools, approved uses, never paste these' saves everyone from a preventable incident.",
+        "Communicate with families as well. A short note about which tools are used, what data is never shared, and how to ask questions prevents most concerns before they start. A policy is only real if students and parents can understand it."
+      ]
+    },
+    {
+      "id": "delegate-vs-keep",
+      "heading": "Delegate Versus Keep: A Quick Reference",
+      "paragraphs": [
+        "Use this table as a starting point, then adapt it to your subject and your students. The pattern matters more than any single row."
+      ],
+      "table": {
+        "headers": ["Task", "Delegate to AI", "Keep yourself"],
+        "rows": [
+          ["Unit planning", "Outline options, misconception lists, resource summaries", "Objectives, sequencing, assessment alignment"],
+          ["Differentiation", "Reading-level variants, scaffolds, glossaries", "Deciding who needs what and checking tone"],
+          ["Feedback", "First-pass rubric comments, consistency check", "Every comment sent, grades, accommodations"],
+          ["Materials", "Question banks, worked examples, slide drafts", "Accuracy review, notation, copyright check"],
+          ["Communication", "Drafting routine emails and newsletters", "Anything about a specific student or conflict"],
+          ["Assessment design", "Ideas for authentic tasks and rubrics", "Final task, weighting, integrity decisions"]
+        ]
+      }
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can teachers use AI to grade?",
+      "answer": "AI can assist with rubric-based first passes and consistency checks, but final grades should be human decisions, and many institutions restrict automated scoring outright. Check your district or university policy, keep the rubric and evidence visible, and never send a student an unread AI comment."
+    },
+    {
+      "question": "Should I let students use AI in class?",
+      "answer": "Decide based on the learning objective and teach the policy explicitly. If the goal is reasoning, design tasks that make reasoning visible and restrict AI on the final product. If the goal is working with tools, allow it with disclosure. Ambiguity produces both resentment and dishonesty."
+    },
+    {
+      "question": "Is student data safe in AI tools?",
+      "answer": "Only if the tool and your use are permitted. Use institution-approved tools with appropriate data terms, remove identifying details before pasting anything, turn off training where possible, and never upload IEPs, grades or disciplinary records into a consumer chatbot."
+    },
+    {
+      "question": "How do I detect AI-written homework?",
+      "answer": "Detectors are unreliable, so rely on process evidence: drafts, notes, in-class writing, oral explanation, and knowledge of the student's work over time. A conversation about the work is usually more informative than a detector score, and it treats the student fairly."
+    }
+  ],
+  "references": [
+    { "title": "UNESCO Education", "url": "https://www.unesco.org/en/education", "publisher": "UNESCO" },
+    { "title": "Edutopia", "url": "https://www.edutopia.org/", "publisher": "George Lucas Educational Foundation" },
+    { "title": "ISTE", "url": "https://iste.org/", "publisher": "International Society for Technology in Education" },
+    { "title": "Khan Academy", "url": "https://www.khanacademy.org/", "publisher": "Khan Academy" }
+  ],
+  "relatedLinks": [
+    { "label": "More Tech Guides", "href": "/blog" },
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" }
+  ]
+}

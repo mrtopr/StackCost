@@ -1,0 +1,181 @@
+{
+  "id": "guide-canva-magic-studio-guide",
+  "slug": "canva-magic-studio-guide",
+  "title": "How to Use Canva Magic Studio for Fast Design",
+  "excerpt": "A practical Magic Studio workflow for non-designers and busy teams: brand kit first, Magic Design for structure, Magic Media for visuals, Magic Edit for fixes, and Magic Switch for resizing.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-08-06T09:00:00.000Z",
+  "updatedAt": "2026-08-06T09:00:00.000Z",
+  "readingTimeMin": 8,
+  "coverImage": "/images/blog/guide-canva-magic-studio-guide.svg",
+  "coverAlt": "Canva Magic Studio cover showing a design canvas with AI-generated elements and a brand palette",
+  "keywords": [
+    "Canva Magic Studio tutorial",
+    "Magic Design",
+    "Magic Media",
+    "Canva AI design",
+    "brand kit workflow"
+  ],
+  "highlights": [
+    "Magic Studio is a collection of AI features inside Canva, not a separate app - the value comes from combining them in one editing surface.",
+    "Set up a Brand Kit before generating anything; Magic Design and Magic Media outputs become far more usable when fonts, colors and logos are already constrained.",
+    "Use Magic Design for structure and Magic Media for content, then do the last 20% by hand - the difference between a template and a design is the hand pass.",
+    "AI usage limits vary by plan, and generated images carry license terms; check canva.com/help before using assets in paid work."
+  ],
+  "bodyParagraphs": [
+    "Canva Magic Studio is Canva's umbrella for its AI features: Magic Design turns a prompt or a file into an editable layout, Magic Media generates images and video, Magic Write drafts copy, Magic Edit and Magic Eraser fix visuals, Magic Expand extends a frame, and Magic Switch resizes or reformats a finished design. It is not a separate product you launch; it is a set of tools inside the editor you probably already use.",
+    "That is both the strength and the limitation. You get speed inside a mature design app, with templates, brand assets and export in one place, but you should not expect it to make the creative decisions. This guide is a working method for getting a polished, on-brand result quickly rather than a pile of plausible first drafts. Features and limits change, so verify specifics at canva.com/help."
+  ],
+  "sections": [
+    {
+      "id": "mental-model",
+      "heading": "What Magic Studio Actually Is",
+      "paragraphs": [
+        "Think of Magic Studio as a junior designer who works at your speed but needs direction. Magic Design proposes layouts, Magic Media fills them with imagery, Magic Write suggests copy, and the editing tools repair the details. Each feature is narrow; the leverage is in chaining them inside one document.",
+        "The features split into three groups. Generative tools create new content - Magic Media, Magic Write, Magic Design. Editing tools modify what exists - Magic Edit, Magic Eraser, Background Remover, Magic Expand. Format tools adapt a finished design - Magic Switch for resizing and translating. A fast workflow moves through those groups in order.",
+        "The trap is treating any one of them as the whole job. A Magic Design template with AI images and AI copy is a first draft by definition; it becomes a design when a human fixes hierarchy, trims the copy and chooses what to leave out."
+      ]
+    },
+    {
+      "id": "setup",
+      "heading": "Setup: Brand Kit, One Project, Fewer Options",
+      "paragraphs": [
+        "Before you generate, set your brand foundation. Upload your logo, set the fonts and colors in Brand Kit, and add any recurring imagery. Every AI feature downstream then has something to be on-brand relative to - and you will spend less time correcting magenta where your brand is rust.",
+        "Create one project per deliverable and name it clearly. Decide the format up front: an Instagram post, a 16:9 deck slide, an A4 one-pager. Starting from the right canvas beats resizing later, even with Magic Switch.",
+        "Finally, gather the raw material: product photos, approved copy, a link to the brief. AI is fastest when it is rearranging good inputs and slowest when it is inventing facts."
+      ],
+      "bullets": [
+        "Brand Kit with logo, two fonts and a five-color palette.",
+        "The canvas at final size and orientation.",
+        "Approved copy in a notes panel or a text box.",
+        "Product or subject photos uploaded before generation."
+      ]
+    },
+    {
+      "id": "core-workflow",
+      "heading": "The Core Workflow: Structure, Content, Hand Pass, Resize",
+      "paragraphs": [
+        "The loop below is the one that produces shippable work. Generate structure first, then content, then stop generating and start editing. Resizing comes last, when the design is settled.",
+        "Keep a simple rule: AI for the first 80%, hands for the last 20%. The last 20% is hierarchy, spacing, cropping, and cutting words - the part that makes a layout look intentional."
+      ],
+      "diagram": {
+        "title": "Magic Studio design loop",
+        "caption": "Generate for structure and content, then switch to manual editing before adapting the format.",
+        "nodes": [
+          { "id": "brief", "label": "Write a one-line brief", "detail": "audience - goal - format", "kind": "start" },
+          { "id": "structure", "label": "Generate structure with Magic Design", "detail": "prompt or source file", "kind": "step" },
+          { "id": "content", "label": "Fill with Magic Media and Magic Write", "detail": "images - headlines - body copy", "kind": "step" },
+          { "id": "judge", "label": "Judge at final size", "detail": "hierarchy - legibility - brand fit", "kind": "decision" },
+          { "id": "fix", "label": "Fix with Magic Edit and Eraser", "detail": "objects - backgrounds - expansion", "kind": "step" },
+          { "id": "hand", "label": "Hand pass", "detail": "spacing - crop - cut copy", "kind": "step" },
+          { "id": "resize", "label": "Resize with Magic Switch and export", "detail": "platform variants", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "brief", "to": "structure" },
+          { "from": "structure", "to": "content" },
+          { "from": "content", "to": "judge" },
+          { "from": "judge", "to": "fix", "label": "close" },
+          { "from": "judge", "to": "structure", "label": "wrong layout" },
+          { "from": "fix", "to": "hand" },
+          { "from": "hand", "to": "resize" }
+        ]
+      }
+    },
+    {
+      "id": "prompting",
+      "heading": "Prompting Magic Media and Magic Write",
+      "paragraphs": [
+        "Magic Media responds to the same things a human illustrator would ask: subject, setting, style, lighting, mood and format. `A flat-lay of a ceramic mug on a linen cloth, soft morning light, warm neutral palette, top-down product photo` is a usable direction. Vague prompts produce stock-photo mush, so name the style and the camera angle.",
+        "For Magic Write, give it a role, an audience and a constraint: `Write three headline options under eight words for a launch email to existing customers, confident but not hyped`. Then edit hard. AI copy tends to be longer and more generic than good copy, and the fix is deletion, not another prompt.",
+        "Iterate one variable at a time. If the image is right but the color is wrong, describe the color change rather than regenerating the whole scene. If the headline is close, edit it by hand - you are faster than the model at that point."
+      ],
+      "callout": "Turn off AI suggestions once you are in the hand pass. Every new generated element reopens decisions you already made."
+    },
+    {
+      "id": "editing",
+      "heading": "Editing Tools: Magic Edit, Eraser, Expand and Background Remover",
+      "paragraphs": [
+        "Magic Edit is for targeted changes: select a region, describe what should be there, keep the rest. Magic Eraser removes an object and fills the gap. Background Remover is the workhorse for product shots and people. Magic Expand extends an image to a new aspect ratio - useful when a horizontal photo must become a story.",
+        "These tools are strongest on small corrections and weakest on structural ones. Removing a cable from a desk: yes. Turning a portrait into a landscape composition: usually no. If a design needs a different image, generate a different image instead of editing the old one into submission.",
+        "Always compare the edited region at 100% zoom. AI fills can introduce smudges, duplicated edges or mismatched grain that look fine in the thumbnail and terrible in print."
+      ]
+    },
+    {
+      "id": "walkthrough",
+      "heading": "A Walkthrough: A Three-Asset Launch Kit",
+      "paragraphs": [
+        "Goal: three assets for a small candle brand launch - an Instagram post, a presentation cover and a one-page product sheet - in under an hour.",
+        "Start with the Instagram post. Magic Design with the prompt `minimal product launch post for a candle brand, warm neutral palette` gives several structures; pick one with a large image area and a short headline. Replace the placeholder image with a Magic Media generation of the candle on a stone tray, then edit the headline and price by hand. For the presentation cover, duplicate the design, change the canvas to 16:9 and rebuild the hierarchy - a cover needs a bigger title and less detail. For the one-pager, start from a document template and use Magic Write for the intro paragraph, then cut it by a third and add the real specifications.",
+        "Finish by putting all three side by side. If they do not look like a family, fix the font and color first - that is usually the whole problem."
+      ]
+    },
+    {
+      "id": "plans-and-limits",
+      "heading": "Plans, Limits and Who Should Use It",
+      "paragraphs": [
+        "Magic Studio features are spread across Canva's Free, Pro and Teams plans, with AI usage allowances that differ by plan and change over time. Some features are metered, some are restricted in resolution or exports. Check canva.com/pricing and canva.com/help for the current details before you build a process around a feature.",
+        "License terms for AI-generated content matter if you are publishing for a client or selling products. Review the terms for the images and text you generate, and do not assume that because Canva provides the tool you have full rights to every output.",
+        "Use Magic Studio if you want fast, on-brand marketing collateral without a design team. Skip it if you need original illustration, precise typography, or a design system that survives outside Canva - a real design tool and a real designer are better for that."
+      ],
+      "table": {
+        "headers": ["Tool", "Best for", "Watch out for"],
+        "rows": [
+          ["Canva Magic Studio", "Fast on-brand marketing assets by non-designers", "Plan limits, template feel, less typographic control"],
+          ["Adobe Express + Firefly", "Similar speed with Adobe's provenance story", "Credits, Adobe ecosystem lock-in"],
+          ["Figma", "Design systems, precise UI work, collaboration", "No magic; you do the design"],
+          ["Adobe Firefly + Photoshop", "High-end compositing and retouching", "Cost, learning curve"]
+        ]
+      }
+    },
+    {
+      "id": "mistakes",
+      "heading": "Mistakes That Make AI Design Look AI-Made",
+      "paragraphs": [
+        "The signature mistakes are too many fonts, too much copy, centered everything and images that do not share a palette. AI accelerates all four because each generated element is plausible on its own. Judge the page as a whole, squint at it, and remove one element from every design before you call it done.",
+        "Also resist the first suggestion. The second or third layout is often less stereotyped, and a hand pass over a mediocre template beats a hand pass over no template."
+      ],
+      "bullets": [
+        "Skipping the Brand Kit and fixing colors manually on every asset.",
+        "Accepting AI copy without cutting at least a third of it.",
+        "Mixing three image styles in one design.",
+        "Resizing before the design is settled, then redoing the edits.",
+        "Exporting the wrong format or resolution for the platform.",
+        "Using generated content without checking the license terms."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is Canva Magic Studio free?",
+      "answer": "Some AI features are available on the free plan with limited usage, and more are included in Pro and Teams. Allowances change, so check canva.com/pricing."
+    },
+    {
+      "question": "Can I use Magic Studio images commercially?",
+      "answer": "Canva's terms generally allow commercial use of designs you create, but AI-generated content has its own license terms and limits. Read the current terms before selling or delivering the work."
+    },
+    {
+      "question": "Does Magic Studio replace a designer?",
+      "answer": "No. It replaces the blank page. It is good at structure, content and quick edits, and weak at hierarchy, typography and original art direction - the work a designer actually does."
+    },
+    {
+      "question": "What is the best way to prompt Magic Media?",
+      "answer": "Describe subject, setting, style, lighting and camera angle, and iterate one variable at a time. Vague prompts produce generic stock-style images."
+    },
+    {
+      "question": "What is Magic Switch good for?",
+      "answer": "Resizing and reformatting a finished design into another aspect ratio, format or language. It is much faster than rebuilding, but always review the result because text reflow and image crops are not automatic."
+    }
+  ],
+  "references": [
+    { "title": "Canva", "url": "https://www.canva.com/", "publisher": "Canva" },
+    { "title": "Canva Help Center", "url": "https://www.canva.com/help/", "publisher": "Canva" },
+    { "title": "Canva AI Image Generator", "url": "https://www.canva.com/ai-image-generator/", "publisher": "Canva" }
+  ],
+  "relatedLinks": [
+    { "label": "SaaS Tool Spending", "href": "/saas-tools" },
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

@@ -1,0 +1,180 @@
+{
+  "id": "guide-adobe-firefly-guide",
+  "slug": "adobe-firefly-guide",
+  "title": "How to Use Adobe Firefly Commercially",
+  "excerpt": "What commercially safe actually means for Adobe Firefly: a practical workflow across the web app, Photoshop and Illustrator, plus credits, licenses, disclosure and client handoff.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-08-05T09:00:00.000Z",
+  "updatedAt": "2026-08-05T09:00:00.000Z",
+  "readingTimeMin": 9,
+  "coverImage": "/images/blog/guide-adobe-firefly-guide.svg",
+  "coverAlt": "Adobe Firefly guide cover showing a generated campaign visual moving from web app to Photoshop to client delivery",
+  "keywords": [
+    "Adobe Firefly commercial use",
+    "Firefly tutorial",
+    "generative fill workflow",
+    "Firefly credits",
+    "AI image licensing"
+  ],
+  "highlights": [
+    "Adobe positions Firefly as commercially safe because it is trained on Adobe Stock and licensed or public-domain content - but that covers training provenance, not trademarks, likenesses or copyrightability of the output.",
+    "Firefly is a family spread across firefly.adobe.com, Photoshop, Illustrator and Express; pick the surface by what you need to finish, not by where the button is.",
+    "Generative credits are shared across Creative Cloud AI features, so a Photoshop generative fill and a Firefly web generation draw from the same budget.",
+    "Every output carries Content Credentials metadata by default; keep it intact for client handoff, and add your own disclosure if a platform requires an AI label.",
+    "For client work, keep prompt logs, model notes and the license terms on file - commercially safe is a starting point, not a clearance certificate."
+  ],
+  "bodyParagraphs": [
+    "Adobe Firefly is Adobe's generative AI family, which means it is less one product than a set of surfaces: a standalone web app, generative fill and expand inside Photoshop, text and vector tools in Illustrator, design features in Express, and more being folded in. For commercial work, the appeal is not just image quality - it is Adobe's stated approach to training data and the legal scaffolding around it.",
+    "This guide focuses on the commercial workflow: what Firefly's training provenance does and does not cover, how to pick the right surface, how to prompt with references, how to budget credits, and how to hand off an asset to a client without creating a rights headache. Terms change, so verify the current specifics on Adobe's official pages before you rely on them for a contract."
+  ],
+  "sections": [
+    {
+      "id": "commercially-safe",
+      "heading": "What Commercially Safe Actually Means",
+      "paragraphs": [
+        "Adobe says Firefly models are trained on Adobe Stock, openly licensed content and public-domain material, which is a meaningfully different provenance story from models whose training sets are undisclosed. That is the basis for calling Firefly outputs commercially safe. It is a statement about where the model learned, not a guarantee that any particular output is free of third-party rights.",
+        "Three limits matter. First, a model can generate something that resembles a trademark, a logo, a character or a celebrity likeness even without being trained on unlicensed content - you are responsible for what you ship. Second, copyright in purely AI-generated images is uncertain in many jurisdictions; in the US, material lacking human authorship is not protected, so your client may not own the image the way they own a photograph. Third, indemnification is not universal: Adobe has offered IP indemnification for Firefly output on enterprise terms, and consumer plans do not automatically include the same protection.",
+        "The practical rule is: use Firefly to reduce provenance risk, then do the normal clearance work - check the subject, avoid brand lookalikes, disclose AI use where required, and put a human's authorship into the composition through editing and layout."
+      ]
+    },
+    {
+      "id": "setup",
+      "heading": "Setup: Account, Credits and the Right Surface",
+      "paragraphs": [
+        "Sign in at firefly.adobe.com with your Adobe ID. Your plan determines how many generative credits you get each month and whether you get Fast mode or queued generation. Credits are shared across Adobe AI features, so a heavy Photoshop session can eat the budget you planned for web-app exploration.",
+        "Choose the surface by the final deliverable. Use the Firefly web app for ideation, moodboards, standalone images and experimenting with style references. Use Photoshop when the asset must integrate with a product photo, extend a canvas or blend into an existing layout. Use Illustrator for vector output and Express for quick on-brand social assets. Doing all of it in one surface usually means exporting and reimporting.",
+        "Set up a project folder with prompts, chosen outputs and a licensing note. If you are on a team, agree who owns the Firefly account and where credits are tracked before the first client project."
+      ],
+      "bullets": [
+        "Check your monthly generative credit allowance and whether Fast mode is included.",
+        "Keep a prompt log - Adobe's history is not a client deliverable.",
+        "Agree the output format and resolution before generating.",
+        "Save the Content Credentials-bearing original, not only a flattened export."
+      ]
+    },
+    {
+      "id": "core-workflow",
+      "heading": "The Core Workflow: Brief, Generate, Retouch, Handoff",
+      "paragraphs": [
+        "A commercial Firefly job has four phases, and they map to different surfaces. Brief in text, generate in the web app or Photoshop, retouch where the asset will be finalized, and hand off with the metadata and rights notes attached.",
+        "The retouch phase is where the commercial value is added. A raw Firefly image is a starting point; the delivered asset usually mixes generated regions with real product photography, set type and color correction. That human layer is also what gives the output some claim to authorship."
+      ],
+      "diagram": {
+        "title": "Firefly commercial asset workflow",
+        "caption": "Generation is the middle of the job, not the whole job. The handoff carries as much risk as the prompt.",
+        "nodes": [
+          { "id": "brief", "label": "Write the brief and rights constraints", "detail": "subject - use - restricted elements", "kind": "start" },
+          { "id": "surface", "label": "Pick the surface", "detail": "web app - Photoshop - Illustrator - Express", "kind": "step" },
+          { "id": "generate", "label": "Generate with references", "detail": "structure - style - composition", "kind": "step" },
+          { "id": "review", "label": "Review for rights and artifacts", "detail": "trademarks - likeness - text - hands", "kind": "decision" },
+          { "id": "retouch", "label": "Retouch and composite", "detail": "product shots - type - grade", "kind": "step" },
+          { "id": "handoff", "label": "Hand off with metadata and notes", "detail": "Content Credentials - prompt log - terms", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "brief", "to": "surface" },
+          { "from": "surface", "to": "generate" },
+          { "from": "generate", "to": "review" },
+          { "from": "review", "to": "retouch", "label": "clear" },
+          { "from": "review", "to": "generate", "label": "reroll or change subject" },
+          { "from": "retouch", "to": "handoff" }
+        ]
+      }
+    },
+    {
+      "id": "prompting",
+      "heading": "Prompting with Structure, Style and Composition References",
+      "paragraphs": [
+        "Firefly's prompt box accepts plain description plus references. Structure reference controls the shape and layout of a subject, style reference transfers look and palette, and composition reference controls framing. Use them deliberately: one reference type per problem. If you want the client's product in a new scene, structure-reference the product and describe the scene; if you want the campaign look, style-reference an approved frame.",
+        "Write prompts as art direction: subject, environment, lighting, camera, mood and medium. `A matte ceramic lamp on an oak side table, warm afternoon window light, editorial interior photograph, shallow depth of field, neutral palette` is more useful than a pile of superlatives. Specify aspect ratio and content type in the controls rather than in the sentence.",
+        "For text inside images, keep it short and be prepared to set it yourself later. Firefly, like every image model, is unreliable at long strings and brand-exact type."
+      ],
+      "callout": "Generate more candidates than you need at the lowest acceptable size, then re-render only the approved direction. Credits disappear fastest on high-resolution exploration."
+    },
+    {
+      "id": "commercial-handoff",
+      "heading": "Commercial Handoff: Rights, Disclosure and Client Expectations",
+      "paragraphs": [
+        "Deliver more than a JPEG. A professional handoff includes the final asset, the layered working file, the prompt and model notes, and a short statement of how the image was produced. If the client has a legal team, they will ask; if they do not, your notes are what protects both of you later.",
+        "Content Credentials are attached to Firefly output as provenance metadata. Keep them intact where the platform supports it, and tell the client they exist. At the same time, do not oversell them: metadata can be stripped by a screenshot or a naive export, so pair it with your own written record.",
+        "Discuss disclosure early. Some platforms require AI-generated labels, some publications do, and some clients will want it handled in the caption. Also set expectations about exclusivity: two prompts can produce similar images for someone else, and AI output does not give you the same exclusivity as a commissioned photograph."
+      ]
+    },
+    {
+      "id": "walkthrough",
+      "heading": "A Walkthrough: A Campaign Key Visual",
+      "paragraphs": [
+        "Brief: a key visual for a small coffee brand - a bag of beans on a kitchen counter, morning light, space at the top for a headline, 16:9 for web and a 4:5 crop for social.",
+        "Generate in the Firefly web app with a structure reference from the client's product photo, a style reference from their existing brand imagery, and a prompt describing the scene and light. Generate eight to ten options, shortlist three, then bring the best into Photoshop. There, replace the generated bag with the real product shot, extend the counter with generative expand to fit 16:9, add the headline in the brand font, and grade the whole frame so the generated and real elements match.",
+        "Export with Content Credentials, keep the layered file, and hand off both crops plus a note listing the Firefly model, prompt and the fact that the product shot is the client's own photograph. That note is the difference between a deliverable and a liability."
+      ]
+    },
+    {
+      "id": "credits-and-who",
+      "heading": "Credits, Pricing and Who Should Use It",
+      "paragraphs": [
+        "Firefly access comes with Adobe Creative Cloud and Firefly plans; free accounts get a monthly allowance, paid plans get more, and Fast mode versus queued generation changes how quickly you spend them. Exact numbers move, so check the official pricing page before planning a production budget around them.",
+        "Use Firefly if you already work in Adobe apps, need a documented training-provenance story, or want generative editing inside Photoshop rather than a separate tool. Think twice if you need the most photorealistic output available - compare on your own subject - or if you are on a tight budget and only need a handful of images a month."
+      ],
+      "table": {
+        "headers": ["Tool", "Best for", "Watch out for"],
+        "rows": [
+          ["Adobe Firefly", "Commercial workflows inside Adobe apps, provenance story", "Credits, indemnification scope, output copyrightability"],
+          ["Stable Diffusion locally", "Unlimited private iteration and custom models", "Hardware, setup, per-checkpoint licenses"],
+          ["Midjourney", "Fast aesthetic exploration", "Less brand-safe provenance, subscription"],
+          ["Canva Magic Studio", "Finished on-brand layouts quickly", "Template feel, plan-dependent AI limits"]
+        ]
+      }
+    },
+    {
+      "id": "mistakes",
+      "heading": "Mistakes That Create Legal or Creative Mess",
+      "paragraphs": [
+        "The worst mistake is treating commercially safe as trademark clearance. The second is delivering AI output as if it were a commissioned photograph, without disclosure or a note on authorship. The third is losing the metadata and the prompt log, which makes the whole provenance advantage impossible to prove.",
+        "On the craft side, watch for over-generated scenes with no focal point, mismatched lighting between generated and photographed elements, and text that looked fine at thumbnail size. Review at 100% and in the final crop."
+      ],
+      "bullets": [
+        "Generating a recognizable brand, character or celebrity and shipping it.",
+        "Assuming every plan includes indemnification.",
+        "Forgetting to disclose AI use where a client or platform requires it.",
+        "Losing Content Credentials by flattening or screenshotting.",
+        "Using all your credits on high-res exploration.",
+        "No written record of prompt, model and date."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is Adobe Firefly free?",
+      "answer": "There is a free monthly credit allowance, and paid Creative Cloud or Firefly plans add more credits and features. Check the official pricing page for the current numbers."
+    },
+    {
+      "question": "Can I use Firefly images commercially?",
+      "answer": "Adobe designs Firefly for commercial use and offers indemnification on some enterprise terms, but you still need to avoid trademarks, likenesses and other third-party rights. Confirm your plan's terms before shipping client work."
+    },
+    {
+      "question": "Are Firefly outputs copyrightable?",
+      "answer": "It depends on the jurisdiction and the human authorship involved. In the US, purely AI-generated material is generally not protected, while human arrangement or editing can be. Add meaningful human work and get legal advice for high-value assets."
+    },
+    {
+      "question": "Does Firefly train on my uploaded content?",
+      "answer": "Adobe's stated policy is that it does not train Firefly on customer content. Read the current generative AI terms for the details that apply to your account and plan."
+    },
+    {
+      "question": "What is the difference between Firefly and Photoshop generative fill?",
+      "answer": "Generative fill is Firefly running inside Photoshop on a selection or mask. The web app is for standalone generation and ideation; Photoshop is for integrating the result into a real composition."
+    }
+  ],
+  "references": [
+    { "title": "Adobe Firefly", "url": "https://www.adobe.com/products/firefly.html", "publisher": "Adobe" },
+    { "title": "Firefly help center", "url": "https://helpx.adobe.com/firefly.html", "publisher": "Adobe" },
+    { "title": "Adobe blog", "url": "https://blog.adobe.com/", "publisher": "Adobe" },
+    { "title": "Adobe", "url": "https://www.adobe.com/", "publisher": "Adobe" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "SaaS Tool Spending", "href": "/saas-tools" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

@@ -1,0 +1,198 @@
+{
+  "id": "guide-gemini-cli-guide",
+  "slug": "gemini-cli-guide",
+  "title": "How to Use Gemini CLI from Your Terminal",
+  "excerpt": "A working guide to Gemini CLI: installation, authentication options, the agent loop, @-file context, GEMINI.md memory, shell passthrough, sandboxing and YOLO mode, with a real repo-audit walkthrough.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-10-06T09:00:00.000Z",
+  "updatedAt": "2026-10-06T09:00:00.000Z",
+  "readingTimeMin": 11,
+  "coverImage": "/images/blog/guide-gemini-cli-guide.svg",
+  "coverAlt": "Gemini CLI cover: terminal prompt feeding Gemini tools for files, shell, search and MCP",
+  "keywords": [
+    "Gemini CLI tutorial",
+    "Gemini CLI GEMINI.md",
+    "terminal AI agent",
+    "Gemini CLI sandbox",
+    "Google Gemini CLI"
+  ],
+  "highlights": [
+    "Gemini CLI is an open-source terminal agent: it can read and write files, run shell commands, fetch the web and call MCP servers, not just answer questions.",
+    "You can authenticate three ways: Google account sign-in for the free tier, a Gemini API key, or Vertex AI for enterprise billing and controls.",
+    "GEMINI.md is hierarchical memory (global, project, subdirectory), and /memory show is the fastest way to debug why the agent believes something odd.",
+    "@file mentions and !command shell passthrough make the CLI feel like a shell with an agent, which is the point.",
+    "YOLO mode and sandboxing are opposite ends of one dial: enable auto-approval only inside a container or a disposable branch."
+  ],
+  "bodyParagraphs": [
+    "Gemini CLI is Google's open-source agent for the terminal. It puts Gemini models behind a familiar prompt, then gives them tools: read and write files, run shell commands, search and fetch the web, and connect to MCP servers. It is the same category of tool as Claude Code and Codex CLI, with one practical difference that matters for adoption: a generous free tier tied to a Google account.",
+    "This guide is written for someone who has a repository open and wants to get real work done, not just ask the model trivia. We will cover installation and the three authentication paths, how the agent loop actually behaves, the commands and context tricks worth memorizing, a concrete audit walkthrough, and the safety settings you should understand before enabling anything automatic."
+  ],
+  "sections": [
+    {
+      "id": "what-it-is",
+      "heading": "What Gemini CLI Is and Why Context Matters",
+      "paragraphs": [
+        "At its core, Gemini CLI is a loop: you send a prompt, the model decides which tool to call, the CLI executes that tool, and the result goes back to the model until it produces an answer. The tools include file reads and writes, grep-like search, shell execution, web fetch and search, and any MCP servers you configure. That is what separates it from piping text into an API.",
+        "The second defining feature is context size. Gemini models support very large context windows, which makes it practical to point the CLI at a whole directory or a long log file. Large context is not free of error, though: more context also means more room for stale or irrelevant information to influence the answer. Curating what you attach still beats dumping everything.",
+        "The third is that it is open source. If you care about how approvals, sandboxing or tool calls work, you can read the code instead of guessing from behavior."
+      ]
+    },
+    {
+      "id": "install-auth",
+      "heading": "Install and Authenticate",
+      "paragraphs": [
+        "You need Node.js 20 or newer. You can run it without installing via npx, or install it globally for daily use. The first launch asks you to pick an authentication method.",
+        "Signing in with a Google account is the simplest option and comes with a free tier that has per-minute and per-day request limits. A Gemini API key from Google AI Studio is the better choice when you want usage-based billing and a higher cap. Vertex AI authentication is aimed at teams that already run Google Cloud: it uses your project, region and IAM, which is also the option that fits enterprise data controls.",
+        "Whichever you choose, start the CLI inside a git repository and on a fresh branch. It will happily edit files, and a branch is the cheapest undo you have."
+      ],
+      "code": {
+        "language": "bash",
+        "snippet": "# run without installing\nnpx https://github.com/google-gemini/gemini-cli\n\n# or install globally\nnpm install -g @google/gemini-cli\n\ncd path/to/repo\ngit switch -c gemini/audit\ngemini"
+      }
+    },
+    {
+      "id": "agent-loop",
+      "heading": "The Agent Loop: Plan, Act, Observe",
+      "paragraphs": [
+        "When you ask Gemini CLI a non-trivial question, it usually starts by exploring: listing files, grepping for a symbol, reading the relevant module. You will see each tool call in the transcript, and shell commands are gated by an approval prompt unless you have relaxed that setting. Approve the reads, and be more careful with anything that writes.",
+        "This visibility is the main advantage of a terminal agent. You can interrupt a bad direction early, correct a wrong assumption, or reject a command before it runs. The habit that makes it pleasant is reading the tool calls rather than scrolling to the final answer.",
+        "For a big task, ask for a plan first: \"read the auth module and propose a migration plan, do not edit yet.\" Then approve the plan and let it execute in a second turn. This two-step pattern is the single biggest quality improvement you can make with any agent."
+      ],
+      "diagram": {
+        "title": "How Gemini CLI handles a request",
+        "caption": "The approval gate is where you stay in control; the loop repeats until the model answers without a tool call.",
+        "nodes": [
+          { "id": "prompt", "label": "Your prompt", "kind": "start" },
+          { "id": "plan", "label": "Model picks a tool", "detail": "read, grep, shell, web, MCP", "kind": "step" },
+          { "id": "gate", "label": "Approval gate", "detail": "auto only in YOLO or allowlisted", "kind": "decision" },
+          { "id": "run", "label": "Tool executes", "kind": "step" },
+          { "id": "observe", "label": "Result enters context", "kind": "step" },
+          { "id": "answer", "label": "Final answer or patch", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "prompt", "to": "plan" },
+          { "from": "plan", "to": "gate" },
+          { "from": "gate", "to": "run", "label": "approved" },
+          { "from": "gate", "to": "plan", "label": "rejected" },
+          { "from": "run", "to": "observe" },
+          { "from": "observe", "to": "plan", "label": "needs more" },
+          { "from": "observe", "to": "answer", "label": "done" }
+        ]
+      }
+    },
+    {
+      "id": "commands",
+      "heading": "Commands, @-Mentions and Shell Passthrough",
+      "paragraphs": [
+        "Slash commands control the session rather than the model. /help lists them, /clear resets context, /compress summarizes a long conversation to reclaim space, /model switches models and /chat save or resume manages named conversations. /memory show prints the loaded GEMINI.md files, which is invaluable when the agent seems to believe something outdated.",
+        "@file or @directory attaches content directly: `@src/api/` pulls in a directory, `@package.json` pulls in a file. That is faster and more precise than describing where to look. `!command` runs a shell command and inserts its output into the conversation, which is perfect for feeding a failing test log or a git diff to the model without copy-paste.",
+        "There is also a non-interactive mode: pass a prompt with the appropriate flag and the CLI prints the answer, which is how you use it inside scripts or CI. Check the current flag syntax with `gemini --help`, since the CLI evolves quickly."
+      ],
+      "bullets": [
+        "`/init` scans the repo and writes a starter GEMINI.md.",
+        "`@path` attaches files or directories; `!cmd` injects command output.",
+        "`/compress` when a long session starts repeating itself.",
+        "`/chat save <name>` before an experiment you might want to return from."
+      ]
+    },
+    {
+      "id": "gemini-md",
+      "heading": "GEMINI.md and Settings That Persist",
+      "paragraphs": [
+        "GEMINI.md is memory. The CLI loads it hierarchically: a global file in your home configuration, a project file at the repository root, and files in subdirectories when relevant. That lets you keep personal preferences global, team conventions in the repo, and package-specific notes close to the code.",
+        "Write it like an onboarding note: install and test commands, architectural landmarks, conventions, and paths that must not be touched. Keep it under a page or so. A memory file that restates the entire style guide costs tokens every session and dilutes the rules that matter.",
+        "Settings and MCP servers live in JSON configuration, both globally and per project. Project settings are shared with the team, so review them in code review like any other config change: an MCP server entry is executable trust."
+      ],
+      "code": {
+        "language": "markdown",
+        "filename": "GEMINI.md",
+        "snippet": "# Project notes\n\n- Install: `pnpm install`. Test: `pnpm test`. Lint: `pnpm lint`.\n- API routes in `src/api`, shared schemas in `src/schemas`.\n- Never edit `migrations/` or `src/gen/` by hand.\n- Prefer existing helpers in `src/lib` over new dependencies."
+      }
+    },
+    {
+      "id": "walkthrough",
+      "heading": "Walkthrough: Auditing for Deprecated APIs",
+      "paragraphs": [
+        "A realistic low-risk task: find every use of a deprecated internal helper and produce a migration list before changing anything. Start with a read-only prompt: \"@src/ find all call sites of legacyFetch from src/lib/http.ts, group them by module, and note which ones pass a timeout argument. Do not edit files.\" The agent greps, reads, and returns a table.",
+        "Then narrow: \"migrate src/api/invoices.ts only, replace legacyFetch with fetchJson, keep behavior identical, run the invoices tests.\" Small scope means a small diff and a clear test signal. After it passes, commit, then move to the next module. This is slower than \"migrate everything\" in wall-clock terms only if you ignore review time.",
+        "Finally, ask for a summary of remaining call sites and paste it into the PR description. The agent is good at bookkeeping; you are still responsible for the plan."
+      ],
+      "callout": "Ask for an inventory before a migration. A list you can check is cheaper to review than a diff you have to reverse-engineer."
+    },
+    {
+      "id": "sandbox-yolo",
+      "heading": "Sandboxing, YOLO Mode and MCP",
+      "paragraphs": [
+        "By default, Gemini CLI asks before running shell commands. YOLO mode removes that gate. It is genuinely useful for long, well-scoped tasks, and genuinely dangerous on a machine with credentials or uncommitted work. If you want auto-approval, pair it with sandboxing: the CLI can run inside a container or an OS-level sandbox so the blast radius is the sandbox, not your home directory.",
+        "MCP servers extend the tool surface to databases, issue trackers, browsers and internal services. Add them deliberately, prefer read-only credentials, and remember that every server is both a capability and an attack surface: a database server with write access plus an agent with auto-approval is a recipe for a story you will retell at standup.",
+        "Extensions bundle prompts, MCP configuration and commands, and can be installed from Git repositories. Treat an extension like a dependency: read what it configures before installing it."
+      ]
+    },
+    {
+      "id": "pricing",
+      "heading": "Free Tier, Limits and Who Should Skip It",
+      "paragraphs": [
+        "The Google-account tier is free with per-minute and per-day request limits, which is unusually generous for an agent of this quality and makes it a great default for learning. API-key usage is billed by token, and Vertex AI routes through your Google Cloud project. Limits and model availability change often, so check the official site before depending on a specific number.",
+        "Skip Gemini CLI if your team cannot send code to Google's services at all, if you need a graphical diff review, or if you already have a terminal agent your team has standardized on. Running three agents with three configs is a maintenance cost, not a productivity strategy."
+      ],
+      "table": {
+        "headers": ["Tool", "Best for", "Watch out for"],
+        "rows": [
+          ["Gemini CLI", "Free-tier terminal agent work and scripting", "Large context can include stale noise"],
+          ["Claude Code", "Repo-wide terminal work and CI", "Subscription or API cost"],
+          ["Aider", "Git-native pair programming with many models", "No built-in shell autonomy by default"],
+          ["Cursor", "Visual in-editor edits", "Editor-bound; metered models"]
+        ]
+      }
+    },
+    {
+      "id": "mistakes",
+      "heading": "Mistakes That Make Terminal Agents Feel Unreliable",
+      "paragraphs": [
+        "The recurring mistakes are predictable. Attaching the entire repository and then complaining about generic answers. Letting a session run for hours without /compress or /clear. Approving shell commands without reading them. Forgetting that GEMINI.md exists and wondering why the agent keeps following an outdated convention.",
+        "The fix is process, not a better prompt: small tasks, explicit scope, a plan before edits, a test command as the acceptance criterion, and a review of the diff before commit. That process works with any agent, which is exactly why it is worth learning once."
+      ],
+      "bullets": [
+        "YOLO mode outside a sandbox on a real machine.",
+        "No GEMINI.md → the agent re-learns your project every session.",
+        "One enormous prompt instead of plan-then-execute.",
+        "Ignoring tool-call output and trusting the final summary.",
+        "Running in a dirty tree so agent edits blend into yours."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is Gemini CLI free?",
+      "answer": "Signing in with a Google account gives a free tier with per-minute and per-day limits. You can also use a Gemini API key or Vertex AI, which are billed for usage. Check the official site for current limits."
+    },
+    {
+      "question": "What is GEMINI.md?",
+      "answer": "It is hierarchical memory for the agent: a global file, a project file and optional subdirectory files that are loaded as context. Use it for commands, conventions and forbidden paths."
+    },
+    {
+      "question": "Can Gemini CLI run shell commands?",
+      "answer": "Yes, with an approval prompt by default. YOLO mode removes the prompt, so use it only inside a sandbox or a disposable environment."
+    },
+    {
+      "question": "Does Gemini CLI support MCP?",
+      "answer": "Yes. You can configure MCP servers in its JSON settings, which extends the agent to databases, issue trackers and other tools. Add them with least privilege."
+    },
+    {
+      "question": "Can I use Gemini CLI in scripts?",
+      "answer": "Yes. It supports a non-interactive mode where you pass a prompt and it prints the result, which works well in CI or shell pipelines."
+    }
+  ],
+  "references": [
+    { "title": "Gemini CLI repository", "url": "https://github.com/google-gemini/gemini-cli", "publisher": "Google" },
+    { "title": "Gemini API documentation", "url": "https://ai.google.dev", "publisher": "Google" },
+    { "title": "Vertex AI documentation", "url": "https://cloud.google.com/vertex-ai/docs", "publisher": "Google Cloud" },
+    { "title": "Model Context Protocol", "url": "https://modelcontextprotocol.io", "publisher": "MCP" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

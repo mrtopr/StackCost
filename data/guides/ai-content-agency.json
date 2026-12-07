@@ -1,0 +1,183 @@
+{
+  "id": "guide-ai-content-agency",
+  "slug": "ai-content-agency",
+  "title": "How to Run an AI Content Agency Without Spam",
+  "excerpt": "Position for outcomes, run an editorial pipeline with human QA, keep SEO honest, price retainers that renew, and avoid the output that turns content into spam.",
+  "category": "Tech Guide",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-07-05T09:00:00.000Z",
+  "updatedAt": "2026-07-05T09:00:00.000Z",
+  "readingTimeMin": 10,
+  "coverImage": "/images/blog/guide-ai-content-agency.svg",
+  "coverAlt": "AI content agency cover: editorial pipeline from brief to published page",
+  "keywords": [
+    "AI content agency",
+    "AI content writing business",
+    "content marketing agency",
+    "AI SEO content",
+    "content retainer"
+  ],
+  "highlights": [
+    "Clients renew when content produces a business result such as rankings, leads or demos, not when it hits a word count; sell and report outcomes.",
+    "A brief to draft to fact-check to human edit to publish pipeline with named owners beats a pile of prompts, because most AI content failures are editorial.",
+    "Scaled low-value pages are exactly what Google's spam policies target; publish fewer, better pages with original data, first-hand experience and a reason to exist.",
+    "Price retainers around research and editing time, not token cost; the model bill is the smallest line item in a healthy content engagement.",
+    "Disclose AI assistance in contracts and follow the client's policy; undisclosed synthetic content is a reputational and sometimes regulatory risk."
+  ],
+  "bodyParagraphs": [
+    "An AI content agency is a content agency. AI changes the cost of drafts, research summaries and repurposing, but the client is paying for judgment: strategy, accuracy, voice and distribution. Agencies that forget that turn into a race to the bottom on price per word.",
+    "This guide is about running one without producing spam: positioning, the editorial pipeline, human QA, SEO that survives updates, pricing, and the client conversations you should have before signing. It assumes a small team, maybe just you plus a couple of contractors."
+  ],
+  "sections": [
+    {
+      "id": "positioning",
+      "heading": "Positioning: Sell a Result, Not Words",
+      "paragraphs": [
+        "The market for generic blog posts is brutal. The market for qualified leads per quarter from content, or a documentation base that reduces support tickets, is much better. Pick a niche where you can judge quality: B2B SaaS docs, finance, health, e-commerce product content.",
+        "Your offer should name the audience, the asset and the outcome: a monthly technical content engine for devtools companies with four deep tutorials, eight documentation improvements and distribution to three channels. That is easier to buy than ten thousand words.",
+        "Narrow niches compound. The first client in a niche teaches you their vocabulary, their objections and their approval process; the fifth costs half as much to serve and can be priced at the same rate. Write down the questions every buyer asks and turn the answers into a one-page sales asset."
+      ],
+      "bullets": [
+        "An expensive product with a complex buying process.",
+        "A topic where accuracy matters and generic content is obvious.",
+        "Existing content gaps you can show in a short audit.",
+        "A stakeholder who can approve a retainer without six meetings."
+      ]
+    },
+    {
+      "id": "editorial-pipeline",
+      "heading": "The Editorial Pipeline",
+      "paragraphs": [
+        "Every piece should move through stages with a clear owner. Skipping stages is how you get confident wrong facts, robotic voice, and content that exists only to exist.",
+        "The brief is the highest-leverage artifact: audience, intent, angle, outline, sources to cite, internal links, and what not to say. A good brief makes an average model useful; a bad brief makes a great model generic.",
+        "Use AI where it is strong: outlines, first drafts, summarizing interviews, metadata, alt text, repurposing and consistency checks. Keep humans on claims, quotes, examples and the final read."
+      ],
+      "diagram": {
+        "title": "Editorial pipeline with quality gates",
+        "caption": "The two decision points are the ones that matter: claims verified and intent satisfied. Both have back edges because fixing is cheaper than publishing wrong.",
+        "nodes": [
+          { "id": "brief", "label": "Brief and keyword intent", "kind": "start" },
+          { "id": "research", "label": "Research sources and data", "detail": "primary sources · interviews", "kind": "step" },
+          { "id": "draft", "label": "AI draft with citations", "kind": "step" },
+          { "id": "facts", "label": "Facts and claims verified?", "kind": "decision" },
+          { "id": "edit", "label": "Human edit for voice and structure", "kind": "step" },
+          { "id": "intent", "label": "Search intent satisfied?", "kind": "decision" },
+          { "id": "publish", "label": "Publish and distribute", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "brief", "to": "research" },
+          { "from": "research", "to": "draft" },
+          { "from": "draft", "to": "facts" },
+          { "from": "facts", "to": "edit", "label": "yes" },
+          { "from": "facts", "to": "draft", "label": "fix claims" },
+          { "from": "edit", "to": "intent" },
+          { "from": "intent", "to": "publish", "label": "yes" },
+          { "from": "intent", "to": "edit", "label": "rewrite" }
+        ]
+      }
+    },
+    {
+      "id": "human-qa",
+      "heading": "Human QA: Facts, Voice and Originality",
+      "paragraphs": [
+        "Three checks catch most failures. Fact-check every number, name, date and quote against a primary source. Voice-edit with a read-aloud pass. Check originality: does the piece contain something only you or the client could say, such as data, experience, an opinion or a real example?",
+        "Add a house style file and a banned-phrases list. Keep a claims log for regulated clients, and make someone other than the drafter sign off. The cost of review is visible; the cost of a wrong claim is not, until it is.",
+        "Staff the gates deliberately. The drafter can be a writer with AI, the fact-checker needs domain access, and the editor owns voice and structure. In a solo agency you wear all three hats, but put them on in sequence: drafting while editing is how errors survive."
+      ],
+      "bullets": [
+        "Fabricated citations or statistics that look plausible.",
+        "Wrong product names, versions or pricing.",
+        "Generic advice that could belong to any company in the category.",
+        "Repeated sections that restate the same idea in different words.",
+        "Confident tone where the source is uncertain."
+      ]
+    },
+    {
+      "id": "seo-without-spam",
+      "heading": "SEO Without Doorway Pages",
+      "paragraphs": [
+        "Google's spam policies target scaled content abuse: mass-producing pages primarily to manipulate rankings, regardless of whether a human or AI wrote them. The defense is not a detector-evasion trick; it is making pages that deserve to exist, with unique data, real experience, clear intent match, and a site with a coherent purpose.",
+        "Practical rules: one page per intent, no near-duplicate pages for every city or keyword variant, no publishing into an unrelated high-authority section to borrow rankings, and prune or consolidate thin pages. Track impressions, clicks and conversions, not just rankings.",
+        "Also think distribution. Newsletter, docs, YouTube, communities. Search is one channel and it is volatile; agencies that only do SEO churn when an update lands.",
+        "Plan refreshes, not just publishes. A quarterly pass that updates numbers, merges near-duplicates and deletes pages nobody reads is usually worth more than another new post. Report it to the client as maintenance, because that is what it is."
+      ]
+    },
+    {
+      "id": "pricing",
+      "heading": "Retainers, Scope and Margins",
+      "paragraphs": [
+        "Price on scope and outcome. A retainer should define monthly deliverables, research hours, revision rounds and a reporting cadence. Charge a setup fee for strategy and a style guide, because the first month always costs more than the fifth.",
+        "Margins come from repeatable briefs and client-specific context, not from cutting human review. Track hours per deliverable; if a retainer is unprofitable, re-scope it or raise the price, do not quietly deliver less.",
+        "Quote a range, then propose one number with the deliverables attached. Include a clause for out-of-scope work and a notice period on both sides. A retainer that renews for twelve months is worth more than three one-off projects, even at a slightly lower monthly rate."
+      ],
+      "table": {
+        "headers": ["Tier", "Monthly price", "What is included", "Best for"],
+        "rows": [
+          ["Starter", "$1,500-2,500", "4 short pieces, 1 edit round, monthly report", "Small B2B"],
+          ["Growth", "$3,000-6,000", "6-8 pieces, research, distribution, title tests", "Funded startups"],
+          ["Authority", "$8,000+", "Flagship guides, original data, docs, 2 channels", "Established brands"],
+          ["Project", "$2,000-10,000 one-off", "Content audit, strategy, style guide", "Teams fixing a mess"]
+        ]
+      }
+    },
+    {
+      "id": "tooling",
+      "heading": "Tooling That Does Not Degrade Quality",
+      "paragraphs": [
+        "A sane stack: one model for long-form drafting, one for research summaries, a citation manager, a style linter, a CMS integration and a simple project tracker. Keep prompts in versioned files with a changelog instead of in people's heads.",
+        "Build a client context pack: brand voice, product facts, people, competitors, banned claims and approved sources. Feed it into every brief. That pack, plus your editors' judgment, is the real moat.",
+        "Measure quality with a rubric scored on samples each month: accuracy, originality, voice, usefulness. If the score drops after a tool change, roll it back.",
+        "Buy tools that reduce a specific bottleneck: a CMS integration that removes copy-paste, a citation checker that catches dead links, a linter that enforces the style guide. Avoid buying another drafting tool when the real constraint is review capacity."
+      ]
+    },
+    {
+      "id": "clients",
+      "heading": "Client Vetting and the Conversations You Must Have",
+      "paragraphs": [
+        "Ask for access to a subject expert, approved claims, legal review turnaround and a definition of success. Decline clients who want two hundred pages for five hundred dollars, guaranteed rankings, or spun versions of competitors' articles.",
+        "Put the important things in the contract: AI disclosure, how fact-checking responsibility is split, IP, confidentiality, kill fee and payment terms. Keep a content approval record so nobody can claim they never saw the draft.",
+        "Onboarding decides the first month. Collect brand assets, product facts, approved claims, access to the CMS and a named reviewer in one intake. Every missing item is a delay you will be blamed for later, so chase it in writing before the kickoff call ends."
+      ],
+      "bullets": [
+        "Red flag: guaranteed rankings or traffic numbers.",
+        "Red flag: no subject expert and no source material.",
+        "Red flag: publishing 100+ thin pages in the first month.",
+        "Red flag: they ask you to hide AI use from their own clients."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is AI content against Google's rules?",
+      "answer": "Not per se. Google's spam policies target content produced primarily to manipulate rankings at scale, regardless of whether a human or AI wrote it. Useful, original, people-first pages are fine; mass-produced pages with no value are not."
+    },
+    {
+      "question": "Should I tell clients I use AI?",
+      "answer": "Yes. Disclose the tools and the human review process in the contract. Clients care about where their data goes and who is accountable for accuracy. Hiding it creates a trust problem the first time a claim is wrong."
+    },
+    {
+      "question": "How do I price AI-assisted content?",
+      "answer": "Price the outcome and the scope, not the token cost. Retainers with defined deliverables, research and edit hours are easier to renew than per-word rates. If you use a per-word model, do not pass your efficiency savings to the client as a discount by default."
+    },
+    {
+      "question": "How many clients do I need?",
+      "answer": "Three to five retainers at $3,000-5,000 each is a solid solo agency, depending on your contractors and costs. Fewer, deeper retainers usually beat many small ones because context work is amortized."
+    },
+    {
+      "question": "Can I guarantee rankings?",
+      "answer": "No, and any agency that does is either naive or lying. You can guarantee process, quality, technical hygiene and reporting. Rank outcomes depend on the site, competition and search engine behavior."
+    }
+  ],
+  "references": [
+    { "title": "Google Search Central Documentation", "url": "https://developers.google.com/search/docs", "publisher": "Google" },
+    { "title": "FTC Business Guidance", "url": "https://www.ftc.gov/business-guidance", "publisher": "Federal Trade Commission" },
+    { "title": "OpenAI API Documentation", "url": "https://platform.openai.com/docs", "publisher": "OpenAI" },
+    { "title": "Anthropic Documentation", "url": "https://docs.anthropic.com/", "publisher": "Anthropic" }
+  ],
+  "relatedLinks": [
+    { "label": "AI Freelancing: Services You Can Sell", "href": "/blog" },
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More Business Guides", "href": "/blog" }
+  ]
+}

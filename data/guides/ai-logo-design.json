@@ -1,0 +1,180 @@
+{
+  "id": "guide-ai-logo-design",
+  "slug": "ai-logo-design",
+  "title": "AI Logo Design: Concepts, then Craft",
+  "excerpt": "Use AI for the divergent half of logo design and human craft for the rest: a tight brief, constrained concept generation, vector redrawing, type pairing, small-size testing and a trademark search before you fall in love.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-11-25T09:00:00.000Z",
+  "updatedAt": "2026-11-25T09:00:00.000Z",
+  "readingTimeMin": 9,
+  "coverImage": "/images/blog/guide-ai-logo-design.svg",
+  "coverAlt": "A grid of logo concept marks with one refined vector mark selected",
+  "keywords": [
+    "AI logo design",
+    "logo design workflow",
+    "Ideogram logo",
+    "vectorize logo",
+    "brand identity"
+  ],
+  "highlights": [
+    "AI is a concept generator, not a logo maker: it is fast at divergence and unreliable at precision, vectors, uniqueness and trademark safety.",
+    "Write a one-page brief with audience, category codes, personality, constraints and anti-references before generating anything.",
+    "Generate many small, constrained marks and judge them at 16 pixels, in one color, before investing in refinement.",
+    "Redraw the chosen concept by hand in a vector tool on a grid; image-traced logos carry wobble and hidden nodes that break at scale.",
+    "A trademark search is part of the job, not an afterthought; similarity in the same class can sink a mark even if it looks original."
+  ],
+  "bodyParagraphs": [
+    "AI is genuinely useful at the beginning of identity work and genuinely dangerous at the end. It can produce a hundred directions in a minute, explore type moods, and shake you out of the first idea you would have had anyway. It cannot produce a finished logo: vector precision, optical corrections, type relationships, small-size legibility and legal clearance are still craft.",
+    "This guide covers the whole arc for a small brand or a client project: writing the brief, generating concepts that are not generic, choosing one, redrawing it properly, pairing type, testing it in the real world and checking it for trademark risk. It assumes access to an image generator and a vector editor like Illustrator or Figma."
+  ],
+  "sections": [
+    {
+      "id": "what-ai-does",
+      "heading": "What AI Is Actually Good At in Logo Work",
+      "paragraphs": [
+        "AI is strongest at divergence: many directions, unusual combinations, mood, color, typographic flavor and quick visual metaphors. It is weakest at the things a logo ultimately needs: exact geometry, consistent stroke weights, legibility at sixteen pixels, originality relative to existing marks, and vector output you can edit.",
+        "So use it as a sketchbook with unlimited pages, not as a logo dispenser. The output is raw material for judgment. If you accept the first generated mark that looks nice, you will usually end up with something generic, slightly misshapen and impossible to trademark."
+      ]
+    },
+    {
+      "id": "brief",
+      "heading": "Brief First: The One-Page Brand Input",
+      "paragraphs": [
+        "Write the brief before you prompt. It should fit on one page: who the brand serves, what it does, the category conventions it should follow or break, five personality adjectives with opposites, where the logo will appear, color constraints, and three anti-references (brands it must not resemble). Add the practical constraints: one-color reproduction, embroidery, app icon, dark background.",
+        "The brief does two jobs. It gives the generator a dense, specific prompt, and it gives you a rubric for rejecting attractive but wrong ideas. A mark that tests well against the brief but looks ordinary is more useful than a beautiful mark that could belong to any company."
+      ],
+      "bullets": [
+        "Audience and category, in one sentence each.",
+        "Five adjectives, each paired with its opposite (warm, not childish).",
+        "Where it lives: web, packaging, signage, app icon, merch.",
+        "Three anti-references, named.",
+        "Hard constraints: one color, small sizes, no gradients."
+      ]
+    },
+    {
+      "id": "concepts",
+      "heading": "Generating Concepts That Aren't Slop",
+      "paragraphs": [
+        "Prompt like a designer, not like a customer. Instead of a modern minimalist logo for a coffee brand, describe the form: a single-weight geometric mark, circular container, two-color flat vector, inspired by rising steam, no gradients, no mockup, centered on white. Specify style, composition, color count and what to avoid. Generators are heavily biased toward glossy mockups and generic swooshes, so explicitly exclude them.",
+        "Generate in series with one variable at a time: same brief, different metaphor; same metaphor, different construction; same construction, different type. Keep a contact sheet and mark everything against the brief, not against your taste. Twenty small marks judged honestly beat two hundred pretty ones you cannot choose between."
+      ],
+      "callout": "Judge concepts at thumbnail size in one color. If it does not read at 16 pixels, it is an illustration, not a logo."
+    },
+    {
+      "id": "pipeline",
+      "heading": "The Concept-to-Craft Pipeline",
+      "paragraphs": [
+        "The workflow below has a hard gate at the trademark step. Doing that check before you spend hours refining is the difference between a portfolio exercise and a deliverable. It is not legal advice, but a basic search saves obvious heartbreak.",
+        "Note that the selected concept goes through redrawing, not tracing. The generated image is a reference for the idea; the final mark is rebuilt with intent."
+      ],
+      "diagram": {
+        "title": "AI-assisted logo workflow",
+        "caption": "AI owns the left half. Craft and clearance own the right. The two back edges are normal: testing reveals redraw problems, and clearance kills concepts.",
+        "nodes": [
+          { "id": "brief", "label": "One-page brief", "detail": "audience · adjectives · constraints", "kind": "start" },
+          { "id": "generate", "label": "Generate concept series", "detail": "one variable at a time", "kind": "step" },
+          { "id": "select", "label": "Shortlist against brief", "detail": "thumbnail · one color", "kind": "decision" },
+          { "id": "redraw", "label": "Redraw as vector", "detail": "grid · stroke · optical fixes", "kind": "step" },
+          { "id": "type", "label": "Pair or customize type", "detail": "wordmark · spacing · lockups", "kind": "step" },
+          { "id": "test", "label": "Test at real sizes", "detail": "16px · embroidery · dark mode", "kind": "decision" },
+          { "id": "clear", "label": "Trademark search", "detail": "same class · similar mark", "kind": "decision" },
+          { "id": "deliver", "label": "Deliver identity files", "detail": "SVG · PNG · guidelines", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "brief", "to": "generate" },
+          { "from": "generate", "to": "select" },
+          { "from": "select", "to": "redraw", "label": "shortlist" },
+          { "from": "redraw", "to": "type" },
+          { "from": "type", "to": "test" },
+          { "from": "test", "to": "clear", "label": "legible" },
+          { "from": "test", "to": "redraw", "label": "fails at small size" },
+          { "from": "clear", "to": "deliver", "label": "clear" },
+          { "from": "clear", "to": "generate", "label": "too similar" }
+        ]
+      }
+    },
+    {
+      "id": "vectorize",
+      "heading": "Vectorize and Redraw",
+      "paragraphs": [
+        "Auto-trace is a starting point, not a finish. Image Trace in Illustrator or a vectorizer in Figma gives you the rough silhouette, but it also gives you wobbly curves, stray anchor points and inconsistent stroke widths. Clean it up by rebuilding the mark on a grid with the pen tool and shape tools: circles, rectangles, consistent angles, deliberate stroke weight.",
+        "Do the optical corrections by eye: overshoot on round shapes, slightly heavier strokes at curves, tightened counters, aligned terminals. These tiny adjustments are what make a mark look professional at large size and survive at small size. Keep a construction grid and a black-and-white master before you add any color, and name the layers so the next person can actually edit the file."
+      ]
+    },
+    {
+      "id": "type",
+      "heading": "Type: Pairing and Customizing",
+      "paragraphs": [
+        "A logo is usually a mark plus a wordmark, and the type carries more brand recognition than the symbol. Choose a typeface that matches the brief's voice, then customize the few letters that matter: spacing, a cut terminal, a ligature, a single altered letter. AI can explore type moods, but licensing and craft live in the real font."
+      ],
+      "callout": "Check the font license before you ship. A free-for-personal-use font in a client logo is a legal problem waiting for a rebrand."
+    },
+    {
+      "id": "testing",
+      "heading": "Testing at Real Sizes",
+      "paragraphs": [
+        "Test the mark at 16 pixels (favicon), 32 pixels (app icon), in pure black, in pure white on dark, embroidered on fabric, and engraved on a pen. Most AI concepts die at this stage, which is the point: better to know now. Check that the silhouette still reads when the detail disappears, and simplify until it does.",
+        "Also test the lockups: mark plus wordmark horizontal, stacked, mark alone. And test the context: a website header, a product label, an Instagram avatar. A logo is a system, not a single image.",
+        "Test with real people too. Show the mark for three seconds, then ask what they remember: shape, color, name. If nobody can recall the name, the wordmark is too quiet; if nobody can describe the shape, it is too complex. Five informal reactions tell you more than another hour of tweaking curves, and they are much cheaper than a rebrand after launch."
+      ]
+    },
+    {
+      "id": "legal",
+      "heading": "Trademark and Originality",
+      "paragraphs": [
+        "Do a search before you commit. Check the USPTO database and your local registry for similar wordmarks and design marks in the same class of goods or services. Similarity is judged by consumer confusion, not by whether the images are identical, so a different color or a slight change does not save a confusingly similar mark.",
+        "AI-generated marks are not automatically original or safe: models are trained on existing work and can reproduce recognizable elements. Human redrawing helps but does not guarantee clearance. If the brand matters, pay a trademark attorney for a proper search; this section is a filter, not legal advice.",
+        "Keep a record of your process: brief, generated concepts, redraws, search results and dates. If a dispute ever arises, that record is what shows independent creation rather than copying. It also helps the next designer on the brand understand why the mark looks the way it does."
+      ]
+    },
+    {
+      "id": "tools",
+      "heading": "Tool Comparison",
+      "paragraphs": [
+        "Use each tool where it is strongest: generators for divergence, vector editors for craft, Figma for lockups and presentation. None of them replaces a brief or a search."
+      ],
+      "table": {
+        "headers": ["Tool type", "Best for", "Watch out for"],
+        "rows": [
+          ["Ideogram", "Type-heavy marks and wordmark exploration", "Text still needs redrawing, not all output is vector"],
+          ["Midjourney", "Mood, forms, style ranges", "Generic gloss, commercial-use terms"],
+          ["Recraft", "Vector-friendly generation and style sets", "Still needs cleanup and originality checks"],
+          ["Illustrator", "Precise redraw, grids, final artwork", "Manual time, no concept help"],
+          ["Figma", "Lockups, presentation, team review", "Not a production vector tool for every mark"]
+        ]
+      }
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I trademark an AI-generated logo?",
+      "answer": "Possibly, if it is distinctive and not confusingly similar to an existing mark, but AI output is not automatically original. Human creative contribution and a proper search matter. Consult a trademark attorney for your jurisdiction and class before filing."
+    },
+    {
+      "question": "Why do AI logos look generic?",
+      "answer": "Models reproduce popular visual patterns, and vague prompts pull toward the average. Write a specific brief, constrain the form, exclude mockups and gradients, generate many variants, and redraw the winner with an actual idea behind it."
+    },
+    {
+      "question": "Can I use an AI logo for a client?",
+      "answer": "It depends on the generator's license and on what you deliver. Many paid plans allow commercial use, but you should still redraw, test and clear the mark, and tell the client what part was AI-assisted if you use AI in the process."
+    },
+    {
+      "question": "How small should a logo work?",
+      "answer": "It should read at 16 pixels as a favicon and survive one-color embroidery. Test in black on white, white on black, and at app-icon size; if the idea disappears, simplify it before delivery."
+    }
+  ],
+  "references": [
+    { "title": "Ideogram", "url": "https://ideogram.ai/", "publisher": "Ideogram" },
+    { "title": "Midjourney", "url": "https://www.midjourney.com/", "publisher": "Midjourney" },
+    { "title": "Recraft", "url": "https://www.recraft.ai/", "publisher": "Recraft" },
+    { "title": "Adobe Illustrator", "url": "https://www.adobe.com/products/illustrator.html", "publisher": "Adobe" },
+    { "title": "Figma", "url": "https://www.figma.com/", "publisher": "Figma" },
+    { "title": "USPTO Trademark Search", "url": "https://www.uspto.gov/", "publisher": "USPTO" }
+  ],
+  "relatedLinks": [
+    { "label": "More AI Tool Guides", "href": "/blog" },
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" }
+  ]
+}

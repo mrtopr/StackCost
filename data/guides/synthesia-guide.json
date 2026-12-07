@@ -1,0 +1,181 @@
+{
+  "id": "guide-synthesia-guide",
+  "slug": "synthesia-guide",
+  "title": "How to Use Synthesia for Training Videos",
+  "excerpt": "A practical Synthesia guide for training teams: choosing avatars, writing scripts people can learn from, building scenes with slides and screen recordings, and keeping a course library maintainable.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-08-15T09:00:00.000Z",
+  "updatedAt": "2026-08-15T09:00:00.000Z",
+  "readingTimeMin": 9,
+  "coverImage": "/images/blog/guide-synthesia-guide.svg",
+  "coverAlt": "Synthesia cover: an AI presenter next to a training slide and screen recording",
+  "keywords": [
+    "Synthesia tutorial",
+    "AI training videos",
+    "AI avatar presenter",
+    "corporate training video",
+    "Synthesia pricing"
+  ],
+  "highlights": [
+    "Synthesia is a scene-based video builder: avatar, slide or screen recording per scene, stitched into a course you can update without re-shooting.",
+    "Write for learning, not for reading: one idea per scene, 60-90 spoken words, and a visible summary of the key point.",
+    "A custom avatar is worth it for internal onboarding and customer-facing courses; a stock avatar is fine for policy and compliance content.",
+    "Updating a scene is the real advantage -- fix a changed process in minutes instead of scheduling a re-record.",
+    "Check export and LMS support against your plan; distribution is often the part that decides whether the tool fits."
+  ],
+  "bodyParagraphs": [
+    "Synthesia is an AI video platform aimed squarely at workplace content: training, onboarding, product education, compliance and internal communications. You build a video from scenes, each with an avatar, a voice, and supporting media -- a slide, a screen recording, an image -- and the tool renders a presenter who speaks your script. No camera, no studio, no scheduling a subject-matter expert for a re-record.",
+    "That last point is the real value. Training videos age badly: a process changes, a logo updates, a policy gets revised, and the video becomes wrong. Synthesia makes the video a document you edit. This guide walks through a full training build, the scripting decisions that make AI presenters bearable to learn from, and the limits worth knowing before you move a whole curriculum into it."
+  ],
+  "sections": [
+    {
+      "id": "mental-model",
+      "heading": "The Mental Model: Scenes, Not a Timeline",
+      "paragraphs": [
+        "Synthesia thinks in scenes, not tracks. Each scene is a slide-like unit with a layout -- avatar only, avatar with text, avatar with media, full-screen screen recording -- plus a script and a voice. The video is the scenes in order. This is much closer to building a slide deck than editing footage, and it is why non-editors can produce something coherent in an afternoon.",
+        "The structure has consequences. You cannot easily do fancy motion graphics or frame-perfect comedic timing, but you can produce a consistent, updatable course quickly. Plan the scene list before writing a single script line: intro, objectives, one concept per scene, a worked example, a recap, and a next step. That outline is the video."
+      ]
+    },
+    {
+      "id": "setup",
+      "heading": "Setup: Workspace, Brand and Avatar",
+      "paragraphs": [
+        "Create a workspace, invite the people who will review or edit, and set up the brand kit with your logo, colors and font. The brand kit pays off across a whole course library -- change the logo once and every video that uses it updates. Choose a template that matches the training format: talking head for policy, avatar plus slide for concepts, avatar plus screen recording for software walkthroughs.",
+        "Pick the avatar deliberately. Stock avatars are cheapest and perfectly acceptable for compliance and general concepts. A custom avatar -- your actual trainer or a recognizable colleague -- builds trust in onboarding and customer education, but it needs consent, good footage and an ongoing content owner. Voice matters as much as face: use a voice that matches the pace of the material, and slow it down for dense topics."
+      ],
+      "bullets": [
+        "Set the brand kit before building the first video.",
+        "Choose one template per course format and stick to it.",
+        "Use stock avatars for generic content, custom for trust-sensitive content.",
+        "Get consent for any custom likeness and keep it on file.",
+        "Adjust voice speed for technical or legal material."
+      ]
+    },
+    {
+      "id": "workflow",
+      "heading": "The Training Video Workflow, Step by Step",
+      "paragraphs": [
+        "Start with the learning objective, not the script: what should the viewer be able to do after watching? Build an outline of scenes around that objective, then write each scene's narration to the outline. Keep each scene to a single idea and 60-90 spoken words -- roughly 30-45 seconds -- so the viewer gets a natural break and you get a manageable render.",
+        "Add media scene by scene: a slide with three bullets, a screenshot of the actual interface, a short screen recording of the click path. Then set the voice and preview each scene. Fix pronunciation with the phonetic spelling or the tool's pronunciation controls before you render the whole course.",
+        "Review as a learner would: watch the full video once without pausing, then take notes on where you got lost. Most training videos fail from too much information per scene, not from a bad avatar. Export, share with the LMS or link, and keep the project for updates."
+      ],
+      "diagram": {
+        "title": "Synthesia training build",
+        "caption": "Objective first, scenes second, media last. The review loop should happen per scene before the full render.",
+        "nodes": [
+          { "id": "objective", "label": "Define the learning objective", "detail": "what the viewer can do after", "kind": "start" },
+          { "id": "outline", "label": "Outline the scenes", "detail": "one idea per scene, 30-45 seconds", "kind": "step" },
+          { "id": "script", "label": "Write and speak-test narration", "detail": "60-90 words per scene", "kind": "step" },
+          { "id": "media", "label": "Add slides and screen recordings", "detail": "real interface, not mockups", "kind": "step" },
+          { "id": "review", "label": "Review as a learner", "detail": "watch once without pausing", "kind": "decision" },
+          { "id": "publish", "label": "Publish and update", "detail": "LMS or link, keep the project", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "objective", "to": "outline" },
+          { "from": "outline", "to": "script" },
+          { "from": "script", "to": "media" },
+          { "from": "media", "to": "review" },
+          { "from": "review", "to": "publish", "label": "clear" },
+          { "from": "review", "to": "script", "label": "confusing scene" }
+        ]
+      }
+    },
+    {
+      "id": "scripting",
+      "heading": "Scripting for Learning, Not for Reading",
+      "paragraphs": [
+        "AI presenters have no charisma to fall back on, so the script has to carry the warmth. Write in second person, use short sentences, and say the point out loud instead of implying it. 'You will see three settings' is better than 'the settings panel contains three options'. Read every line aloud; anything you stumble on, the avatar will too.",
+        "Structure each scene as hook, explanation, example, takeaway. Put the key number or rule on the slide as text as well -- viewers remember more when they hear and see the same point. Avoid dense legal language in narration; if the policy must be quoted, show it on screen and paraphrase it aloud.",
+        "Pacing matters more than polish. A 45-second scene with one idea beats a 90-second scene with four. If a scene needs a pause, write it as a sentence break or use the tool's pause controls. And keep a glossary of product terms pronounced consistently across the whole library."
+      ],
+      "callout": "If a scene needs a diagram to be understood, split it into two scenes: one that explains the diagram, one that applies it to a real task."
+    },
+    {
+      "id": "walkthrough",
+      "heading": "A Real Walkthrough: 3-Minute Compliance Module",
+      "paragraphs": [
+        "Take a 3-minute module on handling customer data. Objective: after watching, an employee can identify the three categories of data and choose the right storage location. Outline: intro (15s), why it matters (30s), three categories (60s), storage decision (45s), a worked example (30s), recap (20s).",
+        "Script it at about 75 words per scene, with the categories shown as a slide and the storage decision shown as a screen recording of the actual tool. Choose a stock avatar in business casual, a neutral voice at slightly slower speed, and captions on. Render a single scene first -- the one with the most jargon -- and fix pronunciations before building the rest.",
+        "The finished module is 3:10, exports cleanly, and lives in the LMS. Three months later the storage tool changes one menu name, and you update that one scene in ten minutes instead of re-recording the whole thing. That update loop is the actual return on investment."
+      ],
+      "table": {
+        "headers": ["Scene", "Length", "Visual", "Purpose"],
+        "rows": [
+          ["Intro", "15 sec", "Avatar + title", "Name the outcome"],
+          ["Why it matters", "30 sec", "Avatar + stat slide", "Motivate the rule"],
+          ["Three categories", "60 sec", "Avatar + labeled slide", "Teach the model"],
+          ["Storage decision", "45 sec", "Screen recording", "Show the real tool"],
+          ["Worked example", "30 sec", "Avatar + screenshot", "Apply the model"],
+          ["Recap", "20 sec", "Avatar + checklist", "Reinforce and close"]
+        ]
+      }
+    },
+    {
+      "id": "pricing-and-limits",
+      "heading": "Pricing, Limits and Who Should Skip It",
+      "paragraphs": [
+        "Synthesia is subscription-based: a free plan with a limited number of minutes and a watermark, then creator, team and enterprise tiers that add minutes, custom avatars, collaboration, downloads and API access. Pricing changes, so verify on the official page. The number that matters for budgeting is not the monthly fee but minutes of finished video per year plus the cost of updates.",
+        "Skip Synthesia if you need live-action authenticity, emotional storytelling, or highly dynamic motion graphics. It is also a poor fit for one-off videos that will never be updated -- recording a person is faster and warmer for a single town hall. It shines when you have a library of evergreen training that changes often and a small team maintaining it."
+      ],
+      "table": {
+        "headers": ["Tool", "Best for", "Watch out for"],
+        "rows": [
+          ["Synthesia", "Structured training and onboarding libraries", "Less natural for casual or emotional content"],
+          ["HeyGen", "Avatar explainers and multilingual dubbing", "Translation still needs native review"],
+          ["Loom or screen recorder", "Fast, authentic software walkthroughs", "No consistent presenter, harder to update"],
+          ["Live workshop", "Discussion and Q&A", "Does not scale, hard to repeat"]
+        ]
+      }
+    },
+    {
+      "id": "mistakes",
+      "heading": "Mistakes and Quality Checks",
+      "paragraphs": [
+        "The most common mistake is porting a document into narration. A policy PDF read aloud is not training. Rewrite for the ear, cut the legalese, and lead with the task the learner needs to perform.",
+        "The second is cramming. Four bullet points, a diagram and a screen recording in one scene is a wall, not a lesson. Split it. The third is using a mockup screenshot instead of the real interface; learners notice, and the mockup ages worse than the product.",
+        "The fourth is publishing without captions and without a transcript. Accessibility is not optional for training, and a searchable transcript makes the course usable as reference material. The fifth is losing the source project: keep the Synthesia project, the script and the exported video together so the next update is a ten-minute job."
+      ],
+      "bullets": [
+        "One idea per scene, 60-90 words.",
+        "Real interface screenshots, not mockups.",
+        "Captions and a transcript exported with every video.",
+        "Pronunciations checked on the jargon-heavy scene first.",
+        "Learner review done in one uninterrupted pass.",
+        "Project, script and export archived together for updates."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is Synthesia free?",
+      "answer": "There is a free plan with limited minutes and a watermark. Paid tiers add minutes, downloads, custom avatars, collaboration and API access. Check the official pricing page for current limits."
+    },
+    {
+      "question": "Can I create a custom avatar of myself?",
+      "answer": "Yes, on plans that include custom avatars. You record consent and footage, and the avatar is generated from that. Use it for content where trust matters, and keep a record of who authorized it."
+    },
+    {
+      "question": "Can I export Synthesia videos to an LMS?",
+      "answer": "Synthesia supports downloading videos and, depending on your plan, LMS-friendly formats. Confirm the exact export options against your LMS requirements before committing a curriculum."
+    },
+    {
+      "question": "How many languages does Synthesia support?",
+      "answer": "It supports many languages and voices for both narration and translation. Quality varies by language, so have a native speaker check anything customer-facing."
+    },
+    {
+      "question": "Do I own the videos I create?",
+      "answer": "Usage rights depend on your subscription and the terms of service. Check the current terms for commercial and client use, especially if you use a custom avatar of an employee."
+    }
+  ],
+  "references": [
+    { "title": "Synthesia", "url": "https://www.synthesia.io/", "publisher": "Synthesia" },
+    { "title": "Synthesia Help Center", "url": "https://help.synthesia.io/", "publisher": "Synthesia" },
+    { "title": "Synthesia Pricing", "url": "https://www.synthesia.io/pricing", "publisher": "Synthesia" }
+  ],
+  "relatedLinks": [
+    { "label": "More AI Tool Guides", "href": "/blog" },
+    { "label": "Compare SaaS Tool Pricing", "href": "/saas-tools" }
+  ]
+}

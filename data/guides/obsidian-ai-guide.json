@@ -1,0 +1,180 @@
+{
+  "id": "guide-obsidian-ai-guide",
+  "slug": "obsidian-ai-guide",
+  "title": "How to Add AI to Obsidian",
+  "excerpt": "A practical guide to adding AI to Obsidian: choosing between cloud and local models, installing the right plugins, indexing a vault for retrieval, prompting across linked notes and keeping private files private.",
+  "category": "Tech Guide",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-08-23T09:00:00.000Z",
+  "updatedAt": "2026-08-23T09:00:00.000Z",
+  "readingTimeMin": 9,
+  "coverImage": "/images/blog/guide-obsidian-ai-guide.svg",
+  "coverAlt": "Obsidian AI setup cover: vault notes flow through a local or cloud model and back into linked notes",
+  "keywords": [
+    "Obsidian AI",
+    "Obsidian AI plugins",
+    "Copilot for Obsidian",
+    "Smart Connections",
+    "local AI notes",
+    "Ollama Obsidian"
+  ],
+  "highlights": [
+    "Obsidian has no single built-in AI; you assemble one from community plugins, so the real decision is which plugin does retrieval and where the model runs.",
+    "Choose a privacy tier before installing anything: cloud APIs are more capable, while local models via Ollama keep notes on disk but need decent hardware.",
+    "Retrieval quality matters more than model choice: embeddings over your own notes beat pasting a note into a chat window.",
+    "Every plugin you add is code with access to your vault, and API keys are often stored in plain text inside the plugin's data file, so audit before you install.",
+    "Keep AI output in an inbox folder and promote only notes you have verified and linked, or the vault slowly fills with plausible slop."
+  ],
+  "bodyParagraphs": [
+    "Obsidian is a local-first Markdown editor: your notes are plain files in a folder, and almost everything beyond the core editor comes from community plugins. That architecture is why adding AI feels different here. There is no single switch. You choose a plugin for chat or retrieval, choose a model provider, and decide how much of your vault the tool is allowed to see. The result can be a private research assistant that reads your own thinking, or a leaky pipe that ships your journal to an API.",
+    "This guide is about making that choice deliberately. It covers the two main plugin patterns, the privacy tiers, a working setup with both a cloud model and a local one, and the workflow that turns AI output into durable notes rather than clutter. It assumes you already use Obsidian and know how to open a vault; if not, start with the official help documentation first."
+  ],
+  "sections": [
+    {
+      "id": "mental-model",
+      "heading": "The Mental Model: Two Plugin Patterns",
+      "paragraphs": [
+        "Most AI plugins fall into two families. The first is chat-with-your-vault: a sidebar where you ask a question and the plugin retrieves relevant notes to include as context. Copilot for Obsidian is the best-known example. The second is semantic linking: the plugin computes embeddings for every note and surfaces related notes or clusters, without necessarily generating text. Smart Connections is the canonical example. They solve different problems: chat answers questions, embeddings improve discovery and organization.",
+        "Many people need both, but install them one at a time. A vault with five overlapping AI plugins is slow, confusing and hard to debug. Start with the pattern that matches your actual pain. If you cannot find what you wrote last year, start with semantic search. If you want to ask questions across a set of notes, start with chat. If you just want help drafting inside a note, a lightweight text-generation plugin may be enough."
+      ]
+    },
+    {
+      "id": "privacy-tier",
+      "heading": "Choose Your Privacy Tier Before You Install Anything",
+      "paragraphs": [
+        "Cloud providers give you the strongest models and the simplest setup: paste an API key, pick a model, and go. The trade-off is that note excerpts leave your machine. Local models via Ollama keep everything on disk, work offline, and cost nothing per token, but they need enough RAM and a decent GPU or Apple Silicon chip to feel usable, and smaller models are noticeably worse at long-context synthesis.",
+        "A sensible compromise is tiered: use a local model for journals, therapy notes, client contracts and anything you would not email to a stranger; use a cloud model for public research, drafts and code notes. Some plugins let you switch models per chat, and Obsidian's own file structure makes separation easy if you keep sensitive notes in a distinct folder. Decide the boundary before the first install, not after the first accident."
+      ],
+      "bullets": [
+        "Back up the vault before adding any plugin.",
+        "List which folders are sensitive and which are shareable.",
+        "Check whether the plugin sends full notes or only retrieved excerpts.",
+        "Prefer plugins that store embeddings locally even if the model is remote.",
+        "Rotate API keys if a plugin's data file may have been shared."
+      ]
+    },
+    {
+      "id": "setup",
+      "heading": "Setup: Install Plugins and a Local Model",
+      "paragraphs": [
+        "In Obsidian, open Settings, then Community plugins, and enable them if you have not. Install from the community directory, read the plugin's description and permissions, and check when it was last updated. For chat, install a vault-aware plugin such as Copilot for Obsidian. For semantic links, install Smart Connections. Restart Obsidian if the sidebar does not appear.",
+        "For the local option, install Ollama from its official site and pull a model that fits your hardware, for example a 7B or 8B instruction model for a laptop with 16 GB of RAM. Keep it running in the background, then point the plugin's provider setting at the local endpoint, usually http://localhost:11434. If the plugin supports embeddings, use a small embedding model locally so your index never leaves the machine. Test with a trivial note before pointing it at the whole vault.",
+        "Finally, configure exclusions. Most plugins let you ignore folders or files; add your private folders, attachments and anything huge such as exports or PDFs. This protects privacy and keeps indexing fast."
+      ]
+    },
+    {
+      "id": "workflow",
+      "heading": "The Retrieval Workflow: Index, Ask, Verify, Save",
+      "paragraphs": [
+        "A vault-aware assistant works in four stages. It indexes your notes, usually by chunking them and computing embeddings. It retrieves the chunks most relevant to your question. It sends those chunks plus your prompt to a model. It returns an answer that you then have to verify against the notes. Understanding this pipeline explains most failures: bad answers usually mean bad retrieval, not a bad model.",
+        "Verification is the step people skip. The model sees a handful of retrieved chunks, not your whole vault, and it may not see the note that contradicts the one it found. Ask it to quote the notes it used, then open those notes. When an answer is genuinely good, do not leave it in the chat. Save it as an atomic note, link it to the source notes, and add one sentence in your own words about why it matters."
+      ],
+      "diagram": {
+        "title": "Adding AI to a vault",
+        "caption": "The privacy decision comes first because it determines which plugins and models are even viable. The save-and-link step is what makes the output part of your knowledge base.",
+        "nodes": [
+          { "id": "vault", "label": "Existing vault", "detail": "markdown notes, attachments", "kind": "start" },
+          { "id": "tier", "label": "Sensitive content?", "kind": "decision" },
+          { "id": "local", "label": "Local model via Ollama", "detail": "private, hardware-bound", "kind": "step" },
+          { "id": "cloud", "label": "Cloud API model", "detail": "stronger, data leaves disk", "kind": "step" },
+          { "id": "index", "label": "Index with embeddings", "detail": "chunk, embed, store locally", "kind": "step" },
+          { "id": "ask", "label": "Ask a scoped question", "detail": "retrieval pulls related notes", "kind": "step" },
+          { "id": "verify", "label": "Verify against the quoted notes", "kind": "decision" },
+          { "id": "save", "label": "Save an atomic note and link it", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "vault", "to": "tier" },
+          { "from": "tier", "to": "local", "label": "yes, keep on disk" },
+          { "from": "tier", "to": "cloud", "label": "no, shareable" },
+          { "from": "local", "to": "index" },
+          { "from": "cloud", "to": "index" },
+          { "from": "index", "to": "ask" },
+          { "from": "ask", "to": "verify" },
+          { "from": "verify", "to": "save", "label": "supported" },
+          { "from": "verify", "to": "ask", "label": "misretrieved" }
+        ]
+      }
+    },
+    {
+      "id": "prompting",
+      "heading": "Prompting Across Linked Notes",
+      "paragraphs": [
+        "Use wikilinks as handles. \"Summarize [[Paper - Attention]] and compare it with [[Lecture 04 - Transformers]]\" narrows retrieval far better than a vague topic. When you want synthesis, name the notes you trust and ask for disagreements: \"Where do these two notes contradict each other?\" When you want a definition, ask for it at two levels and request the source sentence for each claim.",
+        "For writing, give the model your own style examples from the vault: \"Match the tone of [[Essay - On Quiet Tools]] but keep this to 300 words.\" For review, ask it to find gaps: \"What questions does [[Project X - Brief]] leave unanswered?\" Avoid asking it to \"improve\" a note without criteria; you will get generic polish. Ask for a specific transformation: shorten, restructure, extract claims, turn into a checklist.",
+        "Long conversations degrade. Start a new chat per topic and let retrieval re-fetch context rather than carrying a thousand tokens of stale discussion."
+      ]
+    },
+    {
+      "id": "walkthrough",
+      "heading": "Walkthrough: A 300-Note Research Vault",
+      "paragraphs": [
+        "Suppose you have 300 notes on a research topic: source summaries, quotes, half-written arguments and meeting notes. Install Smart Connections first and let it index overnight. Browse the related-notes panel on a few central notes. You will often discover clusters you forgot you had, and duplicate notes that should be merged. Merge them before adding chat, or the assistant will retrieve both versions.",
+        "Next, install the chat plugin, point it at the vault, and ask a synthesis question: \"What are the three strongest arguments in this vault, and which notes support each?\" Require it to cite note titles. Open each cite and check. Then ask a gap question: \"Which claims have only one supporting note?\" That list becomes your reading queue. Finally, create an \"AI Inbox\" folder, save the useful answers there, and spend twenty minutes turning each into a linked atomic note. The goal is not the answer; it is the improved vault you get by processing it."
+      ],
+      "table": {
+        "headers": ["Setup", "Best for", "Trade-off"],
+        "rows": [
+          ["Chat plugin + cloud API", "Fast synthesis across many notes", "Excerpts leave your machine"],
+          ["Chat plugin + Ollama", "Private journals and sensitive research", "Weaker models, hardware limits"],
+          ["Smart Connections", "Discovering related notes and duplicates", "Index time and disk use"],
+          ["Coding agent pointed at the vault folder", "Bulk edits and scripts", "Less aware of Obsidian conventions"],
+          ["Uploading notes to a chatbot", "One-off analysis", "Manual, repetitive, easy to leak"]
+        ]
+      }
+    },
+    {
+      "id": "limits",
+      "heading": "Performance, Cost and Who Should Skip It",
+      "paragraphs": [
+        "Cloud usage is priced per token, and a chatty vault assistant can burn through a surprising amount because each question re-sends retrieved context. Local inference is free per token but slow on laptops; expect a few seconds to tens of seconds per answer depending on model size and hardware. Embedding an entire vault is a one-time cost that grows with vault size, and re-indexing after edits can be constant if the plugin watches files aggressively.",
+        "Skip AI in Obsidian if you want a zero-maintenance tool. Plugins break after Obsidian updates, models change names, and you will spend an evening every few months fixing configuration. It is worth it if you want a private, long-lived knowledge base with AI as a guest rather than the landlord. If you mostly want a chat assistant, a standalone app is simpler; if you mostly want your notes to stay yours, this is the right trade."
+      ]
+    },
+    {
+      "id": "mistakes",
+      "heading": "Mistakes and Safety Checks",
+      "paragraphs": [
+        "Plugin sprawl is the classic failure: three chat plugins, two embedding plugins and a text generator, all indexing the same vault. Pick one per role. The second mistake is trusting embeddings as truth; they find similarity, not correctness, and two notes can be near each other while saying opposite things. The third is skipping backups before bulk operations, because a plugin bug that rewrites frontmatter across a thousand files is not hypothetical.",
+        "Run a quarterly audit: list installed AI plugins, check their update status and permissions, rotate keys, review which folders are excluded, and prune the index. Your vault is a long-term asset. Treat plugins as tenants with leases, not permanent residents."
+      ],
+      "bullets": [
+        "No backup before installing or bulk-editing.",
+        "Several overlapping AI plugins indexing at once.",
+        "Sending private folders to a cloud model by default.",
+        "Leaving API keys in a plugin data file that gets synced or shared.",
+        "Saving raw chat output into the vault without linking or editing.",
+        "Trusting semantic similarity as evidence of correctness.",
+        "Indexing huge attachments and wondering why Obsidian is slow."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Obsidian have built-in AI?",
+      "answer": "Obsidian is deliberately extensible rather than bundling a single AI assistant. AI comes from community plugins or external tools pointed at your vault, which is why setup choices matter so much."
+    },
+    {
+      "question": "Can I use AI in Obsidian fully offline?",
+      "answer": "Yes, by running a local model server such as Ollama and a plugin that supports it. Quality depends on your hardware and model size, and embeddings can also be computed locally."
+    },
+    {
+      "question": "Which plugin should I start with?",
+      "answer": "Start with one plugin that matches your main pain: a vault-aware chat plugin for question answering, or an embedding-based related-notes plugin for discovery. Add a second only after the first is stable."
+    },
+    {
+      "question": "Are my notes sent to the model provider?",
+      "answer": "With a cloud provider, typically the retrieved excerpts and your prompt are sent. With a local model, they stay on your machine. Check each plugin's documentation because behavior differs."
+    }
+  ],
+  "references": [
+    { "title": "Obsidian", "url": "https://obsidian.md/", "publisher": "Obsidian" },
+    { "title": "Obsidian Help", "url": "https://help.obsidian.md/", "publisher": "Obsidian" },
+    { "title": "Ollama", "url": "https://ollama.com/", "publisher": "Ollama" },
+    { "title": "OpenAI API Documentation", "url": "https://platform.openai.com/docs", "publisher": "OpenAI" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

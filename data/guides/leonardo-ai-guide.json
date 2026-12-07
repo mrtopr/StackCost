@@ -1,0 +1,172 @@
+{
+  "id": "guide-leonardo-ai-guide",
+  "slug": "leonardo-ai-guide",
+  "title": "How to Use Leonardo AI for Game and Product Art",
+  "excerpt": "A production-minded Leonardo AI guide for game artists and product designers: consistent style sets, canvas editing, transparent exports, token budgets and the workflow that keeps an asset pack coherent.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-08-04T09:00:00.000Z",
+  "updatedAt": "2026-08-04T09:00:00.000Z",
+  "readingTimeMin": 9,
+  "coverImage": "/images/blog/guide-leonardo-ai-guide.svg",
+  "coverAlt": "Leonardo AI guide cover showing a game item icon set evolving from sketch to finished asset",
+  "keywords": [
+    "Leonardo AI tutorial",
+    "game asset generation",
+    "Leonardo AI tokens",
+    "AI concept art",
+    "product mockup AI"
+  ],
+  "highlights": [
+    "Leonardo AI is strongest as an asset factory: pick one model and style reference, then generate a whole set rather than a one-off hero image.",
+    "Consistency comes from fixed inputs - same model, same style reference or element, same prompt skeleton - not from repeating a vague prompt.",
+    "Plan for transparent-background exports and game-ready sizes; an icon that needs manual cleanup is more expensive than a slightly less pretty one that does not.",
+    "Tokens are the real budget: explore at low resolution, then spend high-resolution and upscale tokens only on approved directions.",
+    "Leonardo sits inside Canva now, so check the current plan terms for commercial rights and privacy before using assets in a shipped product."
+  ],
+  "bodyParagraphs": [
+    "Leonardo AI is an image generation platform that grew up around game development, and it shows. Beyond a text-to-image box, it offers a canvas editor, model variety, style and element controls, upscaling and motion tools - the pieces you need to produce a set of related assets rather than a single impressive picture. Product designers use it for the same reason: a coherent pack of mockups or icons matters more than one hero shot.",
+    "This guide is about producing usable assets: a consistent style, clean exports, a sane token budget and a review process. It is not about squeezing out one viral image. Model names and menus change frequently, so treat specific model names as examples and check docs.leonardo.ai for what your account has today."
+  ],
+  "sections": [
+    {
+      "id": "mental-model",
+      "heading": "What Leonardo AI Is For: An Asset Pipeline, Not a Slot Machine",
+      "paragraphs": [
+        "The mental model that makes Leonardo useful is a small art department. A model is the illustrator, the style reference is the art direction, the canvas is where you retouch, and upscaling is the final prepress step. Your job is to keep those four consistent across a set of assets.",
+        "That framing changes your first decision: before generating anything, define the pack. Five inventory icons, six product angles, a character sheet with front and side views. Then decide the invariants - palette, line weight, lighting direction, background treatment - and bake them into every prompt and reference.",
+        "Leonardo is less suited to one-off photoreal portraits than a general model might be, and more suited to iterative asset work where you generate twenty candidates to keep five. Judge it on the keep rate of a set, not on the best single image."
+      ]
+    },
+    {
+      "id": "setup",
+      "heading": "Setup: Account, Tokens and a Project Folder",
+      "paragraphs": [
+        "Create an account at leonardo.ai, then look at your plan's token allowance and privacy settings before you upload anything. Tokens are the generation currency; different models, resolutions and upscale operations cost different amounts. Free and paid tiers typically differ in token allowance, privacy and commercial rights, so read the current terms rather than assuming.",
+        "Set up a project folder with four subfolders: references, raw generations, canvas edits and finals. Keep a simple log - prompt, model, style reference, seed if available, token cost - for every keeper. You will want it when a client asks for a matching asset in three weeks.",
+        "If you are producing game-ready assets, decide the output spec now: pixel dimensions, transparent background, color depth and naming convention. Deciding after generation means redoing the set."
+      ],
+      "bullets": [
+        "Check commercial-use terms for your plan before generating client work.",
+        "Upload only references you have rights to use.",
+        "Agree the export spec - size, alpha, format - before the first generation.",
+        "Give each asset a stable name and keep the prompt in the filename or a sidecar note."
+      ]
+    },
+    {
+      "id": "core-workflow",
+      "heading": "The Core Workflow: Concept, Set, Clean, Export",
+      "paragraphs": [
+        "The loop below is optimized for sets. You explore cheaply, lock a direction with one approved image, then generate siblings against that locked reference. Cleanup and export happen per asset, but the style decision happens once for the whole pack.",
+        "The step most people skip is the lock. Once you have an image that nails the look, treat it as canon: use it as a style or image reference for every sibling and stop changing the model halfway through. Drift is the main quality failure in AI asset packs, not individual bad images."
+      ],
+      "diagram": {
+        "title": "Leonardo asset-pack workflow",
+        "caption": "Lock the style before scaling the set; every sibling should inherit the same reference.",
+        "nodes": [
+          { "id": "spec", "label": "Define the pack and export spec", "detail": "count - size - alpha - naming", "kind": "start" },
+          { "id": "explore", "label": "Explore at low cost", "detail": "one model - short prompts", "kind": "step" },
+          { "id": "lock", "label": "Lock the style reference", "detail": "approved image becomes canon", "kind": "decision" },
+          { "id": "generate", "label": "Generate the set", "detail": "same model - same skeleton prompt", "kind": "step" },
+          { "id": "clean", "label": "Clean in the canvas", "detail": "inpaint - erase - align", "kind": "step" },
+          { "id": "upscale", "label": "Upscale approved assets", "detail": "spend tokens last", "kind": "step" },
+          { "id": "export", "label": "Export and log", "detail": "PNG - alpha - prompt notes", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "spec", "to": "explore" },
+          { "from": "explore", "to": "lock", "label": "pick a winner" },
+          { "from": "lock", "to": "generate" },
+          { "from": "generate", "to": "clean" },
+          { "from": "clean", "to": "upscale" },
+          { "from": "upscale", "to": "export" },
+          { "from": "clean", "to": "generate", "label": "style drifted" }
+        ]
+      }
+    },
+    {
+      "id": "prompting-and-style",
+      "heading": "Prompting and Style Control for Asset Consistency",
+      "paragraphs": [
+        "Write a prompt skeleton with slots: `[subject], [view], game item icon, painterly style, warm rim light from the upper left, dark neutral background, high contrast, centered composition`. Fill only the subject slot for each sibling. That one habit does more for consistency than any single style word.",
+        "Use style references, elements or custom models when you have them. A style reference image communicates palette and rendering faster than adjectives; a custom element trained on your own approved assets is the strongest option if the feature is on your plan. Negative prompts should remove artifacts - text, watermark, extra limbs, cluttered background - rather than fight the style.",
+        "For product art, replace game vocabulary with studio vocabulary: `product render, softbox lighting, seamless background, three-quarter view`. For both, be explicit about the background because it decides how much cleanup you do later."
+      ],
+      "callout": "Generate on a flat, high-contrast background when you plan to cut the asset out. A busy generated background is the single biggest source of manual masking work."
+    },
+    {
+      "id": "walkthrough",
+      "heading": "A Walkthrough: Five RPG Item Icons",
+      "paragraphs": [
+        "Spec: five 512x512 inventory icons - health potion, iron sword, leather boots, mana crystal, gold coin - transparent background, consistent painterly style, warm rim light.",
+        "Step one: generate twenty candidates at the lowest resolution that still reads, using the skeleton prompt with the subject slot changed. Step two: pick the potion that best defines the style and lock it as a reference. Step three: regenerate the other four against that reference, four candidates each. Step four: clean the survivors in the canvas - erase stray background, fix the sword hilt, align each icon to the center. Step five: upscale only the five finals and export PNGs with alpha.",
+        "Log the prompt and reference for each. The pack is now reproducible, and the next pack starts from a documented style instead of from scratch."
+      ]
+    },
+    {
+      "id": "tokens-and-pricing",
+      "heading": "Tokens, Pricing and Who Should Use It",
+      "paragraphs": [
+        "Leonardo is token-metered: plans include an allowance, and models, resolutions, upscales and motion features consume different amounts. The efficient pattern is to spend most tokens on exploration at modest resolution and reserve high-resolution renders and upscales for approved assets. Check leonardo.ai/pricing for current allowances - they change more often than the workflow does.",
+        "Commercial rights and privacy depend on your plan, and Leonardo is part of Canva, so the terms may be cross-referenced. Read them before shipping assets in a paid product. Generated art does not automatically clear third-party rights: a generated character that resembles an existing game's mascot is still a problem.",
+        "Use Leonardo if you need a coherent set of stylized assets and want a canvas for cleanup. Skip it if you need photoreal editorial imagery, exact brand typography, or a fully local private pipeline - a local Stable Diffusion or FLUX setup is better for the last one."
+      ],
+      "table": {
+        "headers": ["Option", "Best for", "Watch out for"],
+        "rows": [
+          ["Leonardo AI", "Coherent stylized asset packs, game art, quick canvas edits", "Token cost, plan-dependent rights"],
+          ["Stable Diffusion locally", "Privacy, unlimited iteration, custom LoRAs", "Hardware, setup, no built-in asset workflow"],
+          ["Midjourney", "Aesthetic hero images and moodboards", "Set consistency is manual"],
+          ["Canva Magic Media", "Fast visuals inside a finished layout", "Less art direction, template look"]
+        ]
+      }
+    },
+    {
+      "id": "mistakes",
+      "heading": "Mistakes That Break an Asset Pack",
+      "paragraphs": [
+        "Style drift is the big one: switching models or prompts midway and ending up with five icons from five different games. Token waste is the second: upscaling exploratory images. Export sloppiness is the third: inconsistent sizes, no alpha, or a background that looked transparent in the viewer but is not in the file.",
+        "Review as a set, not as individuals. Lay all five assets on one canvas at final size. If one is warmer, softer or more detailed than its siblings, fix it now - a pack is judged by its weakest member."
+      ],
+      "bullets": [
+        "Changing model or style reference mid-pack.",
+        "Upscaling before the direction is approved.",
+        "Forgetting alpha and exporting a white background.",
+        "Inconsistent canvas sizes or padding between icons.",
+        "Using references you do not have the rights to.",
+        "No prompt log, making the set impossible to extend."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is Leonardo AI free?",
+      "answer": "There is a free tier with a limited token allowance, plus paid plans that add tokens, privacy and commercial features. Check leonardo.ai/pricing for the current terms."
+    },
+    {
+      "question": "What are Leonardo tokens?",
+      "answer": "Tokens are the credits consumed by generations, upscales and some other features. Different models and resolutions cost different amounts, so explore cheaply and upscale only approved assets."
+    },
+    {
+      "question": "Can I use Leonardo images commercially?",
+      "answer": "It depends on your plan and the current terms. Paid tiers typically grant broader commercial rights than free ones, and you are still responsible for not reproducing third-party characters or trademarks."
+    },
+    {
+      "question": "Is Leonardo AI good for game assets?",
+      "answer": "Yes - it is one of the better tools for stylized, consistent asset sets, especially with its canvas cleanup and reference features. It will not produce engine-ready files; you still handle sizing, pivots and import settings."
+    },
+    {
+      "question": "Do I own the images I generate?",
+      "answer": "Ownership and license terms depend on your plan and the platform terms. Read them before shipping, and keep records of which model and prompt produced each asset."
+    }
+  ],
+  "references": [
+    { "title": "Leonardo AI", "url": "https://leonardo.ai/", "publisher": "Leonardo AI" },
+    { "title": "Leonardo AI documentation", "url": "https://docs.leonardo.ai/", "publisher": "Leonardo AI" },
+    { "title": "Leonardo AI pricing", "url": "https://leonardo.ai/pricing", "publisher": "Leonardo AI" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

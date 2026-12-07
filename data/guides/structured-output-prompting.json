@@ -1,0 +1,172 @@
+{
+  "id": "guide-structured-output-prompting",
+  "slug": "structured-output-prompting",
+  "title": "Structured Output Prompting: Reliable JSON from LLMs",
+  "excerpt": "A reliability ladder for machine-readable output: schemas instead of descriptions, constrained decoding, validation and repair loops, nullable fields, and schema choices that prevent silent data corruption.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-11-10T09:00:00.000Z",
+  "updatedAt": "2026-11-10T09:00:00.000Z",
+  "readingTimeMin": 9,
+  "coverImage": "/images/blog/guide-structured-output-prompting.svg",
+  "coverAlt": "JSON document flowing through a schema gate and validation checks",
+  "keywords": [
+    "structured output",
+    "JSON mode",
+    "LLM JSON schema",
+    "function calling",
+    "output validation"
+  ],
+  "highlights": [
+    "'Return JSON' is a request, not a format. JSON mode guarantees parseable output but not your schema, and schema-constrained decoding guarantees shape but not meaning.",
+    "Name fields for their content and units ('amount_cents', 'invoice_date_iso8601'), use enums instead of free text, and make absence explicit with null plus a reason.",
+    "Validate in two passes: structure against the schema, then semantics against business rules such as totals reconciling and dates being in range.",
+    "Repair loops should be bounded and specific: send the validation error and the failing fragment, allow at most two retries, then fall back to a smaller schema or human review.",
+    "Keep schemas shallow. Deeply nested optional structures multiply ambiguity; split a large extraction into several smaller calls."
+  ],
+  "bodyParagraphs": [
+    "Asking a model to 'return JSON' gets you JSON most of the time. Most of the time is not a format. You get markdown fences, trailing commentary, unquoted keys, missing fields, or a string where you expected an array. The failure is not random: the model is generating text, and text that looks like JSON is not the same as text that parses.",
+    "Structured output prompting is the discipline of making the shape of the answer a first-class part of the request, then verifying it. It has three layers: describe the schema precisely, constrain generation where the API supports it, and validate the result before any downstream code trusts it."
+  ],
+  "sections": [
+    {
+      "id": "return-json-is-not-a-format",
+      "heading": "Why 'Return JSON' Is Not a Format",
+      "paragraphs": [
+        "A language model predicts tokens, not objects. Nothing in the objective forces a closing brace, a required key, or a number where you asked for a number. When the prompt says 'JSON', the model produces something that resembles JSON, and resemblance is exactly the property you cannot rely on in production.",
+        "The practical consequence is that every consumer of model output needs a boundary: parse, validate, and decide what to do on failure. If your code does json.loads(raw) and trusts the result, you have moved the failure from the model to your incident channel.",
+        "There is a second failure that gets less attention: valid JSON with the wrong semantics. The model returns an object with every key present, but the total does not add up, the date is in the wrong field, or the category is plausible but wrong. Parsing succeeds and the bug ships. That is why the pipeline needs a semantic layer, not just a parser."
+      ]
+    },
+    {
+      "id": "schemas",
+      "heading": "Use a Schema, Not a Description",
+      "paragraphs": [
+        "A prose description leaves room for interpretation. A schema does not. Give the model an explicit JSON Schema or a typed model (Pydantic, Zod) and include it in the prompt field by field, with types, allowed values and which fields may be null.",
+        "Names matter. 'date' is ambiguous; 'invoice_date_iso8601' is not. 'amount' invites a number or a string; 'amount_cents' forces a decision. Enums beat free text for categories, and a nullable field with a documented meaning beats a field the model can silently omit.",
+        "Add a short description to each field. Models read schema descriptions as instructions, so this is where you say what the field means, how to derive it, and what null means in context.",
+        "Keep the prompt and the schema in sync. If the schema says a field is an enum, the prompt should list the same values. If the schema allows null, the prompt should say when null is correct. Drift between the two is a common source of repair loops that never converge, because the model is being told two different things."
+      ],
+      "code": {
+        "language": "json",
+        "filename": "invoice.schema.json",
+        "snippet": "{\n  \"type\": \"object\",\n  \"required\": [\"vendor_name\", \"invoice_date_iso8601\", \"total_cents\"],\n  \"properties\": {\n    \"vendor_name\": { \"type\": \"string\" },\n    \"invoice_date_iso8601\": { \"type\": [\"string\", \"null\"], \"description\": \"ISO date, or null if not printed\" },\n    \"currency\": { \"type\": \"string\", \"enum\": [\"USD\", \"EUR\", \"GBP\"] },\n    \"total_cents\": { \"type\": \"integer\", \"description\": \"Grand total in minor units\" },\n    \"tax_cents\": { \"type\": [\"integer\", \"null\"], \"description\": \"null when no tax line exists\" }\n  }\n}"
+      }
+    },
+    {
+      "id": "reliability-ladder",
+      "heading": "The Reliability Ladder",
+      "paragraphs": [
+        "Reliability is a ladder, and you should climb as high as your provider allows. At the bottom is prompt-only: describe the schema and hope. Above that is JSON mode: the model must emit valid JSON, but the shape is still up to it. Above that is schema-constrained structured output or function calling: the decoder enforces the shape. At the top is your own validation layer, which is the only rung that catches semantic errors.",
+        "Even a constrained decoder can produce valid-but-wrong data: a plausible invoice number, a total that does not match the line items, a date in the wrong field. Schema validity is necessary and far from sufficient.",
+        "Latency is part of reliability. Constrained decoding and repair loops both add time, and a two-retry policy can triple the p95. Measure the end-to-end latency of the extraction, not just the model call, and set a timeout that fails into human review instead of hanging."
+      ],
+      "diagram": {
+        "title": "The structured output pipeline",
+        "caption": "Parse errors and semantic errors take the same repair path, but they need different error messages. Stop after two retries.",
+        "nodes": [
+          { "id": "schema", "label": "Define schema and field semantics", "detail": "types · enums · nullable · units", "kind": "start" },
+          { "id": "prompt", "label": "Prompt with schema and one example", "detail": "descriptions are instructions", "kind": "step" },
+          { "id": "call", "label": "Call model", "detail": "structured mode if available", "kind": "step" },
+          { "id": "parse", "label": "Parse output", "detail": "strip fences · locate object", "kind": "decision" },
+          { "id": "validate", "label": "Validate shape and semantics", "detail": "schema · totals · ranges · enums", "kind": "decision" },
+          { "id": "repair", "label": "Repair with error context", "detail": "failing fragment + rule violated", "kind": "step" },
+          { "id": "accept", "label": "Accept and log", "detail": "raw output + parsed data", "kind": "end" },
+          { "id": "fallback", "label": "Fallback: smaller schema or human review", "detail": "never loop forever", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "schema", "to": "prompt" },
+          { "from": "prompt", "to": "call" },
+          { "from": "call", "to": "parse" },
+          { "from": "parse", "to": "validate", "label": "parsed" },
+          { "from": "parse", "to": "repair", "label": "parse error" },
+          { "from": "validate", "to": "accept", "label": "valid" },
+          { "from": "validate", "to": "repair", "label": "semantic error" },
+          { "from": "repair", "to": "call", "label": "retry (max 2)" },
+          { "from": "repair", "to": "fallback", "label": "still failing" }
+        ]
+      }
+    },
+    {
+      "id": "schema-design",
+      "heading": "Designing Schemas That Survive",
+      "paragraphs": [
+        "Keep schemas shallow and explicit. Deeply nested optional structures multiply ambiguity. Prefer flat objects with descriptive keys, and split a large extraction into several smaller calls rather than one heroic schema with forty fields.",
+        "Make absence explicit. Use null with a reason field, or an 'unknown' enum, instead of letting the model omit keys. Omission and uncertainty look identical downstream, and they are not.",
+        "Constrain values where the domain allows it: ISO 8601 dates, minor units plus a currency code for money, documented patterns for identifiers. Every constraint you put in the schema is a check you do not have to write in code, and a class of silent corruption you have eliminated.",
+        "Prefer one schema per artifact. A schema that tries to represent invoices, receipts and purchase orders at once ends up with a dozen optional fields and a model that guesses which subset applies. Split by document type and route before extraction.",
+        "Version schemas like APIs. Add fields as optional or nullable first, migrate consumers, then tighten. A schema change that makes a previously valid output invalid will flood your repair loop, and the model will not tell you why: it will simply produce something that fails validation in a new way."
+      ]
+    },
+    {
+      "id": "worked-example",
+      "heading": "Worked Example: Invoice Extraction",
+      "paragraphs": [
+        "Invoice PDF to JSON: fields vendor_name, invoice_number, invoice_date_iso8601, currency, line_items with description, quantity, unit_price_cents and total_cents, plus subtotal_cents, tax_cents and total_cents. Add a rule: every amount must equal the sum of its parts, and if the document is ambiguous, set confidence to low rather than guessing.",
+        "First run: the model returns the right vendor and total but invents a tax line and splits one line item into two. The JSON is schema-valid. The failure is semantic, which is exactly why the validation layer checks arithmetic: sum of line items must equal subtotal, and subtotal plus tax must equal total.",
+        "Second run with the arithmetic rule in the prompt and a repair message that quotes the mismatch: the model corrects the line items and marks tax as null with a reason. That is the loop working as intended. The schema caught the shape, the checks caught the meaning, and the repair message gave the model something specific to fix.",
+        "Finally, keep a fixture set of invoices with known-good outputs. Every schema change, prompt change or model upgrade runs against it, and the arithmetic checks run in the test rather than in production. The fixture set is small, boring, and the reason you can change anything safely."
+      ]
+    },
+    {
+      "id": "validation",
+      "heading": "Validation, Repair and Fallbacks",
+      "paragraphs": [
+        "Validate in two passes. Structural validation parses the JSON and checks it against the schema. Semantic validation applies your business rules: totals reconcile, dates are in range, enums are from the allowed set, references exist. Log the raw output and the validation error together; you will need both when debugging.",
+        "Repair loops should be bounded and specific. Send back the validation error, the failing fragment and the schema, and allow at most two retries. If the model still fails, fall back to a smaller schema, a different model, or human review. Infinite retries turn a bad extraction into a slow bad extraction."
+      ],
+      "code": {
+        "language": "python",
+        "filename": "validate_invoice.py",
+        "snippet": "raw = call_model(prompt)\ndata = Invoice.model_validate_json(raw)  # raises on shape errors\n\nif not totals_reconcile(data):\n    raw = call_model(repair_prompt(raw, data, rule=\"subtotal + tax != total\"))\n    data = Invoice.model_validate_json(raw)\n\nif not totals_reconcile(data):\n    raise NeedsReview(raw)"
+      }
+    },
+    {
+      "id": "wrong-tool",
+      "heading": "When Structured Output Is the Wrong Tool",
+      "paragraphs": [
+        "Structured output is the wrong tool when the value is in prose: an explanation, a critique, a brainstorm. Forcing JSON makes the model spend tokens on braces and often degrades the content. Match the format to the consumer, not to fashion.",
+        "A useful test is to ask who consumes the output. If the answer is a human, prose is usually better. If the answer is a program, a schema is worth the overhead. If the answer is both, return structured data plus a short human-readable summary field rather than forcing one format to do two jobs."
+      ],
+      "table": {
+        "headers": ["Output", "Use when", "Watch out for"],
+        "rows": [
+          ["JSON + schema", "Downstream code consumes fields", "Schema drift; semantic errors"],
+          ["Markdown", "Humans read it", "Unparseable for automation"],
+          ["XML", "Mixed text and structure", "Verbose; escaping bugs"],
+          ["Tool call", "The model chooses an action", "Arguments still need validation"],
+          ["Plain text", "Open-ended synthesis", "No contract at all"]
+        ]
+      }
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is JSON mode enough?",
+      "answer": "No. JSON mode guarantees parseable JSON, not your schema and not correct values. Pair it with a schema, constrained decoding where available, and semantic validation."
+    },
+    {
+      "question": "Why does the model return invalid JSON?",
+      "answer": "Common causes are markdown fences, trailing commentary, truncation at the token limit, and schemas too complex for the decoder. Constrain generation, raise the limit, and always parse defensively."
+    },
+    {
+      "question": "Should I use function calling or structured output?",
+      "answer": "Both constrain shape. Use structured output for data you will store or display, and tool calls for actions the model chooses. Validate the arguments either way."
+    },
+    {
+      "question": "What if a field is missing from the document?",
+      "answer": "Make it nullable with a documented meaning and, where useful, a reason field. Avoid optional fields that collapse into absence, because you lose the difference between 'not present' and 'not extracted'."
+    }
+  ],
+  "references": [
+    { "title": "Structured Outputs", "url": "https://platform.openai.com/docs/guides/structured-outputs", "publisher": "OpenAI" },
+    { "title": "Tool Use", "url": "https://docs.anthropic.com/en/docs/build-with-claude/tool-use/overview", "publisher": "Anthropic" },
+    { "title": "JSON Schema", "url": "https://json-schema.org/", "publisher": "JSON Schema" },
+    { "title": "Structured Output", "url": "https://ai.google.dev/gemini-api/docs/structured-output", "publisher": "Google" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

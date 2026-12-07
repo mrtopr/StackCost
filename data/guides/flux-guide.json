@@ -1,0 +1,183 @@
+{
+  "id": "guide-flux-guide",
+  "slug": "flux-guide",
+  "title": "How to Use FLUX Models for High-Fidelity Images",
+  "excerpt": "A working guide to FLUX: how the pro, dev and schnell variants differ, how to run them locally or via API, prompt tactics for detail, and the licensing traps to check first.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-08-03T09:00:00.000Z",
+  "updatedAt": "2026-08-03T09:00:00.000Z",
+  "readingTimeMin": 9,
+  "coverImage": "/images/blog/guide-flux-guide.svg",
+  "coverAlt": "FLUX guide cover showing a rectified flow pipeline producing a detailed portrait",
+  "keywords": [
+    "FLUX tutorial",
+    "Black Forest Labs FLUX",
+    "FLUX.1 dev",
+    "FLUX schnell",
+    "high fidelity AI images"
+  ],
+  "highlights": [
+    "FLUX is a family, not a model: schnell is a fast Apache 2.0 variant, dev is the open-weight workhorse under a non-commercial license, and pro is API-only.",
+    "FLUX.1 models are 12-billion-parameter rectified-flow transformers, which is why they follow long natural-language prompts and render hands and text better than older diffusion models.",
+    "Schnell is designed for 1-4 steps, so running it at 30 steps wastes time; dev wants roughly 20-30 steps and a guidance scale around 3-4.",
+    "Local running needs serious VRAM unless you use fp8 or GGUF quantization - 8GB is possible with offloading, 16-24GB is comfortable.",
+    "The dev weights carry a non-commercial license, so check the current BFL license before shipping client work."
+  ],
+  "bodyParagraphs": [
+    "FLUX, from Black Forest Labs, is the model family that made a lot of people stop apologizing for AI image quality. It follows long prompts, draws hands with the right number of fingers far more often than earlier diffusion models, and treats text and small objects as things worth rendering. The family spans a commercial API, open-weight variants and a growing set of editing and control models.",
+    "The catch is that FLUX is heavier and more license-sensitive than Stable Diffusion. This guide covers the mental model, where to run it, how to prompt it, a real project walkthrough and the licensing questions to settle before you use an image commercially. The lineup changes fast, so verify variant names and terms at bfl.ai."
+  ],
+  "sections": [
+    {
+      "id": "mental-model",
+      "heading": "The Mental Model: Rectified Flow and the FLUX Family",
+      "paragraphs": [
+        "FLUX.1 models are 12-billion-parameter transformers trained with rectified flow, a formulation that learns a fairly straight path from noise to image. Straighter paths mean fewer sampling steps are needed, which is why the schnell variant can produce a usable image in one to four steps while dev uses a longer schedule for more detail.",
+        "The three original variants map to three situations. Schnell is the fast, Apache 2.0-licensed one for iteration and local experiments. Dev is the open-weight quality variant, guidance-distilled, released under a non-commercial license. Pro is API-only and aimed at production quality. Beyond those, BFL has shipped control and editing models - depth and canny conditioning, fill/inpainting, reference-based variation and instruction-based editing - so check the current catalog rather than assuming the launch lineup.",
+        "The practical takeaway: choose the variant by license and latency first, then quality. Many projects can iterate on schnell and finish on dev or pro."
+      ]
+    },
+    {
+      "id": "setup",
+      "heading": "Setup: API, Hosted or Local",
+      "paragraphs": [
+        "The fastest start is the BFL API: create a key at bfl.ai, follow the quick start at docs.bfl.ai, and send prompts over HTTPS. This is also the only route to the pro variant. Hosted inference on GPU marketplaces is the middle path when you want open-weight models without owning a GPU.",
+        "Local running is for people who want unlimited iteration, privacy or custom pipelines. ComfyUI is the most common frontend and supports FLUX natively; diffusers is the Python route for scripting. Unquantized fp16 weights are large, so most consumer setups use fp8 or GGUF quantization plus CPU offloading. Roughly: 24GB is comfortable, 16GB is fine with fp8, and 8-12GB works with quantized weights and offloading at the cost of speed."
+      ],
+      "code": {
+        "language": "python",
+        "filename": "flux_local.py",
+        "snippet": "import torch\nfrom diffusers import FluxPipeline\n\npipe = FluxPipeline.from_pretrained(\n    \"black-forest-labs/FLUX.1-dev\",\n    torch_dtype=torch.bfloat16,\n)\npipe.enable_model_cpu_offload()  # trade speed for VRAM\n\nimage = pipe(\n    \"editorial photograph of a ceramic coffee cup on a linen table, morning window light, 50mm lens, shallow depth of field\",\n    num_inference_steps=28,\n    guidance_scale=3.5,\n    width=1024,\n    height=1024,\n).images[0]\nimage.save(\"flux-out.png\")"
+      }
+    },
+    {
+      "id": "core-workflow",
+      "heading": "Core Workflow: Iterate Fast, Finish Slow",
+      "paragraphs": [
+        "A sensible FLUX loop uses the cheapest variant that answers the question at hand. Use schnell at a few steps to explore composition and wording, then move the winning prompt to dev with more steps and a tuned guidance scale, then upscale or edit. If you are on the API, the same logic applies with credits instead of GPU minutes.",
+        "Judge images at final display size and in the intended crop. FLUX is good at detail, which makes it easy to fall in love with a 1024px image that falls apart when cropped to a vertical thumbnail. Decide the crop before you refine."
+      ],
+      "diagram": {
+        "title": "A FLUX image pipeline",
+        "caption": "Cheap exploration first, expensive refinement second, editing instead of re-rolling whenever possible.",
+        "nodes": [
+          { "id": "brief", "label": "Write a natural-language brief", "detail": "subject - scene - lens - light", "kind": "start" },
+          { "id": "explore", "label": "Explore with schnell", "detail": "4 steps - low cost", "kind": "step" },
+          { "id": "judge", "label": "Judge composition and crop", "detail": "full size - final aspect", "kind": "decision" },
+          { "id": "refine", "label": "Refine with dev", "detail": "20-30 steps - guidance 3-4", "kind": "step" },
+          { "id": "edit", "label": "Edit or inpaint the weak region", "detail": "fill - depth - canny", "kind": "step" },
+          { "id": "upscale", "label": "Upscale and sharpen", "detail": "detail-preserving upscaler", "kind": "step" },
+          { "id": "deliver", "label": "Deliver with license notes", "detail": "model - variant - prompt", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "brief", "to": "explore" },
+          { "from": "explore", "to": "judge" },
+          { "from": "judge", "to": "refine", "label": "direction is right" },
+          { "from": "judge", "to": "explore", "label": "start over" },
+          { "from": "refine", "to": "edit" },
+          { "from": "edit", "to": "upscale" },
+          { "from": "upscale", "to": "deliver" }
+        ]
+      }
+    },
+    {
+      "id": "prompting",
+      "heading": "Prompting for Fidelity",
+      "paragraphs": [
+        "FLUX rewards natural language far more than SD 1.5-style keyword lists. Write two or three sentences: what the subject is, what it is doing, where it is, how it is lit, and what kind of image it is - photograph, illustration, product render, film still. A prompt like `a worn leather work boot on a concrete step, shot as a catalog photograph with soft overcast light, 85mm lens, crisp texture` gives the model a coherent scene instead of a bag of tags.",
+        "Put text in quotes and keep it short. FLUX is better than most diffusion models at lettering but still not a typesetting engine. For hands, describe what they are doing - holding, pointing, resting - because pose descriptions help more than negative prompts.",
+        "Guidance scale is the main dial on dev. Around 3-4 is the sweet spot for natural images; higher values increase prompt adherence but can produce oversharpened, plasticky results. On schnell, keep steps low (1-4) - extra steps mostly cost time without adding quality."
+      ],
+      "callout": "If a prompt keeps producing the same wrong composition, change the sentence structure, not just the adjectives. FLUX attends to relationships, so 'a red chair beside a blue table' is a different request from 'a blue table with a red chair'."
+    },
+    {
+      "id": "control-and-editing",
+      "heading": "Control and Editing: Fill, Depth, Canny and Reference Models",
+      "paragraphs": [
+        "The control variants make FLUX useful beyond one-shot generation. Depth conditioning follows the 3D structure of a reference, canny follows edges, and fill/inpainting edits a masked region while keeping the rest. Reference-based variation transfers the look of an image without a full style chapter in the prompt.",
+        "Instruction-based editing models - the Kontext line - are the newest habit-changer: you give them an image and a plain instruction such as `change the jacket to olive green` and they attempt a localized edit. They are excellent for iteration and poor for surgery on fine text; check the result at full size.",
+        "The workflow that emerges is: generate a base, edit rather than regenerate, and keep the original. Every edit is lossy in some way, so version your files like code."
+      ]
+    },
+    {
+      "id": "walkthrough",
+      "heading": "A Walkthrough: Editorial Product Hero",
+      "paragraphs": [
+        "Brief: a hero image for a skincare launch - a frosted glass bottle on wet stone, cool morning light, water droplets, vertical crop for a landing page.",
+        "Step one, schnell at 4 steps, 768x1024, four images: pick a composition with the bottle at a third and room for a headline. Step two, dev at 28 steps, guidance 3.5, same prompt refined with `macro product photograph, 100mm lens, soft directional light from the left, fine water droplets, muted sage background`. Step three, inpaint the label area with fill and a mask, then upscale 2x and sharpen lightly. Step four, check the label text - if it is gibberish, leave the label blank and set the real type in the layout tool.",
+        "Record the variant, prompt and guidance in the file name. When the client asks for the same look next month, that note is worth more than the image."
+      ]
+    },
+    {
+      "id": "licensing-and-hardware",
+      "heading": "Licensing, Hardware and Cost",
+      "paragraphs": [
+        "Licensing is the most important section in this guide. Schnell is Apache 2.0; dev is released under a non-commercial license by default, with commercial use requiring a separate arrangement; pro is governed by the API terms. Outputs may have additional terms. Read the current license at bfl.ai before you put a FLUX image in an ad, and keep a record of which variant produced which asset.",
+        "Hardware-wise, FLUX is heavier than SDXL. A 24GB card is comfortable, 16GB works with fp8, and 8-12GB is possible with quantized weights and offloading but noticeably slower. If you only need a few images a week, API credits are usually cheaper than a GPU upgrade; if you iterate all day, local schnell pays for itself.",
+        "Who should not use it: anyone who needs a fully permissive commercial license without checking terms, anyone on a 4GB laptop GPU expecting fast results, and anyone who needs precise typography - use a layout tool for that."
+      ],
+      "table": {
+        "headers": ["Option", "Best for", "Watch out for"],
+        "rows": [
+          ["FLUX schnell", "Fast local exploration, permissive license", "Lower detail at low steps"],
+          ["FLUX dev", "High-quality open-weight results", "Non-commercial license by default, heavier VRAM"],
+          ["FLUX pro (API)", "Production quality without hardware", "Per-image cost, data terms"],
+          ["SDXL / SD 3.5", "Lighter hardware, huge ecosystem of LoRAs", "Weaker prompt adherence and hands"],
+          ["Midjourney", "Fast aesthetic results", "Less control, subscription"]
+        ]
+      }
+    },
+    {
+      "id": "mistakes",
+      "heading": "Mistakes That Waste Time and Credits",
+      "paragraphs": [
+        "The classic mistake is running schnell for thirty steps - it is distilled for a handful, and the extra compute buys almost nothing. The second is prompting FLUX like SD 1.5 with a comma-separated tag soup; it was trained on sentences and does better with them. The third is ignoring the license until a client asks.",
+        "Also watch for over-guidance (plastic skin, crunchy edges), upscaling before the composition is settled, and trusting the label text on a product mockup. Check at 100% zoom, keep the original, and write down what produced each keeper."
+      ],
+      "bullets": [
+        "Too many steps on schnell.",
+        "Keyword soup instead of a scene description.",
+        "Guidance scale above 5 on dev, producing oversharpened results.",
+        "Shipping dev outputs commercially without reading the license.",
+        "Re-generating instead of using fill or an editing model for one bad region.",
+        "No record of variant, prompt or seed for approved images."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is FLUX free?",
+      "answer": "Schnell is Apache 2.0 and free to use, dev is open-weight but non-commercial by default, and pro is a paid API. Check the current license at bfl.ai for your exact use case."
+    },
+    {
+      "question": "Can I run FLUX on my own GPU?",
+      "answer": "Yes, with caveats. 16-24GB of VRAM is comfortable; 8-12GB works with fp8 or GGUF quantization and offloading, at lower speed. ComfyUI and diffusers both support it."
+    },
+    {
+      "question": "What is the difference between FLUX pro, dev and schnell?",
+      "answer": "Schnell is the fast, permissively licensed variant, dev is the open-weight quality variant with a non-commercial license, and pro is API-only production quality. They share the same family design but differ in distillation and access."
+    },
+    {
+      "question": "Is FLUX better than Stable Diffusion or Midjourney?",
+      "answer": "It is usually better at prompt adherence, hands and small text than older Stable Diffusion models, and more controllable than Midjourney. The right choice depends on hardware, license and how much control you need."
+    },
+    {
+      "question": "Can I use FLUX images commercially?",
+      "answer": "Only if your variant and terms allow it. Schnell is permissive, dev is not by default, and API outputs follow BFL's terms. Read the license and keep records of the model used."
+    }
+  ],
+  "references": [
+    { "title": "Black Forest Labs", "url": "https://bfl.ai/", "publisher": "Black Forest Labs" },
+    { "title": "FLUX documentation", "url": "https://docs.bfl.ai/", "publisher": "Black Forest Labs" },
+    { "title": "Black Forest Labs on Hugging Face", "url": "https://huggingface.co/black-forest-labs", "publisher": "Hugging Face" },
+    { "title": "Diffusers documentation", "url": "https://huggingface.co/docs/diffusers/index", "publisher": "Hugging Face" },
+    { "title": "ComfyUI", "url": "https://github.com/comfyanonymous/ComfyUI", "publisher": "Comfy Org" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "Cloud GPU Pricing", "href": "/cloud-gpu" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

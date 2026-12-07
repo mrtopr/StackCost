@@ -1,0 +1,207 @@
+{
+  "id": "guide-sell-ai-automations",
+  "slug": "sell-ai-automations",
+  "title": "How to Sell AI Automations to Businesses",
+  "excerpt": "Pick a niche workflow, run a process audit, deliver a paid pilot with measurable ROI, and turn it into a maintenance retainer without promising magic.",
+  "category": "Tech Guide",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-07-04T09:00:00.000Z",
+  "updatedAt": "2026-07-04T09:00:00.000Z",
+  "readingTimeMin": 10,
+  "coverImage": "/images/blog/guide-sell-ai-automations.svg",
+  "coverAlt": "AI automation sales cover: workflow nodes flowing into a retainer contract",
+  "keywords": [
+    "sell AI automation",
+    "AI automation agency",
+    "n8n consultant",
+    "business automation services",
+    "AI workflow consulting"
+  ],
+  "highlights": [
+    "Businesses buy a specific outcome such as hours saved or faster replies, not an AI agent; lead with the process and the cost of doing it manually.",
+    "A paid pilot on one workflow, priced around $1,500-$5,000, beats a free proof of concept because it filters serious buyers and funds the build.",
+    "Map the process before automating it: steps, exceptions, systems of record, who approves, and what happens when the model is wrong.",
+    "Put a human approval step on anything that sends money, emails at scale or deletes data; the liability conversation is easier before an incident.",
+    "Maintenance is the business: models, APIs and business rules drift, so a monthly retainer with monitoring and a change process is the honest model."
+  ],
+  "bodyParagraphs": [
+    "Selling AI automation is a services business with a technical core. The customer usually has a messy manual process, a spreadsheet, and someone who spends ten hours a week copying between tools. Your job is to turn that into a reliable system that saves real hours, and to price it so both sides win.",
+    "This guide covers the commercial side (niche, discovery, pricing, contracts) and the delivery side (workflow design, error handling, evaluation, handover). It is written for freelancers and small agencies building with tools like n8n, Make and Zapier plus an LLM step, not for enterprise platform teams."
+  ],
+  "sections": [
+    {
+      "id": "what-businesses-buy",
+      "heading": "What Businesses Actually Buy",
+      "paragraphs": [
+        "They buy relief from a boring, expensive process. The winning framing is concrete: you spend X hours a week on invoices; we can cut that to Y with a review step. Name the process, the cost and the risk.",
+        "Be careful with the AI agent pitch. Buyers have been burned by demos that looked magical and failed on their data. Show a working slice on their own documents, with their own exceptions, before you talk about autonomy.",
+        "The best first automation is high-volume, rules-heavy and low-stakes per item: data entry, routing, drafting, enrichment, reminders. Save the judgment-heavy processes for after you have trust."
+      ],
+      "bullets": [
+        "Finance: invoice and purchase-order data entry, reconciliation prep, dunning reminders.",
+        "Support: ticket triage, draft replies, refund eligibility checks, knowledge-base updates.",
+        "Sales: lead enrichment, CRM hygiene, meeting notes, follow-up drafts.",
+        "Operations: shipping documents, inventory alerts, vendor email parsing.",
+        "Marketing: content repurposing, campaign QA, report assembly."
+      ]
+    },
+    {
+      "id": "pick-a-niche",
+      "heading": "Pick a Niche and Repeatable Workflows",
+      "paragraphs": [
+        "Niche equals industry plus workflow. Dental clinics plus insurance verification, e-commerce plus returns triage, agencies plus lead enrichment. Repeatability is everything: the second and third client should be cheaper to serve than the first.",
+        "Score candidate niches on pain frequency, data access, budget and how standardized their software stack is. A niche with three different CRMs and no admin access is a hard first sale, even if the pain is real."
+      ],
+      "table": {
+        "headers": ["Workflow", "Who buys", "Why it repeats"],
+        "rows": [
+          ["Inbox triage and draft replies", "Professional services firms", "Same tools, same categories"],
+          ["Invoice and PO data entry", "SMB finance teams", "Structured documents, clear errors"],
+          ["Lead enrichment and CRM hygiene", "Sales teams", "Same CRMs everywhere"],
+          ["Content repurposing", "Marketing teams", "Recurring output every month"]
+        ]
+      }
+    },
+    {
+      "id": "discovery",
+      "heading": "Discovery: Audit the Process Before You Automate It",
+      "paragraphs": [
+        "Run a timeboxed audit: shadow the workflow, record every step, count volume, note exceptions, list systems, find the approval, and ask what happens when this is wrong. For each step, decide whether a rule, a model or a human should own it.",
+        "Quantify before you propose: hours per week times loaded hourly rate, plus error and delay costs. Agree on the baseline with the client in writing, because you will have to prove ROI after the pilot and memory is generous.",
+        "Audits are also a sales tool. A short written process map with three automation candidates is often more persuasive than a demo, because it shows you understand their operation."
+      ],
+      "bullets": [
+        "What triggers the process, and how often?",
+        "Which systems hold the data, and who can grant access?",
+        "What are the top five exceptions, and what happens today?",
+        "Who approves the output, and what is their limit?",
+        "What is the cost of a wrong result: money, time, compliance?",
+        "What metric will prove this worked in ninety days?"
+      ]
+    },
+    {
+      "id": "pilot",
+      "heading": "The Paid Pilot to Retainer Path",
+      "paragraphs": [
+        "Propose one workflow, a fixed pilot scope, two to four weeks, and a price between $1,500 and $5,000. Put success criteria in writing: volume processed, error rate on a labeled sample, hours saved, and who signs off. Build in their environment with their accounts, log everything, and keep a manual fallback.",
+        "After the pilot, present a one-page ROI review and three options: expand, maintain, or stop. Even a stop should leave documentation. The diagram shows the path; the decision point is measurement, not enthusiasm."
+      ],
+      "diagram": {
+        "title": "From lead to maintenance retainer",
+        "caption": "The pilot is a paid experiment with a written success metric. If the metric fails, stop and document rather than expanding on hope.",
+        "nodes": [
+          { "id": "lead", "label": "Inbound or outbound lead", "kind": "start" },
+          { "id": "audit", "label": "Process audit", "detail": "steps · exceptions · baseline", "kind": "step" },
+          { "id": "pilot", "label": "Paid pilot", "detail": "one workflow · fixed scope", "kind": "step" },
+          { "id": "measure", "label": "ROI measured against baseline?", "kind": "decision" },
+          { "id": "expand", "label": "Expand or retain", "detail": "more workflows · support", "kind": "step" },
+          { "id": "retainer", "label": "Monthly retainer", "kind": "end" },
+          { "id": "stop", "label": "Stop and document", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "lead", "to": "audit" },
+          { "from": "audit", "to": "pilot", "label": "scope agreed" },
+          { "from": "pilot", "to": "measure" },
+          { "from": "measure", "to": "expand", "label": "yes" },
+          { "from": "measure", "to": "stop", "label": "no" },
+          { "from": "expand", "to": "retainer" }
+        ]
+      }
+    },
+    {
+      "id": "pricing",
+      "heading": "Pricing: Build, Then Maintain",
+      "paragraphs": [
+        "Price the build on value and complexity, not hours, and anchor on the hours saved. Include a discovery fee if the audit is deep. Take fifty percent up front and tie the rest to acceptance criteria.",
+        "Retainers cover monitoring, model and API changes, small tweaks and support. Price $300-1,500 per month depending on criticality, and define response times and monthly change hours. A retainer without a scope is a subscription to being on call."
+      ],
+      "table": {
+        "headers": ["Model", "Example", "Pros", "Cons"],
+        "rows": [
+          ["Fixed pilot", "$2,500 for one workflow", "Easy to approve", "Scope creep risk"],
+          ["Build plus retainer", "$5,000 + $500/mo", "Recurring revenue", "Support load"],
+          ["Hourly", "$100-200/hr", "Simple", "Punishes efficiency"],
+          ["Performance-based", "Base + bonus per hour saved", "Aligned incentives", "Hard to measure, slow to pay"]
+        ]
+      }
+    },
+    {
+      "id": "build",
+      "heading": "Build With Boring Tools and Real Error Handling",
+      "paragraphs": [
+        "Use n8n, Make or Zapier plus a model API, a database and a queue. Prefer deterministic steps where rules suffice, and use the LLM for classification, extraction and drafting. Log every run with inputs, outputs, latency and cost.",
+        "Design the failure paths before the happy path: retries with backoff, idempotency keys, a dead-letter queue, human review for low confidence, and a kill switch. Test with adversarial documents such as a scanned invoice, the wrong language, a duplicate, and a missing field.",
+        "Security matters even for small clients: least-privilege API keys, per-client credentials, no PII in prompts without an agreement, and a retention policy. If you handle their inbox, you are handling their secrets."
+      ],
+      "code": {
+        "language": "text",
+        "filename": "workflow-spec.txt",
+        "snippet": "Trigger: new email to support@\n1. Classify (billing | bug | sales | other) with a model\n2. If confidence < 0.8 -> human queue, do not guess\n3. Draft a reply using retrieved policy snippets\n4. Create ticket, attach draft, never auto-send\n5. Log run and cost; alert if error rate > 5%"
+      }
+    },
+    {
+      "id": "contracts",
+      "heading": "Contracts, Data and Liability",
+      "paragraphs": [
+        "Use a statement of work that defines scope, acceptance criteria, exclusions, timeline, dependencies, fees, IP, confidentiality and limitation of liability. A master agreement plus SOWs scales better than a new proposal every time.",
+        "Handle data explicitly: where client data goes, which subprocessors are involved, retention and deletion, and whether the model provider trains on it. Regulated clients may need a data processing agreement and a security questionnaire. Do not promise compliance you cannot support.",
+        "Keep evidence: logs, approvals, test results. If something goes wrong, a documented review step is the difference between a bug and negligence."
+      ],
+      "bullets": [
+        "Red flag: the client wants you to auto-approve payments or deletions with no human limit.",
+        "Red flag: no named owner for data access or approvals.",
+        "Red flag: they want a fixed price before an audit.",
+        "Red flag: they expect the model to be right every time with no review process."
+      ]
+    },
+    {
+      "id": "mistakes",
+      "heading": "Mistakes That Kill Deals",
+      "paragraphs": [
+        "The biggest is automating a process that should be simplified first. If a form asks for the same data twice, fix the form before adding a model. The second is selling a demo rather than a measured outcome, which produces an excited buyer and a disappointed one a month later.",
+        "The third is ignoring the humans in the loop. Staff who fear the automation will quietly undermine it; involve them early, give them a review role, and make the system reduce their worst tasks rather than replace their judgment. The last is forgetting maintenance, which turns a successful project into an unpaid support ticket."
+      ],
+      "bullets": [
+        "No baseline metric, so ROI becomes an argument.",
+        "Automating exceptions before the common path is stable.",
+        "Skipping documentation and handover.",
+        "Underpricing the first build to win, then resenting it.",
+        "Promising the model will never make a mistake."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Do I need to be a programmer to sell AI automation?",
+      "answer": "Helpful, not optional for long. No-code tools cover many workflows, but debugging APIs, data shapes, auth and error handling requires code literacy. You can start with n8n or Make, but learn enough JavaScript or Python to inspect a payload and fix a broken step."
+    },
+    {
+      "question": "How much should I charge for my first automation?",
+      "answer": "Aim for a paid pilot of $1,500-3,000 with a clear scope and one workflow. If you have no portfolio, a smaller $500-1,000 project is acceptable as proof, but do not make it free: free pilots attract unserious clients and expand without limit."
+    },
+    {
+      "question": "What if the client's data is messy?",
+      "answer": "Assume it is. The audit should surface it, and the proposal should include a cleanup line item or a defined scope boundary. Automating on top of inconsistent data just produces errors faster; budget the cleanup as part of the project."
+    },
+    {
+      "question": "Who owns the workflow I build?",
+      "answer": "Decide in the contract. A common split is that the client owns the delivered configuration, documentation and data, while you retain rights to reusable templates and frameworks. Whatever you choose, write it down before the first invoice."
+    },
+    {
+      "question": "How do I find my first clients?",
+      "answer": "Start with people who already know you: past employers, communities, local businesses. Then go where your niche gathers, publish a process teardown instead of a generic AI post, and use marketplaces for volume while referrals build. Ten real conversations beat a hundred cold pitches."
+    }
+  ],
+  "references": [
+    { "title": "n8n Documentation", "url": "https://docs.n8n.io/", "publisher": "n8n" },
+    { "title": "Zapier", "url": "https://zapier.com/", "publisher": "Zapier" },
+    { "title": "Make Help Center", "url": "https://www.make.com/en/help", "publisher": "Make" },
+    { "title": "Stripe Documentation", "url": "https://docs.stripe.com/", "publisher": "Stripe" }
+  ],
+  "relatedLinks": [
+    { "label": "AI Freelancing: Services You Can Sell", "href": "/blog" },
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More Business Guides", "href": "/blog" }
+  ]
+}

@@ -1,0 +1,180 @@
+{
+  "id": "guide-heygen-guide",
+  "slug": "heygen-guide",
+  "title": "How to Use HeyGen for AI Avatars and Video Translation",
+  "excerpt": "A complete HeyGen guide: choosing or cloning an avatar, writing scripts that sound human, translating videos with lip sync, and reviewing the output before it embarrasses you.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-08-14T09:00:00.000Z",
+  "updatedAt": "2026-08-14T09:00:00.000Z",
+  "readingTimeMin": 9,
+  "coverImage": "/images/blog/guide-heygen-guide.svg",
+  "coverAlt": "HeyGen cover: an AI avatar beside a translated video timeline",
+  "keywords": [
+    "HeyGen tutorial",
+    "AI avatar video",
+    "video translation",
+    "AI lip sync",
+    "custom avatar"
+  ],
+  "highlights": [
+    "HeyGen turns a script into a talking-avatar video, and can translate an existing video with lip sync -- two different workflows with different review needs.",
+    "The script is the performance: short sentences, spelled-out numbers and explicit pauses do more for realism than a fancier avatar.",
+    "Custom avatars require consent and good source footage; a 2-minute well-lit recording beats a shaky webcam clip.",
+    "Always have a native speaker review translated videos -- lip sync makes bad translations look authoritative.",
+    "Free credits are for testing; watermark removal, longer videos and commercial rights are the real upgrade triggers."
+  ],
+  "bodyParagraphs": [
+    "HeyGen is an AI video platform with two headline abilities: generating videos of a talking avatar from a script, and translating existing videos into other languages while matching the speaker's lips and voice. It is used by marketers, trainers, founders and localization teams who need a person on camera without a camera, a studio or a second shoot.",
+    "The output can look impressive in a demo and mediocre in a real project if you skip the boring parts -- script prep, avatar choice, translation review. This guide covers both workflows, the settings that matter, and the places where HeyGen's output needs a human before it goes anywhere public."
+  ],
+  "sections": [
+    {
+      "id": "mental-model",
+      "heading": "The Mental Model: Script Plus Avatar Plus Voice",
+      "paragraphs": [
+        "An avatar video is three inputs combined: the script (text), the avatar (a face and body, stock or custom) and the voice (stock, cloned or generated). HeyGen renders them into a single video where the avatar speaks the script with lip movement. Change any input and you get a new output; the skill is in keeping the good ones fixed while you iterate on the bad one.",
+        "Translation is a different pipeline. You bring an existing video, choose target languages, and HeyGen transcribes it, translates it, regenerates the voice and re-syncs the lips to the new audio. That means translation quality is bounded by the transcript, the voice clone and the lip-sync model -- three places to check before you publish."
+      ]
+    },
+    {
+      "id": "setup",
+      "heading": "Setup: Account, Avatar and Consent",
+      "paragraphs": [
+        "Create an account and note your credit balance; avatar generation consumes credits per minute, and translation consumes both transcription and generation. Pick a stock avatar for a first test, or upload footage for a custom avatar if you need your own likeness. Custom avatars require a consent recording and a clear statement of who is authorized to use the likeness.",
+        "Shoot custom avatar footage properly: front-facing, well lit, plain background, no hands near the face, and two minutes of natural speech. The model copies what it sees, so a cluttered background or a harsh side light ends up in every future video. Voice cloning follows the same logic -- record in a quiet room, and only clone a voice you own or have written permission to use."
+      ],
+      "bullets": [
+        "Test with a stock avatar before spending credits on a custom one.",
+        "Shoot custom footage front-facing, evenly lit, plain background.",
+        "Complete the consent step for any likeness, including your own.",
+        "Record voice samples in a quiet room, 30-60 seconds of natural speech.",
+        "Keep a written record of permissions for client or employee likenesses."
+      ]
+    },
+    {
+      "id": "workflow",
+      "heading": "The Avatar Video Workflow, Step by Step",
+      "paragraphs": [
+        "Start a new video, choose the format (landscape for training, vertical for social), and select an avatar. Type or paste the script, then pick a voice -- stock or cloned -- and preview a few sentences before generating the full video. Set the background (plain color, uploaded image or video) and add any on-screen text or slides.",
+        "Generate a short test first: one scene, ten seconds. Check the lip sync, the pronunciation and the pacing. Fix the script and the voice settings before rendering the full piece, because re-rendering a five-minute video to fix one mispronounced name is a waste of credits.",
+        "For multi-scene videos, build scene by scene rather than one giant script. It keeps each render short, makes fixes local, and lets you reuse a scene in another video. Export at 1080p and keep the project so you can update it later."
+      ],
+      "diagram": {
+        "title": "HeyGen avatar video flow",
+        "caption": "Render a short test before the full video. Most wasted credits come from skipping the preview.",
+        "nodes": [
+          { "id": "brief", "label": "Define format and audience", "detail": "training · social · localization", "kind": "start" },
+          { "id": "script", "label": "Write and speak-test the script", "detail": "short sentences · numbers spelled out", "kind": "step" },
+          { "id": "avatar", "label": "Choose avatar and voice", "detail": "stock or consented custom", "kind": "step" },
+          { "id": "test", "label": "Render a 10-second test", "detail": "lip sync · pronunciation · pacing", "kind": "decision" },
+          { "id": "render", "label": "Render scene by scene", "detail": "slides · background · captions", "kind": "step" },
+          { "id": "export", "label": "Export and review", "detail": "1080p MP4", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "brief", "to": "script" },
+          { "from": "script", "to": "avatar" },
+          { "from": "avatar", "to": "test" },
+          { "from": "test", "to": "render", "label": "looks right" },
+          { "from": "test", "to": "script", "label": "fix wording or voice" },
+          { "from": "render", "to": "export" }
+        ]
+      }
+    },
+    {
+      "id": "translation",
+      "heading": "Video Translation: What It Does and Where It Breaks",
+      "paragraphs": [
+        "Upload the source video, choose the target languages and let HeyGen transcribe and translate. The tool clones the original voice into the new language where it can, and re-syncs the lips to the translated audio. For a talking-head clip with clean audio, the result can be genuinely usable; for a panel with overlapping speakers or heavy background noise, it falls apart.",
+        "Review the translation like an editor, not a viewer. Read the target-language transcript while listening. Watch for idioms translated literally, product names changed, numbers flipped and formality registers that do not fit the audience. Lip sync makes a bad translation look confident, which is exactly why a native review is non-negotiable before publishing.",
+        "Keep a glossary of terms that must not be translated -- product names, legal phrases, job titles -- and check them manually in every language. If the tool supports subtitle-only output, consider offering translated subtitles alongside the dubbed audio so viewers can verify what they are hearing."
+      ],
+      "callout": "A dubbed video with perfect lip sync and a wrong number is worse than a rough dub with correct facts. Review the content first, the polish second."
+    },
+    {
+      "id": "walkthrough",
+      "heading": "A Real Walkthrough: 2-Minute Training Clip in Two Languages",
+      "paragraphs": [
+        "Take a 2-minute onboarding video for a SaaS product, originally recorded on a webcam. The script is 280 words, the speaker is the head of support, and the goal is English plus Spanish for a growing customer base.",
+        "First, clean and rewrite the script for speech: split long sentences, spell out 'SSO' as 'single sign-on' the first time, and cut the aside about the office move. Record a custom avatar from a 2-minute studio clip, clone the voice from the same session, and render a 10-second test. The test flags 'API' being pronounced letter-by-letter in the wrong rhythm, so it is rewritten phonetically in the script.",
+        "Render the English version scene by scene -- intro, three feature scenes, outro -- then run translation to Spanish. A native speaker reviews the Spanish transcript and finds two issues: 'ticket' translated as a physical ticket and a formal register that sounds stiff. Both are fixed before the final render. Total: about two hours, two languages, one source shoot."
+      ],
+      "table": {
+        "headers": ["Stage", "Input", "Check"],
+        "rows": [
+          ["Script prep", "280-word original", "Read aloud, split sentences, spell out acronyms"],
+          ["Avatar + voice", "2-min studio footage", "Consent recorded, plain background"],
+          ["Test render", "10 seconds", "Lip sync, pronunciation, pacing"],
+          ["Full render", "5 scenes", "Captions, slides, background consistency"],
+          ["Translation", "English master", "Native review of transcript and register"]
+        ]
+      }
+    },
+    {
+      "id": "pricing-and-limits",
+      "heading": "Pricing, Limits and Who Should Skip It",
+      "paragraphs": [
+        "HeyGen is credit-based with a free tier for testing, individual creator plans and team or enterprise plans that add seats, longer videos, API access and commercial usage terms. Credits are consumed by generation minutes and by translation, so a 5-minute video costs more than a 30-second one in both time and credits. Check the pricing page before budgeting a localization project.",
+        "Skip HeyGen if you need a live presenter, if your content is mostly screen sharing (record the screen instead), or if the legal risk of synthetic likeness is unresolved for your organization. It is a poor fit for highly emotional performance and a great fit for repeatable explainers, internal training and multilingual versions of the same talk."
+      ],
+      "table": {
+        "headers": ["Tool", "Best for", "Watch out for"],
+        "rows": [
+          ["HeyGen", "Avatar explainers and video translation", "Translation review, likeness consent"],
+          ["Synthesia", "Structured corporate training videos", "Less suited to casual social content"],
+          ["ElevenLabs", "Voice-only dubbing and narration", "No avatar; video work happens elsewhere"],
+          ["Recording yourself", "Authenticity and nuance", "Time, retakes, no easy localization"]
+        ]
+      }
+    },
+    {
+      "id": "mistakes",
+      "heading": "Mistakes, Ethics and Quality Checks",
+      "paragraphs": [
+        "The first mistake is writing a script that reads well but speaks badly. Avatars have no acting range, so long clauses and stacked numbers expose the synthetic voice instantly. Read every line aloud before generating.",
+        "The second is publishing a translation without a native review. Machine translation plus convincing lip sync is a trap: it looks finished when it is not. The third is skipping disclosure. If the audience might reasonably believe a real person said something, label the video as AI-generated.",
+        "The fourth is licensing sloppiness. Cloning a voice or likeness without written permission is a legal and ethical problem, not a clever shortcut. Keep consent records, respect the platform's terms, and delete custom avatar assets you no longer need."
+      ],
+      "bullets": [
+        "Script read aloud before render.",
+        "Short test rendered before the full video.",
+        "Translation reviewed by a native speaker.",
+        "AI disclosure added where the audience could be misled.",
+        "Consent records kept for every cloned likeness or voice.",
+        "Unused custom assets deleted from the workspace."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is HeyGen free?",
+      "answer": "There is a free tier with limited credits and a watermark. Paid plans add credits, longer videos, higher resolution, API access and commercial terms. Check the official pricing page for the current allowance."
+    },
+    {
+      "question": "Can I create an avatar that looks like me?",
+      "answer": "Yes, with a custom avatar. You upload footage -- or record through the guided flow -- and complete a consent verification. Use well-lit, front-facing footage on a plain background for the best result."
+    },
+    {
+      "question": "How accurate is HeyGen video translation?",
+      "answer": "It is good enough to draft a dub and not good enough to publish unreviewed. It transcribes, translates, clones the voice and syncs the lips, but idioms, numbers, product names and register still need a native speaker."
+    },
+    {
+      "question": "Do I own the videos I create?",
+      "answer": "Ownership and commercial rights depend on your plan and the terms of service. Check the current terms before using output in ads or client work, and keep consent records for any cloned likeness."
+    },
+    {
+      "question": "Can I use HeyGen for a live meeting?",
+      "answer": "HeyGen is built for generated video, not live presenting. For a live call, use a normal camera; for an asynchronous update, an avatar video is a reasonable substitute."
+    }
+  ],
+  "references": [
+    { "title": "HeyGen", "url": "https://www.heygen.com/", "publisher": "HeyGen" },
+    { "title": "HeyGen Developer Documentation", "url": "https://docs.heygen.com/", "publisher": "HeyGen" },
+    { "title": "HeyGen Pricing", "url": "https://www.heygen.com/pricing", "publisher": "HeyGen" }
+  ],
+  "relatedLinks": [
+    { "label": "More AI Tool Guides", "href": "/blog" },
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" }
+  ]
+}

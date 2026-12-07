@@ -1,0 +1,180 @@
+{
+  "id": "guide-devin-guide",
+  "slug": "devin-guide",
+  "title": "How to Use Devin as an Autonomous Engineering Teammate",
+  "excerpt": "Delegate real tickets to Devin: write briefs it can finish, scope repo access, steer sessions early, review its pull requests like a teammate's, and measure where autonomy pays.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-09-06T09:00:00.000Z",
+  "updatedAt": "2026-09-06T09:00:00.000Z",
+  "readingTimeMin": 8,
+  "coverImage": "/images/blog/guide-devin-guide.svg",
+  "coverAlt": "Devin autonomous session cover: brief, plan, execute, verify, pull request",
+  "keywords": [
+    "Devin AI",
+    "Devin Cognition",
+    "autonomous software engineer",
+    "AI coding agent",
+    "Devin tutorial"
+  ],
+  "highlights": [
+    "Devin works asynchronously in its own sandbox with a shell, editor and browser, so your leverage comes from briefs and review, not from watching it type.",
+    "A ticket with a reproduction, acceptance criteria and the exact test command succeeds far more often than a one-line request.",
+    "Steer early: check the plan and the first files it touches, because correcting a wrong direction at minute five is cheaper than at hour two.",
+    "Treat every Devin pull request as an external contributor's: read the diff, run the tests, and check for scope creep outside the ticket.",
+    "ACU-based pricing rewards well-scoped tasks and punishes vague ones that turn into exploration."
+  ],
+  "bodyParagraphs": [
+    "Devin is an autonomous software engineering agent from Cognition. You give it a task in a chat or Slack, and it works in a sandboxed environment with a terminal, an editor and a browser: reading the repository, writing code, running commands, debugging and opening pull requests. It is less like autocomplete and more like delegating to a junior engineer who never sleeps and never asks enough questions.",
+    "That makes the human side of the job the important part. This guide covers how to set up repository access, write a task brief that can actually be completed, run a session without micromanaging it, use knowledge and playbooks, review the output safely, and decide whether the economics make sense for your team. It is written for engineering leads and developers who want delegation to work, not for people who want to watch an agent demo."
+  ],
+  "sections": [
+    {
+      "id": "mental-model",
+      "heading": "The Mental Model: An Async Teammate with a Sandbox",
+      "paragraphs": [
+        "Devin runs in its own VM per session. It can clone a repository, install dependencies, run tests, browse documentation and push branches. Because it is asynchronous, the unit of work is a session, not a keystroke: you start a task, it reports progress, you check in, and eventually you get a pull request or a summary. The loop is closer to managing a contractor than to pair programming.",
+        "The consequence is that unclear work is expensive. A human can ask a colleague what you meant; Devin will make a reasonable guess and keep going. Your job is to remove ambiguity up front and verify the result independently. The best delegations are boring, well-specified tickets with tests, not open-ended research."
+      ],
+      "diagram": {
+        "title": "The Devin delegation loop",
+        "caption": "The plan review and the PR review are the two human gates. Skipping either turns autonomy into unreviewed code.",
+        "nodes": [
+          { "id": "ticket", "label": "Pick a delegable ticket", "detail": "repro · scope · tests exist", "kind": "start" },
+          { "id": "brief", "label": "Write the brief", "detail": "goal · constraints · acceptance", "kind": "step" },
+          { "id": "plan", "label": "Review the plan and first edits", "detail": "steer early · correct scope", "kind": "decision" },
+          { "id": "execute", "label": "Devin builds and tests", "detail": "shell · editor · browser", "kind": "step" },
+          { "id": "pr", "label": "Pull request and summary", "detail": "diff · test output · notes", "kind": "step" },
+          { "id": "review", "label": "Human review and CI", "detail": "read diff · run tests · merge", "kind": "decision" },
+          { "id": "merge", "label": "Merge or send back", "detail": "feedback improves the next run", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "ticket", "to": "brief" },
+          { "from": "brief", "to": "plan" },
+          { "from": "plan", "to": "execute", "label": "on track" },
+          { "from": "plan", "to": "brief", "label": "wrong direction" },
+          { "from": "execute", "to": "pr" },
+          { "from": "pr", "to": "review" },
+          { "from": "review", "to": "merge", "label": "approved" },
+          { "from": "review", "to": "execute", "label": "changes needed" }
+        ]
+      }
+    },
+    {
+      "id": "setup",
+      "heading": "Setup: Access, Environment and a Safe Sandbox",
+      "paragraphs": [
+        "Create an organization, connect your repository host, and invite the people who will review Devin's work. Install the Slack integration if your team lives there, because the fastest way to give feedback is in the thread where the session reports. Set up the environment configuration for each repository: install command, test command, lint command and any service dependencies. A session that cannot run your tests is a session that guesses.",
+        "Access control matters more than usual because Devin needs broad repository permissions to be useful. Give it the repositories it needs, not the whole organization. Keep production secrets out of the sandbox; use test credentials and a staging environment. Decide up front who is allowed to start sessions and who is allowed to merge, and do not let the same agent both write and approve."
+      ],
+      "bullets": [
+        "Connect only the repositories the team delegates to.",
+        "Document install, test and lint commands in the repo README.",
+        "Use a bot identity for commits so authorship is obvious.",
+        "Provide staging credentials, never production ones.",
+        "Agree on a review policy before the first session."
+      ]
+    },
+    {
+      "id": "task-briefs",
+      "heading": "Task Briefs: The Difference Between Delegation and Roulette",
+      "paragraphs": [
+        "A good Devin task looks like a well-written ticket. State the problem, the expected behavior, the files or area likely involved, the constraints and the acceptance criteria. Include a reproduction for bugs and the exact command that proves the fix. If you have a failing test, paste it. If the change touches an API, describe the contract that must not change.",
+        "Also state what not to do. \"Do not upgrade dependencies\" and \"do not touch the billing module\" prevent a class of confident overreach. If the task is large, split it: a migration plus a UI change plus tests in one session is three opportunities to drift. Small sessions are easier to review, cheaper to run and much easier to abandon when they go wrong."
+      ],
+      "code": {
+        "language": "text",
+        "filename": "devin-task.txt",
+        "snippet": "Bug: CSV export drops the last row when the result is paginated.\nRepro: seed 101 invoices, export with page size 50, open the file.\nExpected: 101 data rows plus header. Actual: 100.\nScope: src/lib/csv.ts, src/routes/invoices.ts, tests in tests/export.test.ts.\nConstraints: keep the API shape, no new dependencies, all tests pass.\nAcceptance: new regression test fails before the fix and passes after.\nDo not: change pagination defaults or the database schema."
+      }
+    },
+    {
+      "id": "running-sessions",
+      "heading": "Running a Session Without Micromanaging It",
+      "paragraphs": [
+        "Check in early. The plan and the first few file edits reveal whether Devin understood the task. If it is exploring the wrong subsystem, correct it in one concrete message: \"the bug is in the invoice serializer, not the UI table; here is the failing test\". After that, let it work. Constant interruptions reset context and waste compute.",
+        "Use the session log as a debugging tool. If a run is stuck in a loop, the log usually shows the same command failing with the same error. Send the actual error, suggest the next experiment, or stop the session and start a narrower one. When it opens a pull request, read the summary with suspicion: it is written by the same agent that did the work, and it will describe intent as if it were outcome."
+      ],
+      "callout": "Ask for a draft PR early rather than at the end. Reviewing an incomplete diff is cheaper than reviewing a finished one that went in the wrong direction."
+    },
+    {
+      "id": "knowledge-and-search",
+      "heading": "Knowledge, Playbooks and Search",
+      "paragraphs": [
+        "Knowledge entries are durable instructions: how to run the test suite, which branch to target, which conventions to follow, where the staging config lives. Playbooks are reusable procedures for recurring work, such as a release checklist or a dependency upgrade routine. Both are worth maintaining because they turn your team's implicit habits into explicit context that every session inherits.",
+        "Devin Search is useful for questions about a large codebase, but treat the answer as a lead, not a citation. Ask for file paths and read them. The same rule applies to knowledge entries: stale instructions are worse than none because they are followed confidently. Review them quarterly like you would a runbook."
+      ]
+    },
+    {
+      "id": "review-and-security",
+      "heading": "Review and Security: Trust, but Verify",
+      "paragraphs": [
+        "Every Devin PR is an external contribution. Read the diff, run the tests locally or in CI, and check that the change is confined to the ticket. Look for the classic agent patterns: defensive checks that swallow errors, tests that assert the implementation instead of the behavior, unrelated formatting churn and dependency upgrades nobody asked for. If the tests were written by the same agent as the fix, make sure they fail on the old code.",
+        "Security review is non-negotiable for anything touching auth, payments, personal data or infrastructure. Agents can introduce plausible-looking vulnerabilities: permissive CORS, missing authorization, secrets in logs, command injection in a shell call. If your team would not merge a stranger's PR without review, do not merge Devin's either."
+      ],
+      "bullets": [
+        "Confirm the regression test fails before the fix.",
+        "Check for scope creep and unrelated dependency changes.",
+        "Review auth, input validation and secret handling by hand.",
+        "Never let the agent merge its own PR.",
+        "Keep a human on call for anything it deploys."
+      ]
+    },
+    {
+      "id": "pricing-and-limits",
+      "heading": "ACUs, Economics and Who Should Skip It",
+      "paragraphs": [
+        "Devin is priced on agent compute units, a consumption model that maps roughly to how much work a session does. Plans and included ACUs change often, so check the official pricing page for current numbers. The economic question is not the price per session; it is the cost per merged, correct change. A cheap session that produces an unreviewable PR is expensive, and a well-scoped session that replaces half a day of junior work is a bargain.",
+        "Skip Devin if your repository has no tests, no CI and no review culture, because autonomy will amplify that chaos. It is also a poor fit for tasks that need product judgment, customer context or a lot of tacit knowledge that is not written down. Start with one well-understood category of work, measure the review time, and expand only if the math is good."
+      ]
+    },
+    {
+      "id": "mistakes",
+      "heading": "The Mistakes That Make Delegation Fail",
+      "paragraphs": [
+        "The first is delegating ambiguity: \"improve performance\" has no acceptance criteria, so the agent invents them. The second is no environment setup, which turns every session into dependency archaeology. The third is rubber-stamping the PR because the summary sounds competent.",
+        "The fourth is scale without measurement. If you cannot say how long a Devin PR takes to review compared with one you wrote, you do not know whether the tool is helping. Track merged PRs, review time and rework. The numbers will tell you which task types to delegate and which to keep."
+      ],
+      "bullets": [
+        "Vague tickets with no reproduction.",
+        "Broken test command in the sandbox.",
+        "No early steering, then a big rewrite at the end.",
+        "Reviewing the summary instead of the diff.",
+        "Delegating security-sensitive work without expert review.",
+        "Expanding usage before measuring review cost."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is Devin?",
+      "answer": "Devin is an autonomous software engineering agent made by Cognition. It runs in a sandboxed environment with a shell, editor and browser, and can complete coding tasks and open pull requests."
+    },
+    {
+      "question": "How much does Devin cost?",
+      "answer": "Devin uses ACU-based consumption pricing under team and enterprise plans. Exact prices and included units change, so check the official pricing page."
+    },
+    {
+      "question": "Can Devin replace a developer?",
+      "answer": "No. It can do substantial well-scoped work, but it needs briefs, environment setup and human review. Teams get the most value by treating it as an extra contributor with a narrow mandate."
+    },
+    {
+      "question": "What tasks should I give Devin?",
+      "answer": "Bug fixes with a reproduction, test coverage, dependency chores, migrations with clear acceptance criteria and small feature tickets in a codebase with CI. Avoid vague research and high-stakes security work."
+    },
+    {
+      "question": "Is Devin secure?",
+      "answer": "The sandbox isolates execution, but you are responsible for what you connect to it. Use least-privilege repository access, staging credentials, and human review before merging."
+    }
+  ],
+  "references": [
+    { "title": "Devin Documentation", "url": "https://docs.devin.ai/", "publisher": "Cognition" },
+    { "title": "Devin", "url": "https://devin.ai/", "publisher": "Cognition" },
+    { "title": "Cognition", "url": "https://cognition.ai/", "publisher": "Cognition" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

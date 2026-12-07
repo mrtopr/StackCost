@@ -1,0 +1,185 @@
+{
+  "id": "guide-windsurf-guide",
+  "slug": "windsurf-guide",
+  "title": "How to Use Windsurf: Cascade Flows and Agentic Editing",
+  "excerpt": "A practical tour of Windsurf's Cascade agent: how flows work, when to use chat versus write mode, how rules, workflows and memories shape behavior, and how to avoid burning credits on vague tasks.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-10-03T09:00:00.000Z",
+  "updatedAt": "2026-10-03T09:00:00.000Z",
+  "readingTimeMin": 11,
+  "coverImage": "/images/blog/guide-windsurf-guide.svg",
+  "coverAlt": "Windsurf Cascade flow cover: prompt, context gathering, edits, terminal checks and review",
+  "keywords": [
+    "Windsurf tutorial",
+    "Windsurf Cascade",
+    "Windsurf rules",
+    "Windsurf workflows",
+    "agentic code editor"
+  ],
+  "highlights": [
+    "Cascade is built around flows: it sees what you do in the editor, so your recent edits, open files and terminal output become context without extra prompting.",
+    "Chat mode is for understanding, write mode is for changing code; switching deliberately prevents surprise edits.",
+    "Rules live in .windsurf/rules and are limited in size, so short, imperative rules beat long style documents.",
+    "Workflows are reusable checklists invoked with a slash command, which is the right home for repeatable multi-step chores.",
+    "Credits are consumed by agent work, not by keystrokes: a vague Cascade request costs more than a precise one because it explores more."
+  ],
+  "bodyParagraphs": [
+    "Windsurf is an AI code editor built around Cascade, an agent that combines a chat interface with the ability to edit files, run terminal commands and react to what you are doing in the editor. The marketing term for that awareness is a flow, and the concept is genuinely useful: you do not have to paste a file into the chat if you just edited it, because Cascade already saw the edit.",
+    "This guide focuses on the operational side that demos skip. We will cover the chat-versus-write distinction, how to set up rules and workflows that persist across sessions, a realistic multi-file walkthrough, and the credit and safety decisions that separate a productive agent from an expensive one."
+  ],
+  "sections": [
+    {
+      "id": "cascade-flow",
+      "heading": "Cascade and the Flow Mental Model",
+      "paragraphs": [
+        "Cascade is the agent panel where work happens. In chat mode it answers questions and reasons about the codebase without touching files. In write mode it proposes and applies edits, runs commands and iterates on failures. The distinction sounds trivial until you lose an afternoon to an unexpected rename, so make mode a conscious choice.",
+        "The flow idea is that Cascade maintains awareness of your editor activity: files you open, edits you make, errors in the terminal. That awareness reduces the ritual of context gathering, but it also means your recent mess becomes its context. If you spent ten minutes experimenting with broken code, say so in the prompt or start a fresh conversation before asking for a serious change.",
+        "Cascade also has access to the codebase index and to @-mentions such as files, folders, the codebase itself, docs and web URLs. Explicit mentions still beat implicit awareness when precision matters: point at the exact module rather than hoping the index surfaces it."
+      ]
+    },
+    {
+      "id": "setup",
+      "heading": "Setup: Import, Index, and Scope the Workspace",
+      "paragraphs": [
+        "Install the editor from windsurf.com, sign in and import your VS Code settings and keybindings if you are coming from another editor. Open the project folder and give the indexer a minute; Cascade's answers about symbols are only as good as the index behind them.",
+        "Then do the unglamorous setup work. Decide which directories should never enter context, keep secrets out of the workspace, and confirm the privacy and data-retention settings for your plan before opening client code. If you plan to use Turbo mode, review the command allowlist before enabling anything automatic.",
+        "Start on a disposable branch. The first few Cascade runs are calibration exercises: you are learning how much it explores, how often it asks for approval and where it tends to overreach in your particular codebase."
+      ],
+      "bullets": [
+        "Create a branch: `git switch -c windsurf/<task>`.",
+        "Keep the working tree clean so agent edits are distinguishable.",
+        "Pin the files that matter with @-mentions instead of relying on the index alone.",
+        "Know your test command before you ask for a change; it is the cheapest verification you have."
+      ]
+    },
+    {
+      "id": "edit-loop",
+      "heading": "The Edit Loop: Plan, Apply, Verify",
+      "paragraphs": [
+        "A good Cascade run starts with a brief that includes the outcome, the constraints and the evidence you expect. In chat mode, ask it to inspect the relevant files and propose a plan. Read the plan. It is much cheaper to correct a wrong assumption there than after six files have changed.",
+        "Switch to write mode for execution, ideally with the plan as the prompt: \"Implement step 2 only, keep the public API unchanged, add a test for the empty case, run npm test.\" Cascade will edit, run commands with your approval (or automatically, in Turbo mode), and report back. When a command fails, read the output before approving a retry; repeated blind retries are how agents turn a small failure into a large one.",
+        "Finish by reviewing the diff in the editor, not in the chat summary. Then run the tests yourself once. The agent's confidence is not evidence."
+      ],
+      "diagram": {
+        "title": "A healthy Cascade run",
+        "caption": "Chat first, write second, verify third. The loop back to planning is normal; skipping it is not.",
+        "nodes": [
+          { "id": "brief", "label": "Write the brief", "detail": "outcome, constraints, files", "kind": "start" },
+          { "id": "chat", "label": "Chat mode: inspect and plan", "detail": "read-only reasoning", "kind": "step" },
+          { "id": "review", "label": "Review the plan", "kind": "decision" },
+          { "id": "write", "label": "Write mode: apply edits", "detail": "multi-file changes", "kind": "step" },
+          { "id": "verify", "label": "Run tests and read diff", "kind": "decision" },
+          { "id": "done", "label": "Commit", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "brief", "to": "chat" },
+          { "from": "chat", "to": "review" },
+          { "from": "review", "to": "write", "label": "plan approved" },
+          { "from": "review", "to": "chat", "label": "revise brief" },
+          { "from": "write", "to": "verify" },
+          { "from": "verify", "to": "write", "label": "tests fail" },
+          { "from": "verify", "to": "done", "label": "clean" }
+        ]
+      }
+    },
+    {
+      "id": "rules-workflows",
+      "heading": "Rules, Workflows and Memories",
+      "paragraphs": [
+        "Rules are standing instructions stored in `.windsurf/rules` (project) or in your global configuration. Each rule file can be activated in different ways: always on, by glob match, by model decision or manually. That activation model matters. A rule about API conventions should not be always-on for a CSS refactor, because it steals attention from the rules that apply.",
+        "Workflows are a different tool for a different job. A workflow is a markdown checklist stored in `.windsurf/workflows` and invoked with a slash command in Cascade. Use workflows for procedures you would otherwise retype: \"add an API endpoint with validation, tests and docs\" or \"reproduce a bug report before fixing it\". A workflow should include its verification step, or it is just a wish list.",
+        "Memories are notes Cascade accumulates about you and the project. They are convenient and slightly dangerous: an outdated memory can quietly steer many future sessions. Skim them occasionally, delete wrong ones, and keep the authoritative conventions in rules rather than in memory."
+      ],
+      "code": {
+        "language": "markdown",
+        "filename": ".windsurf/workflows/add-endpoint.md",
+        "snippet": "1. Find the closest existing endpoint in src/api and copy its structure.\n2. Add a zod schema for the request body.\n3. Implement the handler with the shared ApiError type.\n4. Add tests to tests/api/<endpoint>.test.ts (success, validation, 404).\n5. Run npm test and npm run lint; fix failures before reporting done.\n6. Update docs/api.md with the new route."
+      }
+    },
+    {
+      "id": "walkthrough",
+      "heading": "Walkthrough: Pagination Across API and UI",
+      "paragraphs": [
+        "Take an invoices list that currently returns everything. The goal is cursor pagination in the API and infinite scroll in the UI. In chat mode, ask Cascade to map the current data path: the route handler, the query helper, the React hook and the component. The answer gives you the file list for the brief.",
+        "In write mode, split the work. First the API: add a cursor parameter, return `nextCursor`, keep the old behavior when no cursor is passed, and add tests for the first page, the middle page and the end. Run the suite. Then the UI: change the hook to accumulate pages, add a sentinel-based loader and handle the empty state. Run the build and click through the preview.",
+        "The split matters because each step has its own verification. A combined API-plus-UI request tends to produce a big diff where a failing test could come from either half. If a step goes sideways, revert to your last checkpoint and retry with a narrower brief instead of arguing with the agent."
+      ],
+      "callout": "Ask for the test list before the code: \"list the cases you will test\" is a cheap way to catch a missing empty state or error path."
+    },
+    {
+      "id": "turbo-mcp",
+      "heading": "Turbo Mode, MCP and Terminal Safety",
+      "paragraphs": [
+        "Turbo mode lets Cascade execute terminal commands without asking each time, subject to an allowlist. It is the difference between an agent that feels fast and one that interrupts you constantly, and also the difference between a mistake and a disaster. Keep destructive commands off the allowlist, work on a branch, and never enable it in a directory that holds production credentials.",
+        "MCP servers extend Cascade to external tools: issue trackers, databases, browsers, documentation systems. Add them one at a time and prefer read-only scopes. Every server is both capability and attack surface, and an agent with a database client will eventually query it.",
+        "Browser previews are useful for UI verification, but require the same skepticism as any agent claim. Ask for a specific interaction and a visible assertion (this text appears, this error does not), not just \"test the page\"."
+      ]
+    },
+    {
+      "id": "pricing-and-limits",
+      "heading": "Credits, Plans and Who Should Skip It",
+      "paragraphs": [
+        "Windsurf uses credits to meter agent work. Free and paid tiers differ in how many credits you get and which models they unlock, and team plans add administration. Because the credit cost of a request depends on how much the agent explores and how many models it calls, a vague prompt is literally more expensive than a precise one. Check the official pricing page for current allowances before planning a team rollout.",
+        "Skip Windsurf if you need a headless agent for CI (use a terminal tool), if your organization cannot approve a hosted AI editor, or if you want a deterministic IDE with no metered behavior. It shines when you want an agent that already knows what you just did in the editor."
+      ],
+      "table": {
+        "headers": ["Tool", "Best for", "Watch out for"],
+        "rows": [
+          ["Windsurf", "Agentic editing with editor awareness", "Credit consumption on broad tasks"],
+          ["Cursor", "Fast Tab flow and Composer", "Metered premium models"],
+          ["GitHub Copilot", "Inline suggestions and PR workflows", "Less autonomous locally"],
+          ["Claude Code", "Terminal and CI automation", "No GUI editor"]
+        ]
+      }
+    },
+    {
+      "id": "mistakes",
+      "heading": "Mistakes That Burn Credits",
+      "paragraphs": [
+        "The most expensive habit is asking for everything at once. \"Build the feature and fix the tests\" forces Cascade to explore half the repo, and exploration is what costs credits. A sequence of small, verifiable asks is cheaper and produces a better diff.",
+        "The second habit is ignoring mode. Chatting a plan and then forgetting you are still in write mode is how surprise edits happen. The third is never cleaning up: leftover rules, stale memories and abandoned MCP servers all shape future runs, usually for the worse."
+      ],
+      "bullets": [
+        "One giant prompt instead of a plan plus steps.",
+        "No test command → the agent verifies by assertion.",
+        "Turbo mode with a broad allowlist on a real machine.",
+        "Accepting a diff you have not opened in the editor.",
+        "Keeping rules and memories that describe a previous architecture."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is Windsurf free?",
+      "answer": "There is a free tier with limited credits, plus paid individual, team and enterprise plans. Agent usage is metered, so check the official pricing page for what each plan includes."
+    },
+    {
+      "question": "What is Cascade in Windsurf?",
+      "answer": "Cascade is the agent panel that can chat, edit files and run terminal commands while staying aware of your editor activity. It has chat and write modes so you can separate planning from changing code."
+    },
+    {
+      "question": "What is the difference between rules and workflows in Windsurf?",
+      "answer": "Rules are standing instructions that shape every relevant request; workflows are step-by-step procedures you invoke with a slash command. Use rules for conventions and workflows for repeatable procedures."
+    },
+    {
+      "question": "Does Windsurf work with other models?",
+      "answer": "Windsurf offers several models in its picker depending on your plan. Use a strong model for planning and a cheaper one for mechanical edits, and check the model list on the official site."
+    },
+    {
+      "question": "Is Turbo mode safe?",
+      "answer": "It is as safe as your allowlist and your workspace. Keep destructive commands out of the allowlist, work on a disposable branch and never enable it where production credentials live."
+    }
+  ],
+  "references": [
+    { "title": "Windsurf documentation", "url": "https://docs.windsurf.com", "publisher": "Windsurf" },
+    { "title": "Windsurf product site", "url": "https://windsurf.com", "publisher": "Windsurf" },
+    { "title": "Windsurf pricing", "url": "https://windsurf.com/pricing", "publisher": "Windsurf" },
+    { "title": "Model Context Protocol", "url": "https://modelcontextprotocol.io", "publisher": "MCP" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

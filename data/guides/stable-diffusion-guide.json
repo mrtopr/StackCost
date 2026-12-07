@@ -1,0 +1,185 @@
+{
+  "id": "guide-stable-diffusion-guide",
+  "slug": "stable-diffusion-guide",
+  "title": "How to Use Stable Diffusion Locally",
+  "excerpt": "A hands-on guide to running Stable Diffusion on your own machine: choosing a checkpoint, reading the settings, using ControlNet and inpainting, and knowing when a hosted model is the better deal.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-08-01T09:00:00.000Z",
+  "updatedAt": "2026-08-01T09:00:00.000Z",
+  "readingTimeMin": 9,
+  "coverImage": "/images/blog/guide-stable-diffusion-guide.svg",
+  "coverAlt": "Stable Diffusion cover showing a prompt passing through a latent diffusion model into a finished image",
+  "keywords": [
+    "Stable Diffusion tutorial",
+    "run Stable Diffusion locally",
+    "ComfyUI guide",
+    "SDXL settings",
+    "AI image generation"
+  ],
+  "highlights": [
+    "Local Stable Diffusion is a pipeline, not an app: checkpoint, VAE, text encoder, sampler and adapters all have to agree before a generation looks right.",
+    "Match resolution to the model family - 512px for SD 1.5-class checkpoints, 1024px for SDXL-class - and most anatomy and duplication artifacts disappear.",
+    "Use a batch of four to find composition, then switch to inpainting and img2img instead of re-rolling seeds; that is the difference between gambling and editing.",
+    "A 12GB GPU is the comfortable entry point for SDXL, while 4-6GB is enough for SD 1.5; CPU generation works but is measured in minutes per image.",
+    "Every checkpoint and LoRA carries its own license, so read the license file before using an image commercially."
+  ],
+  "bodyParagraphs": [
+    "Stable Diffusion is a family of open-weight image models from Stability AI, and running it locally means you own the whole pipeline: the model file, the interface, the queue and the images. That is the appeal. No credits, no queue, no server-side filter, and full control over every parameter. It is also the catch: you are responsible for hardware, updates, broken dependencies and the licensing of whatever checkpoint you download.",
+    "This guide is for someone with a reasonable GPU who wants a working local setup rather than a folder of half-configured web UIs. It covers the mental model, installation, the settings that actually matter, a real project walkthrough, and the cases where running locally is the wrong call. This space moves fast, so treat specific model names as examples and check the official Stability AI pages for the current lineup."
+  ],
+  "sections": [
+    {
+      "id": "mental-model",
+      "heading": "What Stable Diffusion Actually Is",
+      "paragraphs": [
+        "Stable Diffusion is a latent diffusion model. Instead of denoising pixels directly, it compresses an image into a smaller latent representation with a VAE, denoises that latent under the guidance of a text encoder, and decodes the result back to pixels. That is why a 1024x1024 image can fit on a consumer card: the heavy math happens in a much smaller space.",
+        "Four pieces have to agree for a generation to work. The checkpoint contains the U-Net and usually a text encoder and VAE. The text encoder turns your prompt into conditioning. The sampler decides how the denoising steps are taken. The scheduler controls noise levels. Mismatched VAEs are the classic cause of washed-out or fried images, so when something looks wrong, suspect the model components before you rewrite the prompt.",
+        "On top of that base you add adapters: LoRAs for styles, characters or concepts; embeddings for specific ideas; ControlNet models for structure; and upscalers for detail. Each adapter is another file with its own compatibility requirements, which is why a tidy folder structure pays for itself within a week."
+      ]
+    },
+    {
+      "id": "hardware-and-install",
+      "heading": "Hardware and Installation: What You Need Before the First Image",
+      "paragraphs": [
+        "Start with an inventory: a GPU with enough VRAM, a recent driver, 30-60GB of disk for models, and patience for Python dependency pain. As a rule of thumb, SD 1.5-class models run in 4-6GB of VRAM, SDXL-class models are comfortable at 8-12GB, and the largest SD 3.5-class models want 16GB or more unless you offload to system RAM. CPU generation works but is measured in minutes per image, not seconds.",
+        "Two frontends cover most users. ComfyUI is a node graph: explicit, reproducible and excellent once you understand the pieces, with strong support for new models. Automatic1111's WebUI is a form-based interface that is friendlier on day one. Install one, not both, until you know why you want the other. Download weights from the official Stability AI pages on Hugging Face rather than random mirrors, and keep a `models/checkpoints`, `models/loras` and `models/controlnet` layout."
+      ],
+      "bullets": [
+        "Use the Python version or installer your frontend recommends; dependency drift wastes evenings.",
+        "Keep models on a fast SSD if you can - loading from a slow disk is its own penalty.",
+        "Start at 512x512 for SD 1.5 and 1024x1024 for SDXL; off-native resolutions produce duplicates and stretched anatomy.",
+        "Keep a notes file with the checkpoint, sampler, steps, CFG and seed of any image you like.",
+        "Prefer `.safetensors` over `.ckpt`: it cannot execute arbitrary code when loaded."
+      ]
+    },
+    {
+      "id": "core-workflow",
+      "heading": "The Core Workflow: From Prompt to Keepable Image",
+      "paragraphs": [
+        "The loop is simple, and most beginners skip the two steps that matter: judging at full size and recording what worked. A generation is a batch, not a single image. Ask for four at a time, open them at full resolution rather than judging the grid thumbnail, and keep only the ones whose composition is right.",
+        "Composition is cheap to fix in the prompt and expensive to fix later; hands, text and fine detail are the opposite. Do not reject a good composition because of a bad hand that inpainting can repair. Once an image is close, stop re-rolling the seed and move it to img2img at low denoise, or inpaint the bad region."
+      ],
+      "diagram": {
+        "title": "The local generation loop",
+        "caption": "The back edge is where quality comes from: inspect at full size, then refine instead of re-rolling.",
+        "nodes": [
+          { "id": "brief", "label": "Write the image brief", "detail": "subject - medium - light - format", "kind": "start" },
+          { "id": "settings", "label": "Pick checkpoint and settings", "detail": "resolution - sampler - steps - CFG", "kind": "step" },
+          { "id": "generate", "label": "Generate a batch of four", "detail": "one seed per batch", "kind": "step" },
+          { "id": "inspect", "label": "Inspect at full size", "detail": "composition - anatomy - artifacts", "kind": "decision" },
+          { "id": "refine", "label": "Refine with img2img or inpaint", "detail": "low denoise - masked fixes", "kind": "step" },
+          { "id": "upscale", "label": "Hires fix and upscale", "detail": "detail upscaler", "kind": "step" },
+          { "id": "keep", "label": "Keep, name and record metadata", "detail": "checkpoint - seed - prompt", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "brief", "to": "settings" },
+          { "from": "settings", "to": "generate" },
+          { "from": "generate", "to": "inspect" },
+          { "from": "inspect", "to": "refine", "label": "close but flawed" },
+          { "from": "inspect", "to": "settings", "label": "wrong direction" },
+          { "from": "refine", "to": "inspect" },
+          { "from": "inspect", "to": "upscale", "label": "keeper" },
+          { "from": "upscale", "to": "keep" }
+        ]
+      }
+    },
+    {
+      "id": "prompting-and-settings",
+      "heading": "Prompting and Settings That Actually Change the Output",
+      "paragraphs": [
+        "Prompts for Stable Diffusion work best as a subject, a medium, a style and a lighting note, in roughly that order. A prompt like `ceramic mug on a walnut desk, product photograph, soft window light, shallow depth of field` gives the model four independent decisions. Piling on twenty adjectives usually makes the model average them.",
+        "Settings matter as much as words. For SD 1.5 and SDXL, 20-30 steps with a sampler such as DPM++ 2M Karras is a sensible default; CFG between 5 and 8 balances adherence with natural color, and a CFG of 12 is how you get the burned, oversaturated look. Negative prompts are for removing artifacts - blurry, extra fingers, watermark - not for smuggling in a second scene.",
+        "Seeds are for reproducibility, not magic. Fix a seed while you tune the prompt so you can attribute changes, then release it once the prompt is stable. Prompt weighting syntax differs between frontends, so copy syntax from the frontend's own documentation rather than from a social post."
+      ],
+      "callout": "If changing the prompt does nothing, you are probably past the text encoder's token window. Frontends chunk long prompts, but attention gets diluted - cut words instead of adding them."
+    },
+    {
+      "id": "control-and-consistency",
+      "heading": "Control, Consistency and Inpainting",
+      "paragraphs": [
+        "Text-to-image is the demo; img2img, inpainting and ControlNet are the job. Img2img with a denoise between 0.3 and 0.6 restyles or refines an existing image while keeping its structure. Inpainting with a mask fixes a hand, swaps a label or removes an object; mask generously and describe only what should appear inside the masked area.",
+        "ControlNet is the consistency tool. Canny follows edges, depth follows 3D structure, openpose follows a skeleton, and lineart follows drawings. Combine a depth map from a rough blockout with a style prompt and you get a designed image rather than a lucky one. IP-Adapter goes further and transfers a reference image's style or subject identity.",
+        "LoRAs stack, but each one dilutes the others. Two or three at weights around 0.6-0.9 is usually the ceiling before artifacts appear; if you need more, train a single LoRA on the combined concept instead of layering five."
+      ]
+    },
+    {
+      "id": "walkthrough",
+      "heading": "A Walkthrough: One Product Thumbnail, Start to Finish",
+      "paragraphs": [
+        "Task: a 1024x1024 hero thumbnail for a coffee subscription article. The brief is a warm kitchen counter, a bag of beans, a cup and morning light, with no text in the image - the headline goes on later in the layout tool.",
+        "Process: an SDXL checkpoint at 1024x1024, DPM++ 2M Karras, 28 steps, CFG 6. Generate four to find a composition, keep the best, then fix the cup handle with an inpaint mask at denoise 0.5. Run a hires fix at 1.5x with a detail upscaler, then downscale to the final size. Record the checkpoint, seed and prompt in the file name. Total: maybe ten minutes including rejects.",
+        "Then critique it at the size it will be published. A thumbnail that reads at 1024 but turns to mush at 300 pixels is a failed image; a strong silhouette and one clear subject matter more than resolution."
+      ]
+    },
+    {
+      "id": "costs-and-limits",
+      "heading": "Licenses, Costs and When Not to Run It Locally",
+      "paragraphs": [
+        "Local Stable Diffusion has no subscription, but it is not free. A used 12GB card is a few hundred dollars, a new 24GB card is a four-figure purchase, and electricity adds a little per session. Compare that with hosted image APIs and consumer subscriptions before deciding the local route is cheaper - if you make a handful of images a week, it usually is not.",
+        "Licensing is the part people skip. The base models carry their own licenses, and every community checkpoint or LoRA adds another. Some forbid commercial use, some require attribution, some allow images but not training another model. Read the license file that shipped with the weights, keep a copy, and note which model produced which delivered image.",
+        "Skip local if you have no discrete GPU, need an audited commercial license with indemnification, or mainly want a polished app with presets. In those cases a hosted service is the better tool, and you can spend the saved evenings making images instead of fixing CUDA."
+      ],
+      "table": {
+        "headers": ["Option", "Best for", "Watch out for"],
+        "rows": [
+          ["Stable Diffusion locally", "Full control, no per-image fee, private experiments, custom LoRAs", "Hardware cost, dependency maintenance, license homework"],
+          ["Hosted image APIs", "No GPU, elastic volume, quick integration", "Per-image cost, filters, data terms"],
+          ["FLUX-family models", "Prompt adherence, hands and text at high fidelity", "Heavier weights, stricter licenses on some variants"],
+          ["Midjourney or Ideogram", "Fast aesthetic results and strong typography", "Less parameter-level control, subscription"]
+        ]
+      }
+    },
+    {
+      "id": "mistakes",
+      "heading": "Common Mistakes and How to Avoid Them",
+      "paragraphs": [
+        "Most disappointing outputs come from a handful of mechanical errors rather than a weak model. Fix these before you conclude that Stable Diffusion cannot do what you want.",
+        "The biggest is resolution abuse: 512-trained models at 768 produce duplicated limbs, and SDXL below 1024 loses coherence. The second is a mismatched VAE, which shows up as gray, washed-out or neon images. The third is over-stacking adapters until the style of five LoRAs fights the subject.",
+        "Finally, treat every download as a supply-chain decision. Prefer safetensors from official or well-known sources, scan the files, and keep a record of where each model came from - it makes both debugging and licensing audits much easier."
+      ],
+      "bullets": [
+        "Downloading `.ckpt` files from unknown mirrors instead of official safetensors.",
+        "Re-rolling seeds for an hour instead of inpainting the one flawed region.",
+        "Judging images in the grid view; artifacts hide at thumbnail size.",
+        "Forgetting to record seed, sampler, steps and CFG for a keeper.",
+        "Using an NSFW-tuned checkpoint for client work without checking the license.",
+        "Upscaling before the composition is right - detail magnifies mistakes."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I run Stable Diffusion without a GPU?",
+      "answer": "Yes, on CPU or Apple Silicon via MPS, but expect minutes per image rather than seconds. For occasional use, a hosted image API is usually cheaper than the electricity and waiting time."
+    },
+    {
+      "question": "Is Stable Diffusion really free?",
+      "answer": "The software and many checkpoints are open weights, but hardware, electricity and your time are not free, and each model has its own license. Some checkpoints restrict commercial use."
+    },
+    {
+      "question": "Which model should a beginner start with?",
+      "answer": "Start with an SDXL-class checkpoint for quality, or an SD 1.5-class model if your GPU has under 8GB. The official Stability AI pages list the current lineup; pick one, learn its settings, then branch."
+    },
+    {
+      "question": "Can I sell images I generate?",
+      "answer": "It depends on the checkpoint and LoRA licenses and your local law. Many allow commercial use, some do not. Read the license, avoid imitating living artists or brand characters, and keep records of which model made which asset."
+    },
+    {
+      "question": "Why do my images look washed out or burned?",
+      "answer": "Check the VAE first, then the CFG scale, then the checkpoint. A CFG above 10 typically oversaturates and hardens edges, while a missing or mismatched VAE usually produces gray or neon output."
+    }
+  ],
+  "references": [
+    { "title": "Stability AI", "url": "https://stability.ai/", "publisher": "Stability AI" },
+    { "title": "Stability AI models on Hugging Face", "url": "https://huggingface.co/stabilityai", "publisher": "Hugging Face" },
+    { "title": "ComfyUI", "url": "https://github.com/comfyanonymous/ComfyUI", "publisher": "Comfy Org" },
+    { "title": "Automatic1111 Stable Diffusion WebUI", "url": "https://github.com/AUTOMATIC1111/stable-diffusion-webui", "publisher": "GitHub" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "Cloud GPU Pricing", "href": "/cloud-gpu" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

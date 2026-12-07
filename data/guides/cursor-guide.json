@@ -1,0 +1,189 @@
+{
+  "id": "guide-cursor-guide",
+  "slug": "cursor-guide",
+  "title": "How to Use Cursor: Tab, Chat, Composer and Rules",
+  "excerpt": "A hands-on guide to Cursor's four surfaces: Tab predictions, inline edits, chat with @-context and Composer agent runs, plus project rules, checkpoints and the review habits that keep AI edits clean.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-10-02T09:00:00.000Z",
+  "updatedAt": "2026-10-02T09:00:00.000Z",
+  "readingTimeMin": 11,
+  "coverImage": "/images/blog/guide-cursor-guide.svg",
+  "coverAlt": "Cursor cover showing Tab, Chat, Composer and Rules feeding one codebase context",
+  "keywords": [
+    "Cursor tutorial",
+    "Cursor Composer",
+    "Cursor rules",
+    "AI code editor",
+    "Cursor vs Copilot"
+  ],
+  "highlights": [
+    "Cursor has four distinct surfaces, and using the right one is most of the skill: Tab for flow, Cmd+K for a scoped edit, Chat for questions and Composer for multi-file work.",
+    "Project rules in .cursor/rules/*.mdc are injected into context, so short, testable rules outperform a 500-line style manifesto.",
+    "Composer is an agent, not a text generator: give it file scope, acceptance criteria and a test command, then read the diff before accepting.",
+    "@-mentions decide answer quality more than the model picker does: @file, @folder, @git, @docs and @web each change what the model can see.",
+    "Checkpoints make experiments cheap: restore the pre-run state instead of manually undoing a sprawling multi-file change."
+  ],
+  "bodyParagraphs": [
+    "Cursor is an AI-native code editor built on the VS Code foundation by Anysphere. It keeps the extensions, keybindings and settings you already know, then layers several AI surfaces on top: predictive Tab completion, inline edits, a chat panel and an agent called Composer that can edit many files and run commands. Most people use only one or two of these and conclude the tool is overhyped; the value comes from matching the surface to the task.",
+    "This guide is organized around that match. You will see what each surface is actually good at, how to configure rules and context so the model stops guessing, and how to run a realistic multi-file change without losing control of the diff. It is written for working developers, not for demo videos."
+  ],
+  "sections": [
+    {
+      "id": "four-surfaces",
+      "heading": "Four Surfaces, One Context",
+      "paragraphs": [
+        "Tab is next-edit prediction, not just autocomplete. It suggests multi-line changes and often anticipates the edit you are about to make elsewhere in the file, such as renaming a variable consistently or updating a type after a change. It is fastest when you are in flow and already know the shape of the code; it is dangerous when you are skimming and accept suggestions by reflex.",
+        "Inline edit (Cmd+K or Ctrl+K) is a one-shot transformation of a selection: rewrite this function, add error handling, convert to async. Chat (Cmd+L) is for questions and exploration: explain this module, why is this test flaky, what calls this helper. Composer (Cmd+I) is the agent: it plans, edits multiple files, runs terminal commands and can iterate on failures.",
+        "All four share the same underlying context: your open files, the codebase index and whatever you @-mention. That is why context hygiene matters more than which model you pick. A great model with the wrong three files in context will confidently answer about the wrong code."
+      ]
+    },
+    {
+      "id": "setup",
+      "heading": "Set Up Cursor Without Importing Chaos",
+      "paragraphs": [
+        "Install from cursor.com and sign in. On first launch Cursor offers to import your VS Code settings, extensions and keybindings; do it, because a familiar editor removes most of the learning curve. Then open a project folder and let the codebase index finish before you judge any AI feature: answers about symbols it has not indexed will be shallow.",
+        "Two settings deserve attention early. Add build output, vendored dependencies, large data files and secrets to `.cursorignore` so they are neither indexed nor pulled into context. And decide your privacy posture deliberately: check the current privacy mode and data retention options for your plan, especially before pointing the editor at client code or anything regulated.",
+        "Finally, install only the extensions you actually use. Cursor inherits VS Code's extension ecosystem, which is a blessing and a source of conflicts: two AI completion providers fighting over the same keystroke is a common cause of lag."
+      ],
+      "bullets": [
+        "Set a default model you can afford to use all day, and switch up only for hard reasoning.",
+        "Exclude `.env`, build directories and generated code in `.cursorignore`.",
+        "Learn three shortcuts first: Tab to accept, Cmd+K to edit, Cmd+I to compose.",
+        "Keep a clean git status so any AI change is visible in the diff."
+      ]
+    },
+    {
+      "id": "daily-loop",
+      "heading": "The Daily Loop: Tab, Chat, Composer",
+      "paragraphs": [
+        "A productive pattern is: understand with Chat, decide with Chat or your own reading, implement with Composer for anything spanning more than one file, and polish with Tab and inline edit. The loop is deliberately boring. You want the AI to remove keystrokes and exploration time, not to take over judgment.",
+        "For Composer, write the request like a small ticket. State the goal, the files in scope, the constraints (no new dependencies, keep the public API), the acceptance criteria and the command that proves it. Then review the proposed diff file by file. If a change is out of scope, reject it before running tests; a clean diff is easier to judge than a green test run hiding unrelated edits.",
+        "Chat is underrated for the \"why\" questions that normally cost twenty minutes of grep. Ask it to trace a call path, summarize a module's responsibilities, or list every place a config value is read, and @-mention the relevant folder. Treat the answer as a map, then verify the map by opening one or two files yourself."
+      ],
+      "diagram": {
+        "title": "Choosing the right Cursor surface",
+        "caption": "Escalate from Tab to Chat to Composer as the task grows. Most wasted AI runs are small tasks sent to the agent, or large tasks sent to inline edit.",
+        "nodes": [
+          { "id": "task", "label": "New task", "kind": "start" },
+          { "id": "size", "label": "How big is the change?", "kind": "decision" },
+          { "id": "tab", "label": "Tab / inline edit", "detail": "one file, known shape", "kind": "step" },
+          { "id": "chat", "label": "Chat with @-context", "detail": "understand before changing", "kind": "step" },
+          { "id": "composer", "label": "Composer agent run", "detail": "multi-file, tests, iteration", "kind": "step" },
+          { "id": "review", "label": "Review diff and tests", "kind": "decision" },
+          { "id": "done", "label": "Commit", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "task", "to": "size" },
+          { "from": "size", "to": "tab", "label": "one file" },
+          { "from": "size", "to": "chat", "label": "unfamiliar code" },
+          { "from": "size", "to": "composer", "label": "multi-file" },
+          { "from": "chat", "to": "composer", "label": "plan is clear" },
+          { "from": "tab", "to": "review" },
+          { "from": "composer", "to": "review" },
+          { "from": "review", "to": "composer", "label": "tests fail" },
+          { "from": "review", "to": "done", "label": "clean" }
+        ]
+      }
+    },
+    {
+      "id": "rules",
+      "heading": "Rules That Actually Change Behavior",
+      "paragraphs": [
+        "Cursor rules are instructions injected into the model's context. Project rules live in `.cursor/rules/` as `.mdc` files with frontmatter controlling when they apply: always, when matching globs, or when the model decides based on a description. There are also user-level rules that follow you across projects and team rules for shared repositories.",
+        "The failure mode is a rules file that reads like a style guide. Rules compete for context and attention, so each one should be short, testable and tied to a decision the model would otherwise get wrong. \"All API handlers return the shared ApiError type from src/lib/errors.ts\" is a rule. \"Be helpful and write quality code\" is noise.",
+        "A practical split: one always-on rule for stack and commands, one rule per directory for local conventions, and a handful of task rules (testing, migrations, security review) invoked by description. Review them like code, because they are code that shapes every future edit.",
+        "The example below shows the shape of a project rule with globs, so it only loads when you edit files under `src/api/`."
+      ],
+      "code": {
+        "language": "markdown",
+        "filename": ".cursor/rules/api-conventions.mdc",
+        "snippet": "---\ndescription: API route conventions\nglobs: src/api/**/*.ts\nalwaysApply: false\n---\n- Validate input with the zod schemas in src/api/schemas.ts.\n- Return ApiError from src/lib/errors.ts, never raw strings.\n- Every handler gets a test in tests/api/ using supertest.\n- Do not add dependencies; use the existing fetch wrapper."
+      }
+    },
+    {
+      "id": "walkthrough",
+      "heading": "Walkthrough: Refactoring Auth Middleware",
+      "paragraphs": [
+        "Imagine an Express-style app where three route files each re-implement token verification. The goal is one shared middleware with identical behavior and tests. Start with Chat: \"@src/ read the three auth implementations and list every behavioral difference.\" The answer becomes your acceptance list, including edge cases you would otherwise miss, like one route accepting an expired token for refresh.",
+        "Then switch to Composer with a scoped brief: create `src/middleware/require-auth.ts`, make the three routes use it, preserve the exact status codes and error messages, add tests covering valid, expired and missing tokens, and run `npm test`. Mention the files explicitly and exclude unrelated directories.",
+        "Composer will usually produce a reasonable first patch and then stumble on one failing test. Read the failure with it rather than accepting a \"fixed\" claim. When the diff is clean, use the checkpoint feature to compare against the pre-run state, run the tests yourself, and commit in small pieces so the refactor and the test additions are separate commits."
+      ],
+      "callout": "If Composer starts editing files outside the brief, stop the run, tighten the file scope, and start again from a checkpoint. Steering a confused agent is slower than restarting a scoped one."
+    },
+    {
+      "id": "context-and-models",
+      "heading": "Context, Models and Checkpoints",
+      "paragraphs": [
+        "The model picker gets more attention than it deserves. In practice, the @-mentions and the rules do more to determine output quality than switching between frontier models. Use @file for exact code, @folder for a module, @git for recent changes, @docs for indexed third-party documentation and @web for anything external that is not in the index.",
+        "Long chats drift. Start a new one when the topic changes, and summarize the state you need (\"we decided X, the remaining task is Y\") rather than dragging a hundred messages of history along. Composer checkpoints help here too: each run is a restore point, so the cost of an experiment is low.",
+        "If your plan includes background agents, they work in remote environments and typically open pull requests rather than editing your local checkout. That is a good fit for delegated chores like dependency bumps and test backfills, and a bad fit for anything where the environment setup is undocumented."
+      ]
+    },
+    {
+      "id": "pricing-and-limits",
+      "heading": "Pricing, Limits and Who Should Skip It",
+      "paragraphs": [
+        "Cursor is commercial software with a free Hobby tier and paid individual, team and enterprise plans. Usage of premium models is metered, so heavy agent users hit limits faster than people who mostly use Tab. Plans and included requests change frequently; check the official pricing page before standardizing a team on one tier.",
+        "Skip Cursor if you need a fully scriptable agent for CI, if your organization cannot approve a hosted AI editor at all, or if you never review AI output. It is an editor first: people who want a headless agent should look at Claude Code, Codex CLI or Gemini CLI instead."
+      ],
+      "table": {
+        "headers": ["Tool", "Best for", "Watch out for"],
+        "rows": [
+          ["Cursor", "Fast in-editor edits and multi-file agent work", "Metered premium models, extension conflicts"],
+          ["Windsurf", "Cascade agent flows in a similar editor", "Credit-based usage"],
+          ["GitHub Copilot", "Inline completion and PR-level workflows", "Less autonomous locally"],
+          ["Claude Code", "Terminal and CI automation", "No visual editor; text-first review"]
+        ]
+      }
+    },
+    {
+      "id": "mistakes",
+      "heading": "Mistakes That Make Cursor Feel Dumb",
+      "paragraphs": [
+        "The tool is usually not the problem. The three most common complaints map to three fixable habits. \"It suggests the wrong thing\" is often a stale index or a missing `.cursorignore`. \"It does not understand my project\" is usually no rules file and no @-mentions. \"It broke my code\" is usually an accepted agent diff without a test run.",
+        "Build the habit of accepting AI edits the way you accept a pull request from a stranger: read the diff, check the edge cases, run the tests. The speed gain survives; the trust becomes earned rather than assumed."
+      ],
+      "bullets": [
+        "Accepting Tab suggestions while skimming → subtle, hard-to-find regressions.",
+        "A giant rules file → important rules get diluted.",
+        "Asking Composer to \"fix the app\" → an unreviewable diff.",
+        "No test command in the brief → the agent's self-assessment is the only check.",
+        "Running the agent on a dirty branch → impossible to separate your changes from its changes."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is Cursor free?",
+      "answer": "There is a free Hobby tier with limited usage, plus paid individual, team and enterprise plans. Premium model requests are metered, so check the official pricing page for current limits."
+    },
+    {
+      "question": "What is the difference between Cursor Chat and Composer?",
+      "answer": "Chat answers questions and explains code; Composer is an agent that plans, edits multiple files, runs commands and iterates. Use Chat to understand, Composer to implement."
+    },
+    {
+      "question": "Do Cursor rules actually work?",
+      "answer": "Yes, if they are short and testable. Rules are injected into context, so a 500-line style guide dilutes attention while ten specific rules change behavior."
+    },
+    {
+      "question": "Can Cursor run in the terminal or CI?",
+      "answer": "Cursor itself is an editor. For headless, scriptable agent runs, use a terminal agent such as Claude Code, Codex CLI or Gemini CLI."
+    },
+    {
+      "question": "Which model should I pick in Cursor?",
+      "answer": "Start with a strong default for planning and a cheaper model for mechanical edits. Context and rules usually matter more than the difference between frontier models."
+    }
+  ],
+  "references": [
+    { "title": "Cursor documentation", "url": "https://docs.cursor.com", "publisher": "Anysphere" },
+    { "title": "Cursor product site", "url": "https://cursor.com", "publisher": "Anysphere" },
+    { "title": "Cursor pricing", "url": "https://cursor.com/pricing", "publisher": "Anysphere" },
+    { "title": "Visual Studio Code documentation", "url": "https://code.visualstudio.com/docs", "publisher": "Microsoft" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

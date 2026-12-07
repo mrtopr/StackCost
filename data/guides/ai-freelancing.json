@@ -1,0 +1,195 @@
+{
+  "id": "guide-ai-freelancing",
+  "slug": "ai-freelancing",
+  "title": "AI Freelancing: Services You Can Sell This Month",
+  "excerpt": "A month-one plan for selling AI services: the offers clients actually buy, how to scope and price them, where to find buyers, and the delivery habits that earn a retainer.",
+  "category": "Tech Guide",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-07-03T09:00:00.000Z",
+  "updatedAt": "2026-07-03T09:00:00.000Z",
+  "readingTimeMin": 10,
+  "coverImage": "/images/blog/guide-ai-freelancing.svg",
+  "coverAlt": "AI freelancing cover: laptop, offer menu and client pipeline",
+  "keywords": [
+    "AI freelancing",
+    "AI services",
+    "freelance AI consultant",
+    "sell AI services",
+    "AI side hustle"
+  ],
+  "highlights": [
+    "The fastest-selling AI services are specific and boring: content repurposing, support triage and research briefs, not vague AI consulting.",
+    "A productized offer with fixed scope, fixed price and a 5-10 day delivery window converts better than hourly work.",
+    "Take a 30-50% deposit before starting and define revision limits in writing; most disputes are scope disputes.",
+    "One case study with a real before/after number beats ten generic portfolio pieces.",
+    "Retainers come from maintenance: monitoring, evaluation and small iterations are the recurring revenue in AI work."
+  ],
+  "bodyParagraphs": [
+    "AI freelancing is less about knowing the newest model than about selling a result someone will pay for. The market is not short of people who can prompt; it is short of people who can scope a problem, ship a reliable workflow and support it after launch.",
+    "This guide is a month-one plan. It covers which services sell, how to package and price them, how to get proof before you have clients, and the delivery habits that keep you out of revision hell. It assumes you can use a few tools well, not that you are an ML engineer."
+  ],
+  "sections": [
+    {
+      "id": "what-sells",
+      "heading": "The Services That Actually Sell",
+      "paragraphs": [
+        "Buyers do not want AI. They want a cheaper way to do something they already pay for. The offers that sell fastest are narrow and measurable: turning a podcast into a month of clips and captions, drafting product descriptions from a catalog, triaging support tickets, cleaning and enriching lead lists, building an internal document Q&A, or automating an invoice workflow.",
+        "The offers that sell slowest are vague and aspirational: AI strategy, AI transformation, prompt consulting. If you cannot describe the deliverable in one sentence with a number in it, such as thirty clips with captions per month, you have a topic rather than an offer.",
+        "Pick two offers, not ten. You can always expand after you have delivered the first one twice and know where it breaks."
+      ],
+      "bullets": [
+        "Content repurposing for podcasters and coaches: clips, captions, show notes, newsletter drafts.",
+        "Support triage for small SaaS: classify tickets, draft replies, route edge cases to humans.",
+        "Document Q&A for professional firms: searchable answers over contracts, policies or handbooks.",
+        "Lead enrichment for sales teams: clean CRM data, research each account, draft personalized openers.",
+        "Back-office extraction for operations: invoices, purchase orders, shipping docs into structured rows."
+      ]
+    },
+    {
+      "id": "pick-a-niche",
+      "heading": "Pick a Niche You Can Reach",
+      "paragraphs": [
+        "Niche by industry or by workflow, not by technology. The best niche is where you already know the language, the pain or the people. A former teacher selling lesson-material workflows beats a generalist with better prompts.",
+        "Define three things before you pick: who signs the check, what budget exists, and how urgent the pain is. Small businesses decide fast but pay less; mid-market pays more but wants a pilot and procurement. Both are fine, but they need different offers."
+      ],
+      "bullets": [
+        "Who has this pain every week?",
+        "Who holds the budget, and what is it currently spent on?",
+        "Can I reach fifty of them this week with a credible message?",
+        "Will they buy in under thirty days?",
+        "Do I have an edge: domain knowledge, a network, or a portfolio piece?"
+      ]
+    },
+    {
+      "id": "package-and-price",
+      "heading": "Package the Offer: Scope, Price and Revisions",
+      "paragraphs": [
+        "Productize. A fixed deliverable, a fixed price and a fixed timeline are easier to buy than an hourly rate, and they force you to scope before you start. Write down what is included and, more importantly, what is not: number of revisions, meeting hours, tool costs and how fast you need access.",
+        "Price on value plus risk, not hours. Anchor with a range, quote a single number, and always take a deposit. Two revision rounds are standard; anything after that is hourly. If a project needs ongoing support, say so up front so the retainer is part of the deal rather than a rescue."
+      ],
+      "table": {
+        "headers": ["Offer", "Typical price", "Delivery", "Ongoing"],
+        "rows": [
+          ["Content repurposing pack (10-20 clips + captions)", "$400-1,200", "5 days", "$500-2,000/mo"],
+          ["Support triage automation (one channel)", "$1,500-4,000", "2-3 weeks", "$300-800/mo"],
+          ["Private document Q&A assistant", "$2,000-6,000", "2-4 weeks", "$500+/mo hosting and support"],
+          ["Research brief or competitor teardown", "$300-800", "3-5 days", "Retainer possible"],
+          ["Lead enrichment + outreach drafts", "$800-2,500", "1-2 weeks", "$500-1,500/mo"]
+        ]
+      }
+    },
+    {
+      "id": "proof",
+      "heading": "Build Proof Before You Have Clients",
+      "paragraphs": [
+        "Nobody hires an unknown for a three-thousand-dollar project. Manufacture proof: two or three spec projects on real public data, a one-page case study with before/after numbers, a short screen recording of the workflow, and a clear offer page. Then send the case study to the kind of business it was made for.",
+        "Write case studies in problem, approach, result format. Use honest numbers: hours saved, turnaround time, error rate reduced, pieces shipped. If you do not have a client result yet, label it as a self-directed project and show the working system instead."
+      ],
+      "bullets": [
+        "One demo video under three minutes is worth more than a long description.",
+        "Publish the prompt or workflow outline you can share; it signals competence.",
+        "Ask early clients for a testimonial and a metric while the project is fresh.",
+        "Keep a simple portfolio page with the offer, price range and a booking link."
+      ]
+    },
+    {
+      "id": "pipeline",
+      "heading": "The Client Pipeline: From Lead to Retainer",
+      "paragraphs": [
+        "Sales is a pipeline you run weekly, not a mood. Target ten to twenty conversations per week through one channel you can actually sustain: warm network, Upwork and Fiverr, local businesses, or content. On the discovery call spend twenty minutes asking about the process and the cost of the problem, and do not pitch tools.",
+        "The diagram below is the path most service engagements follow. The two places deals die are the deposit (enthusiasm without budget) and the review loop (undefined acceptance). Fix both with a written scope."
+      ],
+      "diagram": {
+        "title": "From first conversation to retainer",
+        "caption": "A healthy pipeline has a deposit gate before the build and a review gate before delivery. The retainer is a deliberate offer, not an afterthought.",
+        "nodes": [
+          { "id": "lead", "label": "Lead or referral", "kind": "start" },
+          { "id": "discovery", "label": "Discovery call", "detail": "process · cost · urgency", "kind": "step" },
+          { "id": "proposal", "label": "Written proposal", "detail": "scope · price · timeline", "kind": "step" },
+          { "id": "deposit", "label": "Signed and paid?", "kind": "decision" },
+          { "id": "build", "label": "Build and check in weekly", "kind": "step" },
+          { "id": "review", "label": "Review against acceptance criteria", "kind": "decision" },
+          { "id": "deliver", "label": "Deliver and hand over", "kind": "end" },
+          { "id": "retainer", "label": "Offer monthly support", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "lead", "to": "discovery" },
+          { "from": "discovery", "to": "proposal" },
+          { "from": "proposal", "to": "deposit" },
+          { "from": "deposit", "to": "build", "label": "yes" },
+          { "from": "deposit", "to": "lead", "label": "no, follow up later" },
+          { "from": "build", "to": "review" },
+          { "from": "review", "to": "build", "label": "fixes" },
+          { "from": "review", "to": "deliver", "label": "accepted" },
+          { "from": "deliver", "to": "retainer", "label": "client wants ongoing" }
+        ]
+      }
+    },
+    {
+      "id": "delivery",
+      "heading": "Delivery That Protects You",
+      "paragraphs": [
+        "Start with a kickoff document: scope, timeline, access checklist, one point of contact, and what you need from the client by when. Send a weekly update even when nothing is blocked. Deliver in a staging environment before the final handoff, and keep a version history so nothing is lost in a revision round.",
+        "AI work needs a few extras. Compare before and after on a small evaluation set, keep a human review step for anything customer-facing, handle errors visibly instead of hiding them, and hand over documentation plus a recorded walkthrough. Never hand over a black box the client cannot operate after you leave.",
+        "Protect yourself commercially: deposit before work, late-access clause, revision limit, IP transfer on final payment, and no client PII in third-party tools without an agreement."
+      ]
+    },
+    {
+      "id": "grow",
+      "heading": "From One-Off to Retainer",
+      "paragraphs": [
+        "The job is not done at delivery. Ask for a testimonial, a referral and a small ongoing scope. AI systems drift: models change, data changes, prompts break. Maintenance is honest value, not a trick, as long as you define what is covered.",
+        "Raise prices after three similar projects. Track hours per project to see your effective rate, and fire clients who consume most of your support time for a fraction of the revenue. A solo business improves by subtraction as much as by addition."
+      ]
+    },
+    {
+      "id": "mistakes",
+      "heading": "Mistakes and Red Flags",
+      "paragraphs": [
+        "The classic mistakes are taking a project you cannot deliver, underpricing the first offer, skipping the deposit, and accepting unlimited revisions. All four are fixable with a written scope and a spine.",
+        "Client red flags deserve equal attention: they want spam, scraping that violates terms of service, or guaranteed model accuracy; they refuse to define success; they want to pay on completion only; they treat the AI as magic and you as a button. Decline early and politely."
+      ],
+      "bullets": [
+        "No written scope or acceptance criteria.",
+        "A promise of 100% accuracy or guaranteed search rankings.",
+        "Requests to generate fake reviews, impersonate a person or scrape a paid product.",
+        "Payment on delivery only, with no deposit and no milestone.",
+        "Endless revision loops because nobody defined done."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Do I need to disclose that I use AI?",
+      "answer": "Disclose how you work when it affects the client: the tools used, where their data goes, and what human review happens. Contracts and client policies may require it, and hiding an automated workflow creates a trust problem later. You do not need to apologize for using tools; you do need to be accurate about quality and process."
+    },
+    {
+      "question": "How much can a beginner charge?",
+      "answer": "For a first paid project, $300-800 for a small, well-scoped deliverable is realistic, or $1,500-3,000 for a full automation if you already have a portfolio. Raise prices after two or three successful projects with measurable results, not after a confidence spike."
+    },
+    {
+      "question": "What if the client wants a guarantee that the AI is 100% accurate?",
+      "answer": "Decline the guarantee and redefine the target: accuracy on a defined test set, a human review step, and an agreed error-handling process. Anybody promising perfect accuracy for generative work is either lying or about to absorb expensive cleanup."
+    },
+    {
+      "question": "Upwork, Fiverr, or direct outreach?",
+      "answer": "Use marketplaces for demand and early proof, and direct outreach for margin and control. Many freelancers run both: marketplaces fill the calendar while referrals and content build a pipeline that does not depend on a platform's ranking."
+    },
+    {
+      "question": "How long until I get my first client?",
+      "answer": "With consistent outreach and a credible sample, two to six weeks is typical. Faster if you have a warm network or a niche where you already have credibility, slower if you are starting from zero with no proof and no conversations."
+    }
+  ],
+  "references": [
+    { "title": "Upwork", "url": "https://www.upwork.com/", "publisher": "Upwork" },
+    { "title": "Fiverr", "url": "https://www.fiverr.com/", "publisher": "Fiverr" },
+    { "title": "Stripe Documentation", "url": "https://docs.stripe.com/", "publisher": "Stripe" },
+    { "title": "U.S. Small Business Administration", "url": "https://www.sba.gov/", "publisher": "SBA" }
+  ],
+  "relatedLinks": [
+    { "label": "Selling AI Services on Fiverr and Upwork", "href": "/blog" },
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More Business Guides", "href": "/blog" }
+  ]
+}

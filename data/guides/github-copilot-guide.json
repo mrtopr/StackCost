@@ -1,0 +1,191 @@
+{
+  "id": "guide-github-copilot-guide",
+  "slug": "github-copilot-guide",
+  "title": "How to Use GitHub Copilot Beyond Autocomplete",
+  "excerpt": "Copilot is more than gray text: chat modes, agent edits, repository instructions, PR review and a coding agent that turns issues into pull requests. Here is how to use each surface well.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-10-04T09:00:00.000Z",
+  "updatedAt": "2026-10-04T09:00:00.000Z",
+  "readingTimeMin": 11,
+  "coverImage": "/images/blog/guide-github-copilot-guide.svg",
+  "coverAlt": "GitHub Copilot cover spanning completion, chat, agent edits, code review and the coding agent",
+  "keywords": [
+    "GitHub Copilot tutorial",
+    "Copilot coding agent",
+    "Copilot chat modes",
+    "copilot-instructions.md",
+    "Copilot code review"
+  ],
+  "highlights": [
+    "Copilot now spans five surfaces: inline completion, chat, agent edits in the IDE, PR review and a cloud coding agent that works from GitHub issues.",
+    "Chat modes are the key distinction: Ask explains, Edit changes selected context, Agent runs tools and iterates on its own.",
+    "A repository-level copilot-instructions.md with build commands and conventions improves every teammate's results at once.",
+    "The coding agent works best on well-scoped issues with acceptance criteria and a documented test command; vague issues produce vague PRs.",
+    "Treat every Copilot PR as you would a junior developer's: read the diff, run the tests and check for scope creep before merging."
+  ],
+  "bodyParagraphs": [
+    "GitHub Copilot is the AI assistant that most developers met first as autocomplete, and that is still its most-used surface: gray text appearing as you type. But the product has grown into a family of surfaces, including chat in the editor, agentic edits that touch multiple files, automated review on pull requests and a cloud coding agent that takes a GitHub issue and opens a PR. Using only the autocomplete is like using a smartphone only for calls.",
+    "This guide is about the rest of it. We will cover which surface fits which task, how to configure repository instructions so Copilot stops suggesting the wrong patterns, how to delegate an issue to the coding agent without drowning in review, and where the limits and the risks actually are."
+  ],
+  "sections": [
+    {
+      "id": "surface-area",
+      "heading": "The Full Surface Area",
+      "paragraphs": [
+        "Inline completion is the fastest surface and the least supervised: it predicts the next chunk of code in your editor. It shines on boilerplate, tests and repetitive patterns, and it fails quietly when your intent is unusual. The habit to build is accepting small suggestions and reading every multi-line one.",
+        "Chat sits beside it. In VS Code you get a sidebar chat, an inline chat over a selection, and participants that can see your workspace, the terminal or GitHub. Chat modes decide how much autonomy you grant: Ask mode explains and answers, Edit mode modifies the files you include, and Agent mode can search, run commands and iterate toward a goal.",
+        "Above the IDE, the coding agent is a different product: you assign an issue to Copilot on GitHub, it works in an isolated environment, and it opens a pull request for review. Copilot code review is the mirror image, commenting on PRs written by humans. And a Copilot CLI brings the same assistant into the terminal for shell work and scripting."
+      ]
+    },
+    {
+      "id": "setup",
+      "heading": "Setup and Model Choice",
+      "paragraphs": [
+        "In VS Code, install the Copilot extensions, sign in with your GitHub account and confirm the status indicator shows you are active. Sign-in also decides what you can use: the free tier has monthly limits, while individual and business plans unlock more chat requests and premium models. The model picker changes which model answers each surface, and premium requests are metered, so check the usage indicator rather than discovering it at the end of the month.",
+        "The setup that pays off most is repository-level: create `.github/copilot-instructions.md` with the things a new contributor must know. Build and test commands, the package manager, architectural boundaries, error-handling conventions, and patterns to avoid. Copilot reads it automatically for chat and edits in that repository, which means one careful file improves every teammate's output.",
+        "If the organization has policy requirements, settle those before writing code: which repositories may use Copilot, whether code is excluded from training, and which models are approved. That is a settings decision, not a prompting decision."
+      ],
+      "bullets": [
+        "Verify the status icon before blaming the tool for bad suggestions.",
+        "Turn on the repo instructions file early; it compounds across the team.",
+        "Pick a strong model for planning and review, a cheaper one for routine edits.",
+        "Keep a clean git status so agent edits are visible in the diff."
+      ]
+    },
+    {
+      "id": "local-workflow",
+      "heading": "The Local Loop: Ask, Edit, Agent",
+      "paragraphs": [
+        "A useful rhythm is: Ask to understand, Edit to implement a known change, Agent when the task needs exploration or multiple steps. The distinction is not cosmetic. Agent mode can run terminal commands and read many files, which is powerful and slower; Edit mode is constrained to the context you attach and is often the better choice for a surgical change.",
+        "Attach context deliberately with #-mentions: #file for an exact file, #selection for the highlighted code, #terminalLastCommand when debugging a failure, and the workspace participant when the question spans the project. A chat with the right three files beats a chat with the whole repository attached.",
+        "When the agent runs commands, treat approval prompts as a real gate. Approving a test run is cheap; approving a dependency install or a destructive script is not. Keep the terminal in a workspace without production credentials."
+      ],
+      "diagram": {
+        "title": "Choosing a Copilot surface",
+        "caption": "Start with the smallest surface that can finish the task. Escalate only when it cannot.",
+        "nodes": [
+          { "id": "task", "label": "Task", "kind": "start" },
+          { "id": "kind", "label": "What do you need?", "kind": "decision" },
+          { "id": "complete", "label": "Inline completion", "detail": "boilerplate, tests, repetition", "kind": "step" },
+          { "id": "ask", "label": "Ask mode", "detail": "explain, trace, plan", "kind": "step" },
+          { "id": "edit", "label": "Edit mode", "detail": "scoped patch on attached files", "kind": "step" },
+          { "id": "agent", "label": "Agent mode", "detail": "search, run, iterate", "kind": "step" },
+          { "id": "review", "label": "Review diff and tests", "kind": "decision" },
+          { "id": "pr", "label": "Commit and open PR", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "task", "to": "kind" },
+          { "from": "kind", "to": "complete", "label": "small pattern" },
+          { "from": "kind", "to": "ask", "label": "unclear" },
+          { "from": "kind", "to": "edit", "label": "known change" },
+          { "from": "kind", "to": "agent", "label": "multi-step" },
+          { "from": "ask", "to": "edit", "label": "plan is clear" },
+          { "from": "complete", "to": "review" },
+          { "from": "edit", "to": "review" },
+          { "from": "agent", "to": "review" },
+          { "from": "review", "to": "agent", "label": "fix failures" },
+          { "from": "review", "to": "pr", "label": "green" }
+        ]
+      }
+    },
+    {
+      "id": "prompting",
+      "heading": "Prompting: Slash Commands, Context and Instructions",
+      "paragraphs": [
+        "Slash commands are the fast path to common requests: /explain for a walkthrough of a selection, /fix for a diagnosed error, /tests for a test scaffold and /doc for comments. They are not magic; they are prompt templates. Adding one concrete sentence, such as \"write Vitest tests for the 400 and 429 cases\", turns a generic scaffold into something you can keep.",
+        "Instructions files are the durable layer. Beyond the repository-wide file, you can add targeted instruction files with an `applyTo` glob so that, for example, React conventions only load for `src/components/**`. Prompt files let you save a repeatable request, like a release checklist or a security review, and invoke it later.",
+        "The pattern across all of them: put stable facts in files, put task-specific intent in the prompt, and never rely on the model to remember a constraint you mentioned three days ago."
+      ],
+      "code": {
+        "language": "markdown",
+        "filename": ".github/copilot-instructions.md",
+        "snippet": "# Project instructions\n\n- Package manager: pnpm. Never run npm install.\n- Tests: `pnpm test` (Vitest). Single file: `pnpm test path/to/file.test.ts`.\n- API handlers live in `src/api`; return `ApiError` from `src/lib/errors.ts`.\n- Do not edit generated files under `src/gen/`.\n- Prefer the existing fetch wrapper in `src/lib/http.ts` over raw fetch."
+      }
+    },
+    {
+      "id": "walkthrough",
+      "heading": "Walkthrough: Fixing a Flaky Test",
+      "paragraphs": [
+        "Suppose `tests/checkout.test.ts` fails about one run in five. Open the file, select the failing test and start with Ask: \"#file explain why this test could be flaky, list the shared state and timing assumptions.\" Copilot will often point at a shared database fixture or a real timer, which gives you a hypothesis to verify rather than a guess.",
+        "Then switch to Edit with the test file and the fixture attached: \"make the fixture unique per test, replace the sleep with fake timers, keep the assertions unchanged.\" Review the patch, run the suite repeatedly to check the flakiness is actually gone, and only then move to the implementation if the test exposed a real bug.",
+        "If the cause spans several files, Agent mode earns its keep: \"trace where the checkout fixture is created, make it per-test, and run the checkout suite five times.\" Watch the commands it proposes and read the final diff. The failure mode to avoid is accepting a change that makes the test pass by weakening the assertion."
+      ],
+      "callout": "A flaky test fix that deletes the timing assertion is not a fix. Diff the assertions before and after, not just the test result."
+    },
+    {
+      "id": "coding-agent",
+      "heading": "Delegating to the Coding Agent",
+      "paragraphs": [
+        "The coding agent is asynchronous: you assign an issue, it works in a GitHub Actions-powered environment and returns a pull request. That workflow rewards issue-writing discipline. A good issue states the desired behavior, the acceptance criteria, the files or areas involved and the command that proves success. Links to failing logs and a reproduction step help more than adjectives.",
+        "You remain the reviewer. The agent cannot see your unstated context, and it will happily implement the literal request even when the request is wrong. Read the PR description, the diff and the test results; request changes with the same specificity you would give a colleague.",
+        "It is a strong fit for well-bounded chores: dependency bumps, test backfills, documentation fixes, small bugs with a reproduction. It is a poor fit for ambiguous product decisions, security-sensitive changes without a clear spec, or anything that needs a conversation before code."
+      ]
+    },
+    {
+      "id": "pricing-and-limits",
+      "heading": "Pricing, Limits and Who Should Skip It",
+      "paragraphs": [
+        "Copilot has a free tier with monthly completion and chat limits, individual paid tiers, and per-seat business and enterprise plans with policy controls. Premium models consume premium requests, so the practical question is not \"is Copilot paid\" but \"which model does this task need\". Check the official plan comparison for current limits.",
+        "Skip Copilot if your organization prohibits hosted AI coding tools, if you need a fully scriptable agent for CI without a GitHub dependency, or if you expect it to be autonomous without review. It is strongest when the work already lives in GitHub: issues, pull requests, Actions and review."
+      ],
+      "table": {
+        "headers": ["Tool", "Best for", "Watch out for"],
+        "rows": [
+          ["GitHub Copilot", "Teams already on GitHub: IDE, PR review, issue-to-PR agent", "Premium request limits; review still required"],
+          ["Cursor", "Deep in-editor agent work with rules", "Editor-only, metered models"],
+          ["Claude Code", "Terminal and CI automation", "No visual editor"],
+          ["OpenAI Codex", "Cloud delegation plus local CLI", "Environment setup for cloud tasks"]
+        ]
+      }
+    },
+    {
+      "id": "mistakes",
+      "heading": "Mistakes and Review Discipline",
+      "paragraphs": [
+        "The classic mistake is accepting completions by keystroke. Copilot is optimized to be plausible, not correct, and a plausible diff with a subtle off-by-one is exactly what code review exists to catch. Slow down on anything that touches money, auth, concurrency or data deletion.",
+        "The second mistake is context starvation: asking about a module without attaching it, then concluding the tool is dumb. The third is trusting the coding agent's PR because it is green. Green tests can encode the wrong behavior, especially when the agent wrote both the code and the tests from a vague issue."
+      ],
+      "bullets": [
+        "No repository instructions → every suggestion follows generic defaults.",
+        "Attaching the whole repository instead of three relevant files → diluted answers.",
+        "Assigning an issue with no acceptance criteria → a confident PR that solves a different problem.",
+        "Auto-merging agent PRs → unreviewed scope creep.",
+        "Using premium models for boilerplate → wasted quota."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is GitHub Copilot free?",
+      "answer": "There is a free tier with monthly limits on completions and chat, plus paid individual, business and enterprise plans. Premium models consume premium requests, so check the official plan details."
+    },
+    {
+      "question": "What is the Copilot coding agent?",
+      "answer": "It is a cloud agent that takes an assigned GitHub issue, works in an isolated environment and opens a pull request for you to review. It is asynchronous, so clear issues and careful review matter."
+    },
+    {
+      "question": "What is the difference between Ask, Edit and Agent mode?",
+      "answer": "Ask explains and answers, Edit applies changes to the files you attach, and Agent can search the repo, run commands and iterate on its own toward a goal."
+    },
+    {
+      "question": "Does Copilot read my whole repository?",
+      "answer": "It uses the context you attach plus workspace search in chat. Repository-level instructions are read automatically, but attaching the right files still improves answers."
+    },
+    {
+      "question": "Can I use Copilot in the terminal?",
+      "answer": "Yes, GitHub provides a Copilot CLI for shell commands and scripting in addition to the IDE and github.com surfaces."
+    }
+  ],
+  "references": [
+    { "title": "GitHub Copilot documentation", "url": "https://docs.github.com/en/copilot", "publisher": "GitHub" },
+    { "title": "GitHub Copilot product page", "url": "https://github.com/features/copilot", "publisher": "GitHub" },
+    { "title": "Copilot in VS Code", "url": "https://code.visualstudio.com/docs/copilot/overview", "publisher": "Microsoft" },
+    { "title": "GitHub Copilot plans", "url": "https://github.com/features/copilot/plans", "publisher": "GitHub" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

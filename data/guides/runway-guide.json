@@ -1,0 +1,190 @@
+{
+  "id": "guide-runway-guide",
+  "slug": "runway-guide",
+  "title": "How to Use Runway: Gen-4 Video, Image and Effects",
+  "excerpt": "A practical Runway workflow for Gen-4 video, image generation and effects: organize a project, lock references, control the camera, edit with Aleph, and spend credits on shots that survive the cut.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-10-22T09:00:00.000Z",
+  "updatedAt": "2026-10-22T09:00:00.000Z",
+  "readingTimeMin": 11,
+  "coverImage": "/images/blog/guide-runway-guide.svg",
+  "coverAlt": "Runway guide cover showing a shot moving through references, generation, effects and final edit",
+  "keywords": [
+    "Runway tutorial",
+    "Runway Gen-4",
+    "AI video generation",
+    "image to video",
+    "Runway Aleph"
+  ],
+  "highlights": [
+    "Runway is a suite of models and apps, not one generator: pick the tool for the job instead of forcing every idea through text-to-video.",
+    "Gen-4 References are the consistency workhorse; lock a character, product or location reference before you generate a single shot.",
+    "Camera controls and Motion Brush are most useful on a good first frame: fix composition in the image, then animate it.",
+    "Aleph is for editing existing footage, not rescuing a fundamentally wrong shot; use it to change style, relight or remove details.",
+    "Budget credits per finished shot, not per generation: three viable takes with two rejects is a realistic planning ratio."
+  ],
+  "bodyParagraphs": [
+    "Runway is one of the few AI video products that behaves like a studio rather than a slot machine. You get video models such as Gen-4, image models, editing tools such as Aleph, performance capture with Act-Two, camera and motion controls, references, and a workspace for keeping assets together. The breadth is the advantage and the trap: there are enough buttons to spend an afternoon generating instead of finishing something.",
+    "This guide is a working method for short-form and commercial video: set up a project that stays organized, choose the right tool for each shot, lock consistency with references, use camera and motion controls deliberately, and know when to stop generating and start editing. Runway ships new models and renames things often, so treat version names as examples and check the model selector plus the official help center for what your account has today."
+  ],
+  "sections": [
+    {
+      "id": "mental-model",
+      "heading": "The Mental Model: A Studio of Specialized Tools",
+      "paragraphs": [
+        "It helps to stop thinking 'Runway makes videos' and start thinking 'Runway is a set of departments'. Text-to-video invents a shot from a description. Image-to-video animates a frame you control. The image model creates that frame, references keep a subject consistent, camera controls decide how the frame moves, and Aleph edits footage you already have. A real project uses four or five of these in sequence, not one of them repeatedly.",
+        "The practical consequence is that most quality comes from the handoffs. A mediocre prompt with a great first frame beats a great prompt with no frame. A great clip with the wrong aspect ratio is still wrong. Choose the tool that removes the most uncertainty for the shot you need, then move the shot forward."
+      ],
+      "callout": "When a shot is fighting you, change departments: generate a still first, then animate it, then edit the result. Repeating the same text prompt harder rarely helps."
+    },
+    {
+      "id": "setup",
+      "heading": "Setup: Workspace, Aspect Ratio and a Boring First Project",
+      "paragraphs": [
+        "Create a project, name it after the deliverable rather than the model, and decide the aspect ratio and duration before generating anything. Vertical 9:16 for social, 16:9 for film-style and web hero, 1:1 only when the placement demands it. Upload the brand assets you already have: logo, product packshots, character sheets, location stills. A reference you have to hunt for mid-project is a reference you will skip.",
+        "Start with a one-shot test before committing to a full sequence. Generate a single five-second clip at the target ratio, watch it at full size, and check the details that break at playback speed: faces, hands, text, edges. Then set a budget for the project in credits and decide how many finished seconds you are actually buying. Runway is cloud-rendered, so there is no GPU requirement, but credits are the real hardware constraint."
+      ],
+      "bullets": [
+        "One project per deliverable, with a short README-style note for the brief.",
+        "Decide ratio, resolution and duration up front.",
+        "Upload character, product and location references before the first generation.",
+        "Keep a takes folder and a keeps folder; delete obvious rejects.",
+        "Write down the model and settings for any shot you might need to reproduce."
+      ]
+    },
+    {
+      "id": "workflow",
+      "heading": "The Core Workflow: Still, Motion, Edit, Finish",
+      "paragraphs": [
+        "The workflow below wastes the fewest credits. You start with a still because composition is cheap to fix and expensive to animate. You generate motion in small batches because motion quality varies more than image quality. You judge at playback speed because a clip that looks fine frame-by-frame can feel wrong in motion. Then you edit the usable seconds instead of demanding a perfect generation.",
+        "Image-to-video is usually the highest-control path for anything with a specific subject. Use text-to-video for establishing shots, abstracts, transitions and ideas you have not fully visualized yet. Mixing the two is normal: a text-generated establishing shot, image-generated hero shots, and Aleph edits to bring them into one grade."
+      ],
+      "diagram": {
+        "title": "Runway shot pipeline",
+        "caption": "The loop is deliberately narrow: most rejects go back to the prompt or the frame, not to a new idea.",
+        "nodes": [
+          { "id": "brief", "label": "Write the shot brief", "detail": "purpose · duration · ratio", "kind": "start" },
+          { "id": "frame", "label": "Generate or choose a first frame", "detail": "composition · subject · light", "kind": "step" },
+          { "id": "refs", "label": "Attach references", "detail": "character · product · style", "kind": "step" },
+          { "id": "motion", "label": "Animate with camera or text", "detail": "one move · one action", "kind": "step" },
+          { "id": "review", "label": "Review at playback speed", "detail": "artifacts · blocking · continuity", "kind": "decision" },
+          { "id": "edit", "label": "Edit with Aleph", "detail": "relight · restyle · remove", "kind": "step" },
+          { "id": "finish", "label": "Upscale, assemble, sound", "detail": "cut · grade · mix", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "brief", "to": "frame" },
+          { "from": "frame", "to": "refs" },
+          { "from": "refs", "to": "motion" },
+          { "from": "motion", "to": "review" },
+          { "from": "review", "to": "edit", "label": "usable" },
+          { "from": "review", "to": "frame", "label": "bad composition" },
+          { "from": "review", "to": "motion", "label": "bad motion" },
+          { "from": "edit", "to": "finish" }
+        ]
+      }
+    },
+    {
+      "id": "camera-motion",
+      "heading": "Camera, Motion Brush and Keyframes",
+      "paragraphs": [
+        "Camera controls are a language, and one move per shot is a sentence. A push-in builds attention, a pull-back reveals context, a lateral track follows action, an orbit adds scale to an object, and a handheld feel adds urgency. Decide what the move is doing for the story before you add it. A shot with three simultaneous moves usually reads as noise.",
+        "Motion Brush tells the model which parts of the frame should move and which should stay still. Use it for water, smoke, hair, fabric, a turning head or a product rotating on a table; do not use it to fix a composition that should have been fixed in the still. Keyframes are for matching cuts: set a start frame and an end frame when the shot has to land on a specific composition, then let the model bridge the motion.",
+        "A useful test is to watch the clip with the sound off and ask what the camera is doing. If you cannot tell, the move is either too subtle to matter or too busy to read. Simplify before you regenerate."
+      ]
+    },
+    {
+      "id": "references",
+      "heading": "References and Consistency Across Shots",
+      "paragraphs": [
+        "Consistency is not one feature; it is a habit. Collect a minimal reference set for each recurring subject: a front-facing character image, a clean product packshot, a wide location still and one frame that defines the grade. Attach the same set to every shot in the scene, and describe the invariants in text as well: same red jacket, same silver watch, same overcast daylight. Reference plus description is stronger than either alone.",
+        "Keep lighting and lens character similar across a sequence. If one shot is warm golden hour and the next is cool fluorescent, the references will fight each other and the cut will feel like a mistake even when each clip is good. Generate the whole scene in one sitting if you can, while the reference set and your own taste are consistent."
+      ]
+    },
+    {
+      "id": "effects",
+      "heading": "Effects: Aleph, Act-Two and the Editing Layer",
+      "paragraphs": [
+        "Aleph is a video-editing model: you give it footage and an instruction, and it changes style, lighting, objects or details while trying to preserve the underlying motion and structure. It is excellent for matching the grade of a mixed sequence, relighting a shot, removing a distracting object or restyling a clip into a different look. It is not a fix for bad blocking or a bad performance; those are generation problems.",
+        "Act-Two brings performance to characters: drive a face or body with your own performance and apply it to a generated subject. That is powerful for dialogue scenes and reaction shots, and it is also where uncanny-valley problems concentrate, so review at full speed and cut around the weak frames. Use the editing layer to finish, not to perform surgery on a shot that should be regenerated."
+      ]
+    },
+    {
+      "id": "walkthrough",
+      "heading": "A 15-Second Product Spot Walkthrough",
+      "paragraphs": [
+        "Brief: a 15-second vertical spot for a ceramic mug. Three shots and a button. Shot one is a hero product still on a kitchen counter, animated with a slow push-in and steam from the mug. Shot two is a hand lifting the mug, generated as image-to-video from a still with the same product reference. Shot three is a close-up of the glaze with a subtle orbit. The button is the logo and the product name on a clean background, added in the editor.",
+        "I generate the stills first, approve the composition, then animate each with one camera move. Three takes per shot, keep the best two seconds, and reject anything where the handle warps or the steam looks like smoke. Aleph matches the grade across the three clips; the edit trims each to its best moment and cuts on the motion. Total: roughly nine generations plus two edits for 15 finished seconds, which is a realistic ratio to budget."
+      ],
+      "table": {
+        "headers": ["Stage", "Tool", "Output", "Quality check"],
+        "rows": [
+          ["Still", "Image model", "Hero frame with product reference", "Handle shape and label are correct"],
+          ["Motion", "Image-to-video", "3 takes of a slow push-in", "No warping, steam reads as steam"],
+          ["Performance", "Image-to-video", "Hand lift with same reference", "Fingers plausible at playback speed"],
+          ["Detail", "Image-to-video", "Glaze orbit", "Texture stays sharp, no melting"],
+          ["Finish", "Aleph + editor", "Matched grade and 15s cut", "Cut hides weak frames, audio sells the rest"]
+        ]
+      }
+    },
+    {
+      "id": "credits-limits",
+      "heading": "Credits, Limits and Who Should Skip Runway",
+      "paragraphs": [
+        "Runway is credit-based, and the plan tiers mostly change how many generations you can run, concurrency and access to the newest models. The exact numbers move constantly, so the durable advice is to measure your own cost per finished second: generate a test shot, count the credits, and multiply by your realistic take ratio. If a shot costs ten credits and you need six usable seconds, the budget is not ten credits.",
+        "Use Runway when you need range: a still, a clip, a style edit, a performance, all in one place with references that carry across. Use a simpler single-purpose tool when you need exactly one thing and want to spend less attention. Skip Runway for projects that require frame-accurate UI capture, legal text, perfect lip sync or reproducible deterministic output; those still belong to screen recording, motion graphics and traditional compositing."
+      ],
+      "table": {
+        "headers": ["Need", "Runway fit", "Better choice"],
+        "rows": [
+          ["Cinematic b-roll and stylized shots", "Strong", "Runway Gen-4"],
+          ["Product with exact label text", "Weak", "Photography or 3D render"],
+          ["Character performance and dialogue", "Good with review", "Runway Act-Two or live footage"],
+          ["Restyle or relight existing footage", "Strong", "Runway Aleph"],
+          ["UI demo with readable text", "Weak", "Screen capture"],
+          ["Fast social hook", "Strong", "Runway plus captions in an editor"]
+        ]
+      },
+      "bullets": [
+        "Do not animate a frame you would not hang on a wall.",
+        "Do not add camera moves to hide a weak composition.",
+        "Do not use Aleph to rescue a shot with bad motion.",
+        "Do not generate a whole sequence before watching the first shot at full size.",
+        "Do check the current terms for commercial use and uploaded references."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is Runway free?",
+      "answer": "Runway has a free tier with limited credits and paid plans that add credits, concurrency and model access. The numbers change often, so check the official pricing page for the current allowance before planning a project."
+    },
+    {
+      "question": "What is the difference between Gen-4 and Gen-4.5?",
+      "answer": "They are successive generations of Runway's video model, with newer versions generally improving motion, prompt adherence and realism. The exact lineup available to you depends on your plan and changes over time; check the model selector and the help center for current details."
+    },
+    {
+      "question": "What is Aleph in Runway?",
+      "answer": "Aleph is a video-to-video editing model. It takes existing footage plus an instruction and changes style, lighting, objects or details while preserving the underlying motion. It is best used to finish or match shots, not to fix bad blocking."
+    },
+    {
+      "question": "Can I use Runway without a powerful GPU?",
+      "answer": "Yes. Runway renders in the cloud, so a normal laptop and a stable browser are enough. The real constraint is credits and how many generations you need per finished shot."
+    },
+    {
+      "question": "Can I use Runway outputs commercially?",
+      "answer": "Commercial rights depend on your plan and the current terms, and they can differ by model or input. Read Runway's terms for your account and region before publishing client work."
+    }
+  ],
+  "references": [
+    { "title": "Runway", "url": "https://runwayml.com/", "publisher": "Runway" },
+    { "title": "Runway Help Center", "url": "https://help.runwayml.com/", "publisher": "Runway" },
+    { "title": "Runway API Documentation", "url": "https://docs.dev.runwayml.com/", "publisher": "Runway" },
+    { "title": "Runway Academy", "url": "https://academy.runwayml.com/", "publisher": "Runway" }
+  ],
+  "relatedLinks": [
+    { "label": "More AI Tool Guides", "href": "/blog" },
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" }
+  ]
+}

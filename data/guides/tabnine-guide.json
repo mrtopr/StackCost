@@ -1,0 +1,172 @@
+{
+  "id": "guide-tabnine-guide",
+  "slug": "tabnine-guide",
+  "title": "How to Use Tabnine for Privacy-First Code Completion",
+  "excerpt": "Set up Tabnine with privacy in mind: pick a deployment, tune completion, use chat and agent features, and verify what leaves your machine before trusting a vendor claim.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-09-09T09:00:00.000Z",
+  "updatedAt": "2026-09-09T09:00:00.000Z",
+  "readingTimeMin": 8,
+  "coverImage": "/images/blog/guide-tabnine-guide.svg",
+  "coverAlt": "Tabnine privacy-first cover: local editor, policy gate, self-hosted model",
+  "keywords": [
+    "Tabnine",
+    "Tabnine tutorial",
+    "privacy-first code completion",
+    "self-hosted AI coding assistant",
+    "Tabnine enterprise"
+  ],
+  "highlights": [
+    "Tabnine's differentiator is deployment choice: SaaS, VPC and fully self-hosted or air-gapped options for teams that cannot send code to a public model.",
+    "Completion quality depends on the context it is allowed to see; a short, clean project and good language support matter more than a bigger model.",
+    "Chat and agent features have a different data path than completion, so evaluate them separately instead of assuming one privacy policy covers everything.",
+    "Verify claims technically: check the endpoint, inspect egress, and read the admin settings rather than relying on a marketing page.",
+    "Per-seat pricing rewards broad, low-friction adoption; it punishes buying agent seats for people who only want tab completion."
+  ],
+  "bodyParagraphs": [
+    "Tabnine is an AI coding assistant built around a privacy-first pitch. It offers code completion across a long list of languages and IDEs, plus chat and agent capabilities, and it is one of the few products that can be deployed inside your own infrastructure, including air-gapped environments. For organizations that cannot send source code to a public model, that deployment flexibility is the whole reason to consider it.",
+    "This guide covers the mental model, a clean install, how to tune completion so it helps instead of interrupts, the chat and agent surfaces, the privacy and deployment decisions that actually matter, a team rollout, pricing and the mistakes that undermine both security and developer experience. It is written for developers and platform admins who need a defensible setup, not for people shopping for the flashiest demo."
+  ],
+  "sections": [
+    {
+      "id": "mental-model",
+      "heading": "The Mental Model: Completion First, Policy Everywhere",
+      "paragraphs": [
+        "Tabnine started as a completion engine and grew into a broader assistant. The core loop is still the same: your editor sends a context window around the cursor, the model proposes a continuation, and you accept or reject it. Everything else, including chat and agentic edits, is layered on top. The privacy question is therefore not one question but one per surface: what context is sent, where it is processed, and what is retained afterward.",
+        "The second idea is that deployment determines trust. In SaaS mode you trust the vendor's controls and contract. In VPC mode you trust the network boundary plus the vendor's software. In self-hosted or air-gapped mode you own the model, the data and the logs. Each is a legitimate choice, but they require different verification. Decide which one your organization actually needs before you compare features."
+      ],
+      "diagram": {
+        "title": "How Tabnine handles a completion request",
+        "caption": "The policy gate is the important part: context should be filtered before it leaves the editor, and retention should be decided by configuration, not by hope.",
+        "nodes": [
+          { "id": "editor", "label": "Editor sends context", "detail": "cursor window · open files", "kind": "start" },
+          { "id": "filter", "label": "Apply ignore rules and policy", "detail": "secrets · generated files · vendor", "kind": "decision" },
+          { "id": "model", "label": "Model runs where deployed", "detail": "SaaS · VPC · self-hosted", "kind": "step" },
+          { "id": "suggest", "label": "Suggestion returns", "detail": "completion · chat · edit", "kind": "step" },
+          { "id": "review", "label": "Developer reviews", "detail": "accept · reject · edit", "kind": "decision" },
+          { "id": "log", "label": "Retention and audit per policy", "detail": "zero retention · admin logs", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "editor", "to": "filter" },
+          { "from": "filter", "to": "model", "label": "allowed" },
+          { "from": "filter", "to": "review", "label": "blocked" },
+          { "from": "model", "to": "suggest" },
+          { "from": "suggest", "to": "review" },
+          { "from": "review", "to": "log" }
+        ]
+      }
+    },
+    {
+      "id": "setup",
+      "heading": "Setup: Install, License, Configure",
+      "paragraphs": [
+        "Install the Tabnine plugin for your IDE, sign in, and activate your license. Individual trials are straightforward; enterprise installs usually involve an administrator-generated token or SSO. If your organization self-hosts, the plugin points at an internal endpoint, and you should confirm that endpoint before you start coding: a misconfigured client quietly talking to the public service defeats the entire deployment model.",
+        "Configure the basics before judging quality: language support for your stack, ignore rules for vendored code and build output, and whether the assistant may read beyond the open file. On the admin side, set retention, enable audit logging, and decide who gets chat or agent access. A ten-minute configuration pass prevents most of the complaints that follow a rollout."
+      ],
+      "bullets": [
+        "Confirm the endpoint or self-hosted URL in the plugin settings.",
+        "Add ignore rules for secrets, generated code and dependencies.",
+        "Enable SSO and audit logs for team deployments.",
+        "Decide which users get chat and agent features.",
+        "Test on a repository you can inspect end to end."
+      ]
+    },
+    {
+      "id": "completion",
+      "heading": "Tuning Completion So It Helps",
+      "paragraphs": [
+        "Completion is a volume game: it fires constantly, so a mediocre suggestion is more expensive than no suggestion. Start with the default model and a moderate context window, then adjust based on your codebase. If suggestions are too generic, give it more local context; if they are slow or noisy, reduce the window or the model size. Latency matters more than benchmark scores for this surface.",
+        "Write the comment or the signature before you trigger completion. A well-named function with typed parameters produces a much better continuation than an empty line. Reject suggestions that invent APIs, and do it consistently: many tools personalize to your accept/reject behavior, so sloppy acceptance trains sloppy suggestions. Keep an eye on multi-line completions in tests, where a plausible-looking assertion can hide a wrong expectation."
+      ],
+      "callout": "Measure acceptance rate for a week before changing models. Most 'the tool is bad' complaints are really 'the context is wrong' or 'the latency is high'."
+    },
+    {
+      "id": "chat-and-agent",
+      "heading": "Chat and Agent: A Different Data Path",
+      "paragraphs": [
+        "Chat lets you ask questions about selected code or the repository, and agent features can plan and apply multi-file edits. These surfaces send more context than completion and may retain conversations differently. Read the settings for each one. If your policy forbids repository-wide context, disable the feature or restrict it to selections; do not assume the completion configuration applies.",
+        "Use chat for explanation, test generation and migration planning, and use agent mode for mechanical, testable changes. The same agent discipline applies as with any tool: a clear scope, a test command, a plan review and a diff review. Tabnine's advantage is not that the agent is more autonomous; it is that the whole loop can run inside your boundary."
+      ]
+    },
+    {
+      "id": "privacy",
+      "heading": "Privacy: What to Verify, Not Just What to Believe",
+      "paragraphs": [
+        "Start with a data-flow question: for each surface, what leaves the machine, where is it processed, and how long is it kept? The answers should be in the vendor's documentation and in your configuration. Then verify: point the client at a test endpoint and inspect the network traffic, check the retention setting in the admin console, and confirm that audit logs capture the events your compliance team needs.",
+        "Self-hosting shifts responsibility to you. You own model updates, uptime, GPU capacity and access control. Air-gapped deployments are the strongest privacy story and the weakest convenience story: updates are manual, model choice is limited, and you need someone who can operate the service. That trade-off is worth making for some organizations and absurd for others."
+      ],
+      "table": {
+        "headers": ["Deployment", "Trust boundary", "Best for"],
+        "rows": [
+          ["SaaS", "Vendor contract and controls", "Small teams with standard policy"],
+          ["VPC", "Your network plus vendor software", "Regulated data with cloud ops"],
+          ["Self-hosted / air-gapped", "Your infrastructure entirely", "Defense, finance, strict IP"]
+        ]
+      }
+    },
+    {
+      "id": "team-rollout",
+      "heading": "A Team Rollout That Sticks",
+      "paragraphs": [
+        "Pilot with one team on one repository, measure acceptance rate, latency and developer satisfaction, and write down what changed. Roll out in waves with a short training session: how to write a good prefix, when to use chat, which ignore rules exist and why. Most failed rollouts are adoption failures, not model failures.",
+        "Assign an owner for the admin console. Someone has to review seats, rotate tokens, watch audit logs and update ignore rules as the repository changes. Treat the assistant like any other dependency: version the configuration, document the endpoint and retention policy, and review it when the vendor changes terms."
+      ]
+    },
+    {
+      "id": "pricing-and-limits",
+      "heading": "Pricing and Who Should Skip It",
+      "paragraphs": [
+        "Tabnine is sold per seat with tiers for individual, team and enterprise use, and self-hosted deployments add infrastructure costs of their own. Exact prices change, so check the official pricing page. The honest calculation includes the GPU or cloud capacity for self-hosting, the admin time and the productivity gain you can actually measure.",
+        "Skip Tabnine if you want the absolute strongest frontier model for complex agentic work and have no data restrictions; a hosted frontier assistant will usually win those tasks. Choose Tabnine when privacy, deployment control or a specific compliance requirement is the primary constraint, and accept that you are trading some raw capability for a boundary you can defend."
+      ]
+    },
+    {
+      "id": "mistakes",
+      "heading": "The Mistakes That Undermine the Setup",
+      "paragraphs": [
+        "The worst is assuming a privacy-first brand means a privacy-first configuration. Defaults, plugins and chat features can all send more than you expect. The second is buying agent seats for a team that only wants completion, which inflates cost and frustrates users. The third is ignoring ignore rules until a secret appears in a suggestion.",
+        "On the quality side, developers reject the tool after a day of bad completions without adjusting context or latency, and admins never collect feedback. Treat the rollout as an experiment with settings you can change, and revisit it after a month with data."
+      ],
+      "bullets": [
+        "No ignore rules for secrets and vendored code.",
+        "Assuming one retention setting covers all surfaces.",
+        "Buying agent tiers for completion-only users.",
+        "Never checking the configured endpoint.",
+        "Judging the model on day one without tuning context."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is Tabnine private?",
+      "answer": "It is designed for privacy-sensitive deployments, including SaaS, VPC and self-hosted options. Actual privacy depends on your configuration, retention settings and deployment, so verify the data path rather than relying on the brand."
+    },
+    {
+      "question": "Can Tabnine run fully offline?",
+      "answer": "Yes, self-hosted and air-gapped deployments are possible, which keeps code inside your infrastructure. You are then responsible for model updates, hardware and operations."
+    },
+    {
+      "question": "How much does Tabnine cost?",
+      "answer": "It is sold per seat across individual, team and enterprise tiers, with self-hosting infrastructure costs separate. Check the official pricing page for current numbers."
+    },
+    {
+      "question": "Which IDEs does Tabnine support?",
+      "answer": "It supports VS Code, JetBrains IDEs, Eclipse, Visual Studio and others. Check the official docs for the current list and language support."
+    },
+    {
+      "question": "Does Tabnine train on my code?",
+      "answer": "That depends on the product and contract. Enterprise deployments typically exclude customer code from training, but you should read the current terms for your tier."
+    }
+  ],
+  "references": [
+    { "title": "Tabnine Documentation", "url": "https://docs.tabnine.com/", "publisher": "Tabnine" },
+    { "title": "Tabnine", "url": "https://www.tabnine.com/", "publisher": "Tabnine" },
+    { "title": "Tabnine Pricing", "url": "https://www.tabnine.com/pricing", "publisher": "Tabnine" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

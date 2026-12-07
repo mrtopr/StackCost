@@ -1,0 +1,169 @@
+{
+  "id": "guide-ai-voiceovers",
+  "slug": "ai-voiceovers",
+  "title": "How to Produce Professional AI Voiceovers",
+  "excerpt": "A working method for AI voiceovers: understand how text-to-speech performs, write for the ear, direct a voice instead of hoping, fix pronunciation, mix to broadcast loudness and know when a human voice is still the right call.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-11-22T09:00:00.000Z",
+  "updatedAt": "2026-11-22T09:00:00.000Z",
+  "readingTimeMin": 10,
+  "coverImage": "/images/blog/guide-ai-voiceovers.svg",
+  "coverAlt": "A waveform shaped like a speech bubble with editing marks",
+  "keywords": [
+    "AI voiceover",
+    "text to speech",
+    "AI narration",
+    "ElevenLabs voiceover",
+    "voiceover mixing"
+  ],
+  "highlights": [
+    "Modern TTS is a performance system, not a file converter: punctuation, sentence length and context change prosody more than any slider.",
+    "Write for the ear first; a script that reads well silently often produces flat, rushed narration.",
+    "Generate short takes per sentence or phrase, then assemble; this gives you edit points and isolates pronunciation problems.",
+    "Mix to a target: around -16 LUFS for podcast, -14 for YouTube, -23 for broadcast, with a true peak under -1 dBTP.",
+    "Disclose synthetic voice where platforms require it, and never clone a voice without written consent."
+  ],
+  "bodyParagraphs": [
+    "AI voiceover stopped being a novelty when the good models started handling context. They still are not magic: a text-to-speech model reads what you give it, and most of the quality difference between amateur and professional output comes from the script, the direction and the mix rather than from the model choice. The voice is a performer, and performers need notes.",
+    "This guide covers a complete voiceover workflow: understanding the TTS pipeline, writing for the ear, casting and directing a voice, fixing pronunciation, assembling takes and mastering the final file. It applies to narration for video, podcast intros, e-learning, audiobook drafts and product explainers, and it assumes a browser-based tool plus a DAW such as Audacity, Reaper or Adobe Audition."
+  ],
+  "sections": [
+    {
+      "id": "how-tts-works",
+      "heading": "How Modern AI Voices Actually Work",
+      "paragraphs": [
+        "Text-to-speech runs through roughly four stages: text normalization (expanding numbers, dates and abbreviations), phonemization (turning words into sounds), prosody prediction (stress, pauses, pitch and duration), and acoustic generation (rendering the waveform). Every stage is a place where your input matters. A script full of ambiguous numbers and acronyms spends the model's attention on normalization instead of performance.",
+        "The practical consequence is that TTS responds to context. A period creates a fall and a pause; a comma creates a shorter lift; a question mark changes the contour; an em dash invites a beat. Capitalization, line breaks and surrounding sentences all influence how a line is delivered. You are not editing audio yet; you are editing text that becomes audio, and the levers are linguistic."
+      ]
+    },
+    {
+      "id": "write-for-the-ear",
+      "heading": "Write for the Ear, Not the Page",
+      "paragraphs": [
+        "Read your script aloud before generating it. Any sentence you run out of breath on is too long. Any phrase you stumble over will make the model stumble too, just more politely. Split long sentences into two, prefer concrete verbs, and put the important word at the end of the clause where stress naturally lands.",
+        "Normalize anything the model could misread: write phone numbers with spaces or words, spell out ambiguous acronyms on first use, replace symbols with words, and give dates in full (November 22, 2026 rather than 11/22/26). If a word has two pronunciations depending on meaning, such as read or lead, rewrite the sentence to remove the ambiguity or use a phonetic override."
+      ],
+      "bullets": [
+        "One idea per sentence; two clauses maximum.",
+        "Use punctuation as direction: commas for lift, periods for falls, em dashes for beats.",
+        "Expand numbers, units and symbols into spoken words.",
+        "Spell out acronyms the first time if the model guesses wrong.",
+        "End sections on a short sentence; it gives the voice somewhere to land."
+      ]
+    },
+    {
+      "id": "direct-the-voice",
+      "heading": "Choosing and Directing a Voice",
+      "paragraphs": [
+        "Audition voices with the actual script, not with a demo line. Every voice sounds good reading a generic paragraph; what matters is whether it can handle your product names, your sentence lengths and your emotional register. Shortlist three voices and generate the same thirty seconds with each, then listen on phone speakers, because that is where most narration is consumed.",
+        "Direction happens through text and settings together. Add context lines before the line you want performed, such as a calm, matter-of-fact delivery, and see whether the model responds; many do. Then use the stability or style controls sparingly: low stability gives more expressiveness and more variance, high stability gives consistency and can flatten emotion. For a long piece, favor consistency per section and re-generate outliers rather than turning one global dial."
+      ]
+    },
+    {
+      "id": "production-loop",
+      "heading": "The Production Loop",
+      "paragraphs": [
+        "The loop below treats each sentence as a take. Generating a whole five-minute script in one pass feels efficient but leaves you with no edit points and one bad pronunciation buried in the middle. Short takes are easier to fix, easier to re-roll and easier to align to picture.",
+        "Keep a folder per project and a naming scheme that includes line number and take, for example 014_intro_take2. Store the script in the same folder with a note of which take was used. You will come back to a project weeks later and thank yourself."
+      ],
+      "diagram": {
+        "title": "AI voiceover production loop",
+        "caption": "The pronunciation gate is the one people skip. One mispronounced brand name can force a re-render of the whole section if you generated in big blocks.",
+        "nodes": [
+          { "id": "brief", "label": "Voice brief", "detail": "audience · tone · length · platform", "kind": "start" },
+          { "id": "script", "label": "Script pass for the ear", "detail": "short sentences · expanded numbers", "kind": "step" },
+          { "id": "audition", "label": "Audition three voices", "detail": "same 30 seconds each", "kind": "step" },
+          { "id": "generate", "label": "Generate sentence takes", "detail": "2-3 takes per line", "kind": "step" },
+          { "id": "check", "label": "Pronunciation and pacing check", "detail": "names · numbers · breaths", "kind": "decision" },
+          { "id": "assemble", "label": "Assemble and edit in a DAW", "detail": "crossfades · remove artifacts", "kind": "step" },
+          { "id": "master", "label": "Mix and master", "detail": "EQ · compression · loudness target", "kind": "step" },
+          { "id": "qc", "label": "QC on phone and laptop", "detail": "intelligibility · peaks · clicks", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "brief", "to": "script" },
+          { "from": "script", "to": "audition" },
+          { "from": "audition", "to": "generate" },
+          { "from": "generate", "to": "check" },
+          { "from": "check", "to": "assemble", "label": "clean" },
+          { "from": "check", "to": "generate", "label": "mispronounced" },
+          { "from": "assemble", "to": "master" },
+          { "from": "master", "to": "qc" }
+        ]
+      }
+    },
+    {
+      "id": "pronunciation",
+      "heading": "Pronunciation, Pacing and Emphasis",
+      "paragraphs": [
+        "Brand names, people, places and technical terms are where AI narration embarrasses itself. Fix them in this order: rewrite the spelling phonetically in plain text, use the tool's pronunciation dictionary or alias feature if it has one, then use IPA or a phoneme editor as a last resort. Keep a project glossary so the same name is pronounced the same way across every file in a series.",
+        "Pacing is mostly a script and punctuation problem, but you can also solve it in the edit. If a line rushes, slow it by three to five percent in the DAW without pitch correction and add a short room-tone pause before the next line. Emphasis can be nudged by re-ordering the sentence or by generating the clause alone. If the tool supports SSML, use break tags and emphasis sparingly; over-tagged speech sounds mechanical.",
+        "Watch for artifacts at the edges of takes: clicks, breath cut-offs and pitch jumps. A five-millisecond crossfade and a tiny fade at each clip boundary removes most of them. De-breath if the tool produces audible inhales, but do not remove every breath; completely breathless narration sounds synthetic."
+      ]
+    },
+    {
+      "id": "mixing",
+      "heading": "Mixing and Mastering",
+      "paragraphs": [
+        "Treat the generated file as raw talent. Clean it first: high-pass around 80 Hz, notch any resonant honk between 200 and 500 Hz, and tame sibilance with a de-esser or a narrow cut around 5 to 8 kHz. Then compress lightly, two to three dB of gain reduction, and use a limiter on the master rather than crushing the voice itself.",
+        "Deliver to a loudness target instead of guessing: about -16 LUFS integrated for podcast, -14 for YouTube and most web video, -23 LKFS for broadcast, with true peak at -1 dBTP or lower. If you mix music under the voice, duck the bed six to twelve dB with a sidechain or volume automation and check the balance in mono. Finally, listen on a phone speaker, a laptop and headphones; if the voice survives all three, it is done."
+      ],
+      "callout": "Loudness is not volume. Normalizing to -1 dBFS makes a file loud and crunchy; targeting -16 LUFS with a limiter makes it consistent and clean."
+    },
+    {
+      "id": "when-human",
+      "heading": "Where AI Voice Is Fine, and Where It Is Not",
+      "paragraphs": [
+        "AI narration is already normal for product explainers, internal training, podcast intros, YouTube essays, audiobook drafts and accessibility reads. It is riskier for ads that imply a real endorsement, for emotional documentary narration, for anything where the voice is the brand, and for legal or medical statements where tone carries meaning. For those, use a human, or use AI only for the scratch track.",
+        "Rights and disclosure matter. Only clone a voice with explicit written consent, keep that consent on file, and follow platform rules: YouTube, Spotify and several ad networks require labeling synthetic voices in some contexts. Several jurisdictions regulate impersonation and political audio. The safe default is to disclose when the voice is synthetic and never to imitate a real person without permission."
+      ]
+    },
+    {
+      "id": "tools",
+      "heading": "Tool Comparison",
+      "paragraphs": [
+        "The right tool depends on what you are making. For expressive narration with fine control, a dedicated voice platform is usually best. For app developers piping text through an API, a cloud TTS service makes more sense. For podcast cleanup, an enhancement tool plus a DAW covers the last mile.",
+        "Prices and voices change quickly, so evaluate on your own script: generate the same thirty seconds in three tools, listen on a phone, and pick the one that mispronounces the fewest of your actual words. That test is worth more than any feature comparison."
+      ],
+      "table": {
+        "headers": ["Tool type", "Best for", "Watch out for"],
+        "rows": [
+          ["Dedicated voice platform (ElevenLabs)", "Expressive narration, cloning with consent, long-form control", "Credit cost of re-rolls, consistency across long scripts"],
+          ["Cloud TTS API (OpenAI, Google Cloud)", "Apps, pipelines, localization at scale", "Less performance control in the box"],
+          ["Podcast enhancers (Adobe Podcast, Descript)", "Cleaning recorded speech, quick edits by text", "Artifacts on music or heavy noise, over-processing"],
+          ["DAW (Audition, Reaper, Audacity)", "Assembly, mixing, mastering to loudness targets", "Manual work; no magic cleanup"]
+        ]
+      }
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Are AI voiceovers allowed on YouTube monetized videos?",
+      "answer": "Generally yes, but YouTube requires disclosure for realistic synthetic content and can demonetize low-effort, repetitive content regardless of voice. Use a voice you have rights to, disclose where required, and add real value with the script and visuals."
+    },
+    {
+      "question": "How do I make an AI voice sound less robotic?",
+      "answer": "Fix the script first: shorter sentences, better punctuation and expanded numbers. Then generate multiple takes per line, pick the most natural, trim dead air, and mix with light compression and a loudness target. Expressive settings help, but text and editing do most of the work."
+    },
+    {
+      "question": "Can I clone my own voice?",
+      "answer": "Yes, with tools that support instant or professional cloning, and you should keep a consent record even for yourself if clients use the output. Never clone someone else's voice without written permission, and check each platform's rules for synthetic-media disclosure."
+    },
+    {
+      "question": "What loudness should I target for a voiceover?",
+      "answer": "About -16 LUFS integrated for podcasts, -14 LUFS for YouTube and web video, and -23 LKFS for broadcast, with true peak at -1 dBTP or lower. If music sits under the voice, duck it six to twelve dB and check the mix in mono."
+    }
+  ],
+  "references": [
+    { "title": "ElevenLabs", "url": "https://elevenlabs.io/", "publisher": "ElevenLabs" },
+    { "title": "OpenAI API Documentation", "url": "https://platform.openai.com/docs", "publisher": "OpenAI" },
+    { "title": "Cloud Text-to-Speech", "url": "https://cloud.google.com/text-to-speech", "publisher": "Google Cloud" },
+    { "title": "Adobe Podcast", "url": "https://podcast.adobe.com/", "publisher": "Adobe" },
+    { "title": "Descript", "url": "https://www.descript.com/", "publisher": "Descript" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

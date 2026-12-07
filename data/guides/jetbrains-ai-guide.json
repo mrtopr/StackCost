@@ -1,0 +1,180 @@
+{
+  "id": "guide-jetbrains-ai-guide",
+  "slug": "jetbrains-ai-guide",
+  "title": "How to Use JetBrains AI Assistant and Junie",
+  "excerpt": "Get more from JetBrains AI Assistant and Junie: know which surface to use, configure cloud or local models, write agent tasks that finish, and review every diff.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-09-07T09:00:00.000Z",
+  "updatedAt": "2026-09-07T09:00:00.000Z",
+  "readingTimeMin": 8,
+  "coverImage": "/images/blog/guide-jetbrains-ai-guide.svg",
+  "coverAlt": "JetBrains AI cover: assistant chat beside an agent task plan in an IDE",
+  "keywords": [
+    "JetBrains AI Assistant",
+    "Junie JetBrains",
+    "Junie tutorial",
+    "JetBrains AI pricing",
+    "local LLM JetBrains"
+  ],
+  "highlights": [
+    "JetBrains ships two different tools: AI Assistant is an in-IDE chat and completion layer, while Junie is an agent that plans and executes multi-step changes.",
+    "AI Assistant shines at explain, refactor, docs, tests and commit messages inside the file you already understand; Junie shines at scoped tasks across several files.",
+    "Junie tasks succeed when you give it a plan-sized goal, the relevant test command and a review checkpoint, not a vague 'fix the project' instruction.",
+    "Local models through Ollama or LM Studio are supported for privacy-sensitive work, but expect a real quality drop for agentic tasks on small hardware.",
+    "Subscriptions are credit-based, and the free tier is best treated as an evaluation rather than a daily driver."
+  ],
+  "bodyParagraphs": [
+    "JetBrains has two AI products and they are easy to confuse. AI Assistant is the assistant layer inside every JetBrains IDE: chat, inline completion, code generation, explain, refactor, documentation, tests and commit messages, all with project context. Junie is the agent: you give it a task, it inspects the project, plans, edits files, runs commands and reports back. One is a copilot; the other is a delegate.",
+    "This guide covers when to use each, how to configure models and local inference, how to write Junie tasks that actually finish, a realistic refactor walkthrough, pricing and privacy considerations, and the mistakes that make both tools feel unreliable. It applies to IntelliJ IDEA, PyCharm, WebStorm, GoLand, Rider, PhpStorm and the other JetBrains IDEs, though menus move between versions."
+  ],
+  "sections": [
+    {
+      "id": "mental-model",
+      "heading": "The Mental Model: Assistant vs Agent",
+      "paragraphs": [
+        "AI Assistant is synchronous and local to your attention. You select code, ask a question, get an answer, apply a suggestion. It is excellent at the tasks where you already know what you want and need the boilerplate: a test for this function, a docstring, a refactor extraction, a commit message. The context is the file plus whatever you attach, and the review is immediate because the diff is small.",
+        "Junie is asynchronous and task-shaped. It reads the project, builds a plan, edits multiple files and runs commands. That makes it powerful for migrations, feature slices and test coverage, and risky for anything where the plan is wrong. The division of labor is simple: use the Assistant to understand and polish, use Junie to execute a well-defined change, and use your own judgment to decide which is which."
+      ],
+      "diagram": {
+        "title": "Choosing between AI Assistant and Junie",
+        "caption": "The decision is about scope and verifiability. Small, local, immediate work goes to the Assistant; multi-file work with a test command goes to Junie.",
+        "nodes": [
+          { "id": "task", "label": "What is the task?", "detail": "question · small edit · multi-file change", "kind": "start" },
+          { "id": "scope", "label": "Does it span multiple files?", "detail": "and require running commands?", "kind": "decision" },
+          { "id": "assistant", "label": "Use AI Assistant", "detail": "chat · explain · tests · commit message", "kind": "step" },
+          { "id": "junie", "label": "Use Junie", "detail": "plan · edit · run · report", "kind": "step" },
+          { "id": "review", "label": "Review the diff and run tests", "detail": "never skip this gate", "kind": "decision" },
+          { "id": "done", "label": "Commit with a clear message", "detail": "small, attributable change", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "task", "to": "scope" },
+          { "from": "scope", "to": "assistant", "label": "no, local" },
+          { "from": "scope", "to": "junie", "label": "yes, multi-step" },
+          { "from": "assistant", "to": "review" },
+          { "from": "junie", "to": "review" },
+          { "from": "review", "to": "done", "label": "passes" },
+          { "from": "review", "to": "junie", "label": "fix needed" }
+        ]
+      }
+    },
+    {
+      "id": "setup",
+      "heading": "Setup: Models, Credentials and Local Inference",
+      "paragraphs": [
+        "Install the AI Assistant plugin if your IDE does not bundle it, sign in with your JetBrains account, and open the AI settings. You can choose which model handles chat, completion and commit messages. The default cloud lineup is fine for a first run; the useful customization is assigning a fast, cheap model to completion and a stronger one to chat.",
+        "For local inference, install Ollama or LM Studio, pull a coding model, and add it as a provider in the AI settings. Local models keep code on your machine, which matters for regulated repositories, but small models are noticeably worse at multi-file reasoning. Use local for completion and simple chat, and treat Junie-grade tasks as cloud work unless you have serious hardware."
+      ],
+      "bullets": [
+        "Sign in with the JetBrains account that owns your subscription.",
+        "Assign a fast model to inline completion.",
+        "Add a local provider only if you have the hardware for it.",
+        "Check the AI settings for data-sharing controls before opening a client repo.",
+        "Keep the IDE updated; AI features move between releases."
+      ]
+    },
+    {
+      "id": "assistant-workflow",
+      "heading": "AI Assistant: The High-Value Habits",
+      "paragraphs": [
+        "The Assistant is most useful when you give it a tight scope. Select a function, not the whole file, and ask for a specific transformation: \"extract the retry logic into a helper and keep the public signature\". For understanding code, ask it to explain the data flow, not just the syntax. For tests, paste the failure you care about and ask for a test that would fail without the fix.",
+        "Use the built-in actions where they fit. Generate documentation for a public API, suggest a refactor, write a commit message from the actual diff. These are low-risk because the diff is small and you can read it in seconds. Avoid asking the Assistant to make architectural decisions; it sees the file, not the system."
+      ],
+      "callout": "If an Assistant answer is wrong, don't re-roll the same prompt. Add the missing file, the error message or the interface definition. Context fixes more than temperature."
+    },
+    {
+      "id": "junie-workflow",
+      "heading": "Junie: Write a Task, Review a Plan",
+      "paragraphs": [
+        "Junie opens with a task box. Give it the goal, the constraints, the files in scope and the acceptance criteria, then let it produce a plan. Read the plan before approving. It is the cheapest moment to catch a wrong assumption: the wrong module, a risky migration, a missing test. If the plan is close but overbroad, edit it in the prompt rather than approving and complaining later.",
+        "While Junie works, watch the tool calls rather than the prose. A run that keeps running the same failing command is stuck; a run that touches files outside the scope is drifting. Stop it, correct the direction, and resume. When it finishes, run the tests yourself, read the diff, and check that the change matches the task rather than the agent's interpretation of the task."
+      ],
+      "code": {
+        "language": "text",
+        "filename": "junie-task.txt",
+        "snippet": "Task: add optimistic updates to the issue board drag-and-drop.\nScope: src/features/board/**, tests/board/**.\nConstraints: keep the existing API client, no new state library,\nmust pass `npm test -- board` and `npm run typecheck`.\nAcceptance: moving a card updates the UI immediately, rolls back\non a failed request, and shows a toast on error.\nDo not: touch authentication or the database schema."
+      }
+    },
+    {
+      "id": "privacy",
+      "heading": "Privacy, Data Handling and Local Models",
+      "paragraphs": [
+        "JetBrains' AI service sends the context you attach to the selected model provider. The company's policy states that customer code is not used to train its models, but policies differ between free and paid tiers and between cloud and local inference. For client work or regulated data, read the current terms rather than relying on a blog post, and prefer local models when the data cannot leave the machine.",
+        "Local inference has its own privacy surface: the model files, the logs and any telemetry from the runtime. Disable what you do not need. Also remember that the agent can read any file in the project it is given; a secret in the repository is a secret in the context, whether the model is local or remote."
+      ]
+    },
+    {
+      "id": "walkthrough",
+      "heading": "Walkthrough: Migrate a Deprecated API Call",
+      "paragraphs": [
+        "Suppose a library upgrade deprecates `oldClient.fetch()` in favor of `newClient.get()`, and the call appears in fourteen files. Start with the Assistant on one file: ask it to explain the difference and draft the replacement with error handling preserved. Once you are happy with the pattern, hand the mechanical part to Junie with an explicit scope and a test command.",
+        "Ask Junie to list every call site first, then migrate them in small batches, running the test suite after each batch. Review the diff for semantic changes it slipped in: retries, timeouts, error swallowing. The migration is done when the deprecated call is gone, the tests pass, and the diff contains nothing but the migration. That last condition is the one agents violate most often."
+      ],
+      "table": {
+        "headers": ["Stage", "Tool", "Why"],
+        "rows": [
+          ["Understand one call site", "AI Assistant", "Fast, local to the file"],
+          ["Find all occurrences", "Search + Junie", "Agent can run the search"],
+          ["Mechanical migration", "Junie", "Multi-file edits with tests"],
+          ["Review and polish", "Assistant + you", "Small diffs, immediate feedback"]
+        ]
+      }
+    },
+    {
+      "id": "pricing-and-limits",
+      "heading": "Subscriptions, Credits and Who Should Skip It",
+      "paragraphs": [
+        "JetBrains AI is sold in tiers with a limited free allowance and paid plans that include more cloud credits and agent capacity. Junie usage is typically metered separately from simple chat, so an agent-heavy day costs more than a few explanations. Prices and included credits change; check the official AI pricing page before standardizing on a plan.",
+        "Skip these tools if you are not already in a JetBrains IDE, if you need an agent that runs headless in CI, or if your organization cannot approve the data terms. They are strongest for teams that already live in IntelliJ-family editors and want AI that understands the IDE's refactoring and inspection model rather than a separate chat app."
+      ]
+    },
+    {
+      "id": "mistakes",
+      "heading": "The Mistakes That Make JetBrains AI Feel Weak",
+      "paragraphs": [
+        "The most common is using the wrong surface: asking the Assistant to do a multi-file migration, or asking Junie a quick syntax question and paying agent overhead for it. The second is approving a plan without reading it. The third is judging the tools by the free tier, which is deliberately limited and not representative of a paid workflow.",
+        "Finally, don't let the agent's confidence replace the IDE's own tools. Inspections, the debugger, version control and tests still exist, and they are better at proving correctness than any chat response. Use AI to move faster, then use the IDE to check the work."
+      ],
+      "bullets": [
+        "Using Junie for one-line edits.",
+        "Approving a plan with the wrong files in scope.",
+        "Ignoring the test command in the brief.",
+        "Expecting a 7B local model to drive a multi-file agent.",
+        "Committing an agent diff without reading it."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between JetBrains AI Assistant and Junie?",
+      "answer": "AI Assistant is an in-IDE chat and completion layer for questions and small edits. Junie is an agent that plans and executes multi-step tasks across files, running commands as it works."
+    },
+    {
+      "question": "Is JetBrains AI free?",
+      "answer": "There is a free tier with limited AI credits, plus paid tiers with more credits and agent capacity. Check the official JetBrains AI pricing page for current allowances."
+    },
+    {
+      "question": "Can I use local models with JetBrains AI?",
+      "answer": "Yes, through providers such as Ollama or LM Studio. Local models keep code on your machine, but quality depends heavily on the model size your hardware can run."
+    },
+    {
+      "question": "Does Junie work outside JetBrains IDEs?",
+      "answer": "JetBrains has been expanding Junie's availability, including command-line usage. Check the official Junie documentation for the current surfaces and supported IDEs."
+    },
+    {
+      "question": "Is my code used to train JetBrains models?",
+      "answer": "JetBrains states that customer code is not used to train its models, but terms differ by tier and product. Read the current AI terms for your plan, especially for client work."
+    }
+  ],
+  "references": [
+    { "title": "JetBrains AI", "url": "https://www.jetbrains.com/ai/", "publisher": "JetBrains" },
+    { "title": "AI Assistant Documentation", "url": "https://www.jetbrains.com/help/ai-assistant/", "publisher": "JetBrains" },
+    { "title": "IntelliJ IDEA Documentation", "url": "https://www.jetbrains.com/help/idea/", "publisher": "JetBrains" },
+    { "title": "JetBrains", "url": "https://www.jetbrains.com/", "publisher": "JetBrains" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

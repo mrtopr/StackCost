@@ -1,0 +1,186 @@
+{
+  "id": "guide-google-antigravity-guide",
+  "slug": "google-antigravity-guide",
+  "title": "How to Use Google Antigravity: The Agent-First IDE",
+  "excerpt": "A practical, end-to-end guide to Google Antigravity: the Agent Manager, editor and browser surfaces, artifacts, task contracts, rules, MCP, pricing limits and the mistakes that waste agent runs.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-12-06T09:00:00.000Z",
+  "updatedAt": "2026-12-06T09:00:00.000Z",
+  "readingTimeMin": 12,
+  "coverImage": "/images/blog/guide-google-antigravity-guide.svg",
+  "coverAlt": "Antigravity agent loop cover: understand, plan, use tools, verify and ship",
+  "keywords": [
+    "Google Antigravity",
+    "Antigravity tutorial",
+    "agent-first IDE",
+    "Gemini 3 coding agent",
+    "Antigravity Agent Manager"
+  ],
+  "highlights": [
+    "Antigravity splits work across three surfaces: the Agent Manager for orchestrating tasks, the Editor for reviewing code, and the Browser for verifying what the agent actually built.",
+    "Artifacts (plans, task lists, walkthroughs, screenshots and recordings) are the core review mechanism: you approve intent before execution and inspect evidence afterwards.",
+    "The most reliable prompt is a task contract: goal, constraints, files in scope, acceptance criteria and the commands the agent may run.",
+    "Because agents can edit files, run terminals and drive a browser, least-privilege workspaces and secret hygiene matter more than prompt cleverness.",
+    "Antigravity is strongest for greenfield features, UI verification and multi-step refactors; it is weakest when the task is vague or the success criteria are subjective."
+  ],
+  "bodyParagraphs": [
+    "Google Antigravity is an agent-first development environment: instead of treating the AI as a sidebar autocomplete, it gives autonomous agents their own workspace, their own task queue and a browser they can use to check their work. If you have used Cursor, Windsurf or Copilot, the editor will feel familiar; the difference is that much of the work happens in the Agent Manager while you review plans and outcomes rather than typing every line.",
+    "That shift changes how you should use the tool. You are no longer only writing prompts; you are writing briefs, reviewing artifacts, setting boundaries and deciding when the agent has enough evidence to call a task done. This guide walks through the full workflow on a realistic project, with the configuration and review habits that separate useful agent runs from expensive ones."
+  ],
+  "sections": [
+    {
+      "id": "mental-model",
+      "heading": "The Mental Model: Three Surfaces, One Loop",
+      "paragraphs": [
+        "Antigravity is organized around three surfaces. The Agent Manager is mission control: you create tasks, choose models, watch agents work in parallel and read their artifacts. The Editor is a VS Code-derived IDE where you inspect diffs, edit code yourself and run commands. The Browser is a live Chromium surface the agent can navigate, click and screenshot, which lets it verify UI changes instead of guessing whether a button renders.",
+        "The important consequence is that the agent is not a chat participant. It is a worker with a workspace, a plan and a feedback loop. Your job is to define the outcome, constrain the blast radius and review the evidence. If you keep that framing, the UI stops feeling unfamiliar: every screen is either a place to specify work, inspect work, or verify work."
+      ],
+      "diagram": {
+        "title": "The Antigravity agent loop",
+        "caption": "A healthy run alternates between planning, execution and independent verification. The back edge is the important one: findings from the browser or tests should reopen the task, not be explained away.",
+        "nodes": [
+          { "id": "brief", "label": "Write the task contract", "detail": "goal · constraints · acceptance criteria", "kind": "start" },
+          { "id": "plan", "label": "Agent produces a plan artifact", "detail": "files, steps, risks, unknowns", "kind": "step" },
+          { "id": "review", "label": "Review and approve intent", "detail": "cut scope, add rules, answer questions", "kind": "decision" },
+          { "id": "execute", "label": "Agent edits, runs commands, uses tools", "detail": "terminal · files · browser", "kind": "step" },
+          { "id": "verify", "label": "Verify in the browser and test suite", "detail": "screenshots · recordings · exit codes", "kind": "decision" },
+          { "id": "ship", "label": "Read the walkthrough and merge", "detail": "diff review · changelog · cleanup", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "brief", "to": "plan" },
+          { "from": "plan", "to": "review", "label": "plan ready" },
+          { "from": "review", "to": "execute", "label": "approved" },
+          { "from": "execute", "to": "verify" },
+          { "from": "verify", "to": "ship", "label": "evidence passes" },
+          { "from": "verify", "to": "execute", "label": "issues found" }
+        ]
+      }
+    },
+    {
+      "id": "setup",
+      "heading": "Setup: Install, Sign In, and Scope the Workspace",
+      "paragraphs": [
+        "Download Antigravity from the official site and install it like any desktop IDE. Sign in with your Google account; your plan determines which models and how many agent requests you get. On first launch, import your VS Code settings, extensions and keybindings if you want the editor to feel like home, then create or open a workspace folder.",
+        "Before you let an agent touch anything, make the workspace boring on purpose. Use a dedicated branch or worktree, remove production credentials from the environment, and keep a clean git status so every agent edit is attributable. If a task needs a package install or a dev server, start it yourself once and note the exact command in the brief; agents waste a surprising amount of time rediscovering project setup.",
+        "Start with a small repository or a scratch app. Antigravity is much easier to learn when the cost of a bad run is a revert, not a production incident."
+      ],
+      "bullets": [
+        "Create a fresh branch: `git switch -c antigravity/<task-name>`.",
+        "Copy `.env.example` to `.env.local` and use non-production keys.",
+        "Run the app once and write down the dev-server command and test command.",
+        "Add a short README section describing architecture and commands; agents read it.",
+        "Keep the first task under 30 minutes of human work so review stays cheap."
+      ]
+    },
+    {
+      "id": "task-contract",
+      "heading": "Write a Task Contract, Not a Wish",
+      "paragraphs": [
+        "The single biggest quality lever is the brief. Vague prompts produce plausible-looking code that quietly misses the point. A task contract has five parts: the goal, the constraints, the files in scope, the acceptance criteria, and the evidence you expect. The agent can then plan against something falsifiable.",
+        "A useful template is: \"Goal: add CSV export to the invoices table. Constraints: keep the existing API shape, no new dependencies, must pass `npm test`. Files in scope: `src/app/invoices/**` and `src/lib/csv.ts`. Acceptance: a user can export the current filter, the file opens in Excel, and an empty result downloads a header-only file. Evidence: unit tests for the serializer plus a browser screenshot of the download.\" This is maybe ninety seconds of writing and it saves ten minutes of cleanup.",
+        "Ask for a plan before execution on anything non-trivial. The plan artifact is where you catch wrong assumptions cheaply: wrong files, missing edge cases, a risky migration. Approving a bad plan is much more expensive than editing a good one."
+      ],
+      "code": {
+        "language": "text",
+        "filename": "task-contract.txt",
+        "snippet": "Goal: <one user-visible outcome>\nConstraints: <API, dependencies, performance, style>\nIn scope: <files and directories>\nOut of scope: <things the agent must not touch>\nAcceptance: <falsifiable checks>\nEvidence: <tests, screenshots, commands>"
+      }
+    },
+    {
+      "id": "artifacts",
+      "heading": "Artifacts: How to Review Agent Work Without Reading Every Diff",
+      "paragraphs": [
+        "Antigravity agents produce artifacts as they work: implementation plans, task checklists, walkthroughs, code diffs, terminal transcripts, screenshots and browser recordings. Treat them as a review packet. The plan tells you what the agent intends; the task list tells you what it claims to have done; the walkthrough tells you why; the evidence tells you whether it is true.",
+        "Review in that order, and review selectively. For a UI change, the recording and screenshot are worth more than a hundred lines of CSS diff. For a data migration, the diff and the test output matter more than a pretty walkthrough. The failure mode to watch for is a confident narrative that is not backed by evidence: \"the export works\" without a downloaded file is a claim, not a result.",
+        "You can also ask the agent to record its browser session while reproducing a bug. A recording of the broken state before the fix and the working state after is the cheapest regression proof you will get."
+      ]
+    },
+    {
+      "id": "browser-verification",
+      "heading": "Use the Browser as an Independent Check",
+      "paragraphs": [
+        "The browser surface is Antigravity's most distinctive feature, and also the one most likely to create false confidence. An agent that clicks a button and sees a page change has verified something, but not necessarily the thing you care about. Give it an explicit verification script: open this URL, set this state, click this control, assert this visible text, capture a screenshot, check the console for errors.",
+        "For UI work, require both a happy path and a failure path. For a form, that means a valid submission and an invalid one with the expected error message. For a table, an empty state and a populated state. If the agent cannot reproduce the failure path, that is useful information: your acceptance criteria or the app's error handling may be underspecified.",
+        "Keep the browser on localhost or a staging URL. Do not hand an agent a browser profile that is logged into your bank, your email and your production admin console. Use a dedicated profile with the minimum sessions the task needs."
+      ],
+      "callout": "If a browser check disagrees with the agent's summary, trust the browser. Reopen the task with the screenshot attached and ask for the smallest fix that makes the evidence pass."
+    },
+    {
+      "id": "rules-and-mcp",
+      "heading": "Rules, Workflows and MCP: Make Good Behavior Repeatable",
+      "paragraphs": [
+        "Rules are standing instructions the agent reads on every task: your stack, your conventions, your forbidden patterns. Keep them short and testable. \"Use the existing `Button` component\" is useful. \"Write clean code\" is not. Put project-wide rules at the workspace level and task-specific constraints in the brief, so a rule never silently overrides a one-off decision.",
+        "Workflows are reusable multi-step procedures, ideal for recurring chores like \"add an API endpoint with tests and docs\" or \"triage a bug report and reproduce it in the browser\". A good workflow encodes the checklist you would otherwise repeat in every prompt, including the verification step.",
+        "MCP (Model Context Protocol) servers extend the agent's tool surface to external systems such as issue trackers, databases, design tools and documentation indexes. Add them deliberately: every server is both capability and attack surface. Prefer read-only scopes, audit what a server can do, and never connect one to a system you would not let an eager intern query."
+      ]
+    },
+    {
+      "id": "pricing-and-limits",
+      "heading": "Models, Limits and Who Should Use It",
+      "paragraphs": [
+        "Antigravity gives you a model picker rather than a single model. At launch the lineup centered on Gemini 3 with additional third-party models available, and Google's AI subscription tiers govern higher limits. Because plans and rate limits change quickly, check the official pricing page before you standardize a team workflow on it; the practical question is not \"is it free\" but \"how many agent runs per day does my plan give me, and what does a failed run cost\".",
+        "Use Antigravity when the task has a verifiable outcome: a feature with tests, a UI change with a screenshot, a refactor with a green suite. Use a plain editor or a lighter autocomplete when the task is a one-line edit or when you already know exactly what to type. Agent overhead is real; the workflow pays off when planning, execution and verification are all substantial."
+      ],
+      "table": {
+        "headers": ["Tool style", "Best for", "Watch out for"],
+        "rows": [
+          ["Antigravity (agent-first IDE)", "Multi-step features, UI verification, parallel tasks", "Review overhead, browser permissions, vague briefs"],
+          ["Cursor / Windsurf", "Fast in-editor edits with strong codebase context", "Over-trusting agent diffs without tests"],
+          ["GitHub Copilot", "Inline completion and lightweight chat", "Less autonomous for long tasks"],
+          ["Claude Code / OpenCode (terminal)", "Scriptable, repo-wide agent work in CI or SSH", "No GUI browser proof; you bring your own tests"]
+        ]
+      }
+    },
+    {
+      "id": "mistakes",
+      "heading": "The Mistakes That Waste Runs",
+      "paragraphs": [
+        "Most bad agent runs are scoping failures, not model failures. A task that spans three unrelated concerns, has no acceptance criteria and touches the whole repo will produce a large diff that is hard to trust. Split it. A task with a clear contract and a tiny blast radius usually succeeds even with a mid-tier model.",
+        "The second most common failure is skipping verification because the walkthrough sounds convincing. Read the evidence. Run the tests yourself once. Open the screenshot. The agent is an optimistic narrator by construction.",
+        "Finally, clean up after the run: revert experiments, delete generated scratch files, close the browser session and prune MCP servers you no longer need. A tidy workspace makes the next run cheaper and safer."
+      ],
+      "bullets": [
+        "No acceptance criteria → the agent invents them.",
+        "Too many files in scope → review becomes impossible.",
+        "Secrets in the workspace → the agent may read or log them.",
+        "No test command → verification collapses to vibes.",
+        "Approving a plan without reading it → expensive rework later.",
+        "Letting an agent push or deploy → keep human gates on irreversible actions."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is Google Antigravity free?",
+      "answer": "It launched as a free preview with rate limits, and higher limits are tied to Google AI subscription tiers. Plans change often, so check the official pricing page for the current allowance before relying on it."
+    },
+    {
+      "question": "Is Antigravity just VS Code with a chatbot?",
+      "answer": "No. The editor is VS Code-derived, but the product is built around an Agent Manager, asynchronous agent tasks, artifacts and a browser surface. The editor is one part of the loop, not the whole product."
+    },
+    {
+      "question": "Do I need the browser surface?",
+      "answer": "You can skip it for backend-only tasks, but for anything user-visible it is the cheapest independent verification you have. Give the agent a precise script and require a screenshot or recording as evidence."
+    },
+    {
+      "question": "Can Antigravity agents run terminal commands?",
+      "answer": "Yes, agents can execute commands in the workspace with your approval. Treat that as a privilege: use a disposable branch, non-production credentials and a clean git status."
+    },
+    {
+      "question": "Which model should I pick?",
+      "answer": "Start with the default Gemini model for planning and long-context repo work, and switch only when you have a concrete reason such as a benchmark failure or a preference on code style. Measure with your own task, not with vibes."
+    }
+  ],
+  "references": [
+    { "title": "Google Antigravity", "url": "https://antigravity.google/", "publisher": "Google" },
+    { "title": "Google Developers Blog", "url": "https://developers.googleblog.com/", "publisher": "Google" },
+    { "title": "Model Context Protocol", "url": "https://modelcontextprotocol.io/", "publisher": "MCP" },
+    { "title": "Visual Studio Code Documentation", "url": "https://code.visualstudio.com/docs", "publisher": "Microsoft" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

@@ -1,0 +1,169 @@
+{
+  "id": "guide-ai-storyboarding",
+  "slug": "ai-storyboarding",
+  "title": "AI Storyboarding for Film and Ads",
+  "excerpt": "How to use AI to board faster without losing the point: break down the script, pick the right fidelity, keep frames consistent, turn boards into an animatic, and run a review that clients can actually annotate.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-11-24T09:00:00.000Z",
+  "updatedAt": "2026-11-24T09:00:00.000Z",
+  "readingTimeMin": 10,
+  "coverImage": "/images/blog/guide-ai-storyboarding.svg",
+  "coverAlt": "A grid of storyboard frames connected by camera arrows",
+  "keywords": [
+    "AI storyboarding",
+    "storyboard workflow",
+    "film previsualization",
+    "advertising storyboard",
+    "animatic"
+  ],
+  "highlights": [
+    "A storyboard is a communication tool: every frame should answer a question about camera, blocking, timing or tone, not just look pretty.",
+    "Break the script into beats and shots before generating images; AI is fast at frames and useless at structure.",
+    "Keep one reusable shot-descriptor block so frames stay consistent, and change only the variables that matter.",
+    "Boards become an animatic: stills on a timeline with scratch voice and music expose pacing problems before anything is shot.",
+    "Number, date and version every frame; unversioned boards cause more production mistakes than bad drawings."
+  ],
+  "bodyParagraphs": [
+    "Storyboarding is where a script stops being words and starts being decisions: where the camera goes, what the audience sees first, how long a beat holds. AI image tools make frames cheap, which sounds like a pure win until you notice that a hundred beautiful, inconsistent frames communicate less than twelve rough, consistent ones.",
+    "This guide is about using AI inside a professional boarding workflow for short films, commercials and music videos. It covers script breakdown, fidelity choices, prompt consistency, animatics and review, and it assumes you can draw at least a rectangle and an arrow, because those two skills still matter more than the model."
+  ],
+  "sections": [
+    {
+      "id": "what-boards-are-for",
+      "heading": "What a Storyboard Is Actually For",
+      "paragraphs": [
+        "A board is an argument about the film. For a director, it is a way to test staging and coverage before money is spent. For a client, it is a way to approve an idea without imagining it. For a crew, it is a shared reference for framing, wardrobe, props and VFX. Each audience needs something different, and AI can generate all of them, but not from the same prompt.",
+        "The most useful board is not the most rendered one. It is the one where each frame clearly answers a question: is this a wide or a close? Who is in frame? Where is the camera? What changed from the previous frame? If a gorgeous frame does not answer those, it is a mood board, not a storyboard."
+      ]
+    },
+    {
+      "id": "script-breakdown",
+      "heading": "Break the Script Down Before You Draw",
+      "paragraphs": [
+        "Start with a beat board: one index card per story beat, written as a sentence in present tense. Then break each beat into shots, each with a purpose (establish, reaction, detail, transition) and an estimated duration. Only then generate images. Doing this first is the difference between a board that cuts and a pile of images that do not.",
+        "For a thirty-second ad, that might be eight to twelve shots. For a three-minute short, sixty to a hundred. Write the shot list in a spreadsheet with columns for shot number, beat, description, camera, duration, audio and status. The spreadsheet becomes your prompt queue, your review tracker and your animatic edit list."
+      ],
+      "table": {
+        "headers": ["Shot", "Beat", "Frame description", "Camera", "Duration"],
+        "rows": [
+          ["01", "Establish", "Empty street at dawn, steam from a grate", "Wide, slow push", "4s"],
+          ["02", "Character", "Hero enters frame, back to camera", "Medium, follow", "3s"],
+          ["03", "Detail", "Hand turns a doorknob", "Close-up, static", "2s"],
+          ["04", "Reveal", "Door opens into warm light", "Wide, low angle", "4s"]
+        ]
+      }
+    },
+    {
+      "id": "fidelity",
+      "heading": "Choose the Right Fidelity",
+      "paragraphs": [
+        "There are three useful levels. Rough boards are for structure: black-and-white sketches, stick figures if necessary, fast enough to change. Production boards are for department heads: readable staging, wardrobe notes, camera direction, arrows. Pitch boards are for clients: more rendered, consistent character, a clear visual tone. AI is strongest at the third and weakest at the first, because the first needs speed and disposability more than beauty.",
+        "A good rule is to board rough, pitch rendered, and shoot from the rough plus a shot list. If you over-render too early, the client falls in love with a frame the production cannot afford. If you under-render the pitch, the client cannot see the idea. Match effort to the decision being made.",
+        "One more fidelity trick: board the ending first. The final image is the hardest to get right and the one the client remembers, and boarding it early tells you what the rest of the film has to set up. A common failure is a board that builds beautifully for thirty frames and ends on a shrug. If the last frame is strong, the middle becomes engineering; if it is weak, no amount of pretty coverage saves the pitch. Then board the opening image, because the first and last frames are the bookends a viewer actually remembers."
+      ]
+    },
+    {
+      "id": "workflow",
+      "heading": "The Boarding Workflow",
+      "paragraphs": [
+        "The loop below keeps structure ahead of generation. The back edge from review to frames is normal; the back edge from frames to breakdown should be rare, because changing structure late invalidates the whole board.",
+        "Generate in batches by scene, never by shot. A scene generated together shares lighting and style; shots generated one at a time drift. Name files with scene and shot numbers, and keep a selects folder so the animatic only ever points at approved frames."
+      ],
+      "diagram": {
+        "title": "AI storyboard workflow",
+        "caption": "Structure first, frames second, animatic third. Review can send you back to frames, but a structural note should send you back to the script.",
+        "nodes": [
+          { "id": "script", "label": "Script and beat board", "detail": "one card per beat", "kind": "start" },
+          { "id": "shotlist", "label": "Shot list spreadsheet", "detail": "purpose · camera · duration", "kind": "step" },
+          { "id": "descriptor", "label": "Write shot descriptor block", "detail": "style · lens · aspect ratio", "kind": "step" },
+          { "id": "frames", "label": "Generate frames by scene", "detail": "4-6 variants per shot", "kind": "step" },
+          { "id": "review", "label": "Review and annotate", "detail": "client notes · arrows · numbering", "kind": "decision" },
+          { "id": "animatic", "label": "Build animatic", "detail": "stills · scratch VO · music · timing", "kind": "step" },
+          { "id": "approve", "label": "Lock the board", "detail": "versioned PDF and shot list", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "script", "to": "shotlist" },
+          { "from": "shotlist", "to": "descriptor" },
+          { "from": "descriptor", "to": "frames" },
+          { "from": "frames", "to": "review" },
+          { "from": "review", "to": "animatic", "label": "approved" },
+          { "from": "review", "to": "frames", "label": "visual notes" },
+          { "from": "review", "to": "shotlist", "label": "structural notes" },
+          { "from": "animatic", "to": "approve" }
+        ]
+      }
+    },
+    {
+      "id": "prompting",
+      "heading": "Prompting for Consistent Frames",
+      "paragraphs": [
+        "Write one descriptor block and reuse it verbatim: medium, style, lens, palette, lighting, aspect ratio, level of detail. Then change only the subject, the action and the camera. For example: black-and-white graphite storyboard, 16:9, soft pencil shading, consistent character with short hair and a red scarf, wide shot, eye level. Consistency comes from repetition plus a reference image, not from adjectives.",
+        "Camera language belongs in the prompt because it changes composition. Use terms like wide establishing, medium over-the-shoulder, close-up, low angle, top-down, dolly in, handheld. Add arrows and notes in a second pass with a drawing app or the board tool, not in the prompt; models are bad at legible annotation, and annotation is half the value of a board."
+      ],
+      "callout": "If a frame needs an arrow to be understood, draw the arrow. Do not spend ten generations trying to get the model to draw it."
+    },
+    {
+      "id": "animatic",
+      "heading": "From Board to Animatic",
+      "paragraphs": [
+        "Drop the approved frames into an editor at the planned durations, add scratch voiceover, temp music and a few sound effects, and you have an animatic: the cheapest place to discover that your opening is four seconds too long. Watch it muted, then with sound, then with someone who has not read the script. Their confusion is data.",
+        "AI video can take the animatic further: animate a few key frames with a slow push or a parallax move to sell the tone in a pitch. Keep it selective. A fully animated previz invites feedback on motion when you still need feedback on story, and it costs credits you will want later."
+      ]
+    },
+    {
+      "id": "review-tools",
+      "heading": "Review, Version and Tool Picks",
+      "paragraphs": [
+        "Number every frame, date every export, and put the version in the filename. Use a PDF with one frame per page and a notes column, or a board tool where clients can comment on a frame. The most common production failure is not a bad drawing; it is a note given on an old version that never made it into the new one.",
+        "Pick tools by stage: image generators for frames, a dedicated board app for sequencing and annotation, an NLE for the animatic, and a video model for selective previz. Do not try to make one tool do all four."
+      ],
+      "table": {
+        "headers": ["Tool type", "Best for", "Watch out for"],
+        "rows": [
+          ["Image generator (Midjourney, Firefly)", "Pitch frames, mood, lighting", "Character drift, illegible text and arrows"],
+          ["Board app (Boords, Storyboarder)", "Sequencing, annotation, client review", "Manual drawing time, limited AI"],
+          ["NLE (Resolve, Premiere)", "Animatic timing, scratch audio", "Overkill for a five-frame pitch"],
+          ["Video model (Runway)", "Selective previz of hero shots", "Cost, motion distractors during story review"]
+        ]
+      },
+      "bullets": [
+        "Boarding before the shot list, so frames have no job.",
+        "Over-rendering the pitch and under-boarding the production.",
+        "No frame numbers, so notes cannot be traced.",
+        "Character changing hair, age or wardrobe between frames.",
+        "Stills with no durations, so the animatic has no rhythm."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can AI replace a storyboard artist?",
+      "answer": "It replaces the rendering, not the decisions. An artist's value is staging, continuity and knowing what the frame must communicate. AI is a fast pencil for those decisions, but someone still has to make them, and clients still pay for taste and iteration."
+    },
+    {
+      "question": "Which AI tool is best for storyboards?",
+      "answer": "Use an image generator for frames, a board app for sequencing and notes, and an editor for the animatic. The best single tool depends on whether you need speed (sketch), tone (render) or timing (animatic); no single model does all three well."
+    },
+    {
+      "question": "How do I keep characters consistent across frames?",
+      "answer": "Reuse one descriptor block verbatim, provide a reference image for the character, and generate a scene at a time. Accept some drift and fix hero frames by hand; perfect consistency is usually not worth the generations it costs."
+    },
+    {
+      "question": "Do I still need a shot list if I have boards?",
+      "answer": "Yes. The board shows composition; the shot list carries duration, camera, audio, VFX notes and status. The two together are the production document, and the shot list is what survives when the board changes."
+    }
+  ],
+  "references": [
+    { "title": "Midjourney", "url": "https://www.midjourney.com/", "publisher": "Midjourney" },
+    { "title": "Boords", "url": "https://boords.com/", "publisher": "Boords" },
+    { "title": "Storyboarder", "url": "https://wonderunit.com/storyboarder/", "publisher": "Wonder Unit" },
+    { "title": "Adobe Firefly", "url": "https://www.adobe.com/products/firefly.html", "publisher": "Adobe" },
+    { "title": "Runway", "url": "https://runwayml.com/", "publisher": "Runway" }
+  ],
+  "relatedLinks": [
+    { "label": "More AI Tool Guides", "href": "/blog" },
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" }
+  ]
+}

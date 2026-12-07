@@ -1,0 +1,172 @@
+{
+  "id": "guide-role-prompting-guide",
+  "slug": "role-prompting-guide",
+  "title": "Role Prompting: Give the Model a Job, Not a Costume",
+  "excerpt": "Why 'you are a senior engineer' sometimes helps and usually does not: writing a role as a job description with responsibilities, decision rules and an output contract, plus a reusable template.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-11-09T09:00:00.000Z",
+  "updatedAt": "2026-11-09T09:00:00.000Z",
+  "readingTimeMin": 8,
+  "coverImage": "/images/blog/guide-role-prompting-guide.svg",
+  "coverAlt": "A job description card with responsibilities, rules and output contract",
+  "keywords": [
+    "role prompting",
+    "persona prompting",
+    "system prompt design",
+    "LLM personas",
+    "AI prompt roles"
+  ],
+  "highlights": [
+    "Roles change vocabulary, priorities and tone; they do not install expertise or facts the model does not have.",
+    "A costume is adjectives ('world-renowned expert'); a job is responsibilities, inputs, decision rules, escalation policy and an output contract you can test.",
+    "Pair every authority claim with a limit, such as 'you triage; you do not diagnose', or the persona will bluff outside its scope.",
+    "Roles combine well with rubrics and schemas and poorly with nothing else; if you are writing a fourth paragraph about expertise, write decision rules instead."
+  ],
+  "bodyParagraphs": [
+    "Role prompting is the practice of telling a model who it is: 'you are a senior security engineer', 'you are a patient math tutor'. It works, when it works, because it shifts vocabulary, priorities and the distribution of plausible answers. A model told it is reviewing code for security issues is more likely to mention injection than naming conventions.",
+    "It does not install expertise. The model's knowledge is what it is; the role mostly changes how that knowledge is selected and expressed. That is why elaborate costumes produce confident tone more reliably than correct content. Flattery is not a capability.",
+    "The useful version of a role is closer to a job description: responsibilities, inputs, decision criteria, escalation rules and an output contract. That version constrains behavior in ways you can test."
+  ],
+  "sections": [
+    {
+      "id": "why-roles-work",
+      "heading": "Why Roles Work, and When They Don't",
+      "paragraphs": [
+        "A role is a compression of context. It tells the model which register to use, which concerns to prioritize and which conventions to follow, without spelling out every rule. For open-ended work such as critique, tutoring or drafting, that compression is genuinely useful.",
+        "For factual work it is mostly cosmetic. Asking a model to 'act as a world-class doctor' does not add medical knowledge, and it can add unwarranted confidence. The role is a lens, not a database.",
+        "There is also a measurement problem. Role effects are easy to feel and hard to isolate: a persona changes tone, which changes how confident the output seems, which changes how you rate it. If you want to know whether a role helps, grade outputs against a rubric with the role and without it, blind to which is which. Most of the time the rubric score barely moves while the subjective preference moves a lot.",
+        "Roles are also context-dependent. The same persona that helps a brainstorming task can hurt a classification task by adding caveats and prose. Before you reuse a system prompt across features, test it on each one; a role tuned for open-ended critique is often the wrong shape for extraction."
+      ]
+    },
+    {
+      "id": "job-not-costume",
+      "heading": "A Job Description, Not a Costume",
+      "paragraphs": [
+        "A costume describes identity with adjectives. A job describes work with nouns and verbs. Compare 'you are an expert editor' with 'you are a copy editor. You check grammar, enforce the house style guide, flag unsupported claims, and return a table of changes with line numbers. You do not rewrite for taste unless asked.'",
+        "The second version is testable. You can hand it three paragraphs and check whether it returned the table, whether it flagged the right claims, and whether it respected the 'do not rewrite' constraint. The first version gives you no way to know if it did the job.",
+        "Jobs also scale better across models. Adjective-heavy personas depend on how a particular model was tuned to respond to flattery. A clear job with explicit outputs survives a model swap because it is mostly ordinary specification.",
+        "Length is a smell. A job description can be three sentences plus a format contract. A costume usually needs a paragraph of adjectives to feel convincing. When you cut the adjectives and the output gets worse, the role was doing real work; when nothing changes, you were paying tokens for atmosphere."
+      ]
+    },
+    {
+      "id": "building-a-role",
+      "heading": "Building a Role Prompt That Stays Useful",
+      "paragraphs": [
+        "Start with the outcome: what artifact should exist at the end? Then work backwards through the responsibilities that produce it, the inputs needed, and the decisions the role must make. Only then write the identity sentence, and keep it short.",
+        "Add a refusal and escalation policy. A role with no escape hatch will invent, bluff or overreach rather than say 'this needs a human'. Explicit rules like 'if the diff touches authentication, stop and flag it' convert a vague persona into a bounded worker.",
+        "Finally, test with edge cases that a real professional would handle differently from a generic assistant: ambiguous requirements, a request outside the role's scope, a case where the correct answer is 'I need more information'. If the role does not change those behaviors, it is decoration.",
+        "Keep the role in one place. If the system prompt says 'be concise' and the task prompt says 'explain thoroughly', the model will average them into something inconsistent. Put stable traits in the system message, put the job for this call in the user message, and make conflicts explicit rather than accidental."
+      ],
+      "diagram": {
+        "title": "From persona to job",
+        "caption": "Write the job first. The identity sentence is the last thing you add, and the first thing you cut when the prompt gets long.",
+        "nodes": [
+          { "id": "outcome", "label": "Define the outcome artifact", "detail": "what must exist at the end", "kind": "start" },
+          { "id": "duties", "label": "List responsibilities", "detail": "3-5 concrete duties", "kind": "step" },
+          { "id": "inputs", "label": "Specify inputs and access", "detail": "what arrives, in what form", "kind": "step" },
+          { "id": "rules", "label": "Write decision and escalation rules", "detail": "priority · refusal · human gate", "kind": "step" },
+          { "id": "contract", "label": "Define the output contract", "detail": "format · fields · length", "kind": "step" },
+          { "id": "test", "label": "Test with edge cases", "detail": "ambiguous · out of scope · missing info", "kind": "step" },
+          { "id": "decide", "label": "Behavior matches the job?", "detail": "compare against a rubric", "kind": "decision" },
+          { "id": "ship", "label": "Ship and version the prompt", "detail": "record model + settings", "kind": "end" },
+          { "id": "tighten", "label": "Tighten the weakest rule", "detail": "one change at a time", "kind": "step" }
+        ],
+        "edges": [
+          { "from": "outcome", "to": "duties" },
+          { "from": "duties", "to": "inputs" },
+          { "from": "inputs", "to": "rules" },
+          { "from": "rules", "to": "contract" },
+          { "from": "contract", "to": "test" },
+          { "from": "test", "to": "decide" },
+          { "from": "decide", "to": "ship", "label": "yes" },
+          { "from": "decide", "to": "tighten", "label": "no" },
+          { "from": "tighten", "to": "test", "label": "re-test" }
+        ]
+      }
+    },
+    {
+      "id": "worked-example",
+      "heading": "Worked Example: A Code Reviewer",
+      "paragraphs": [
+        "Role: senior code reviewer for a TypeScript service. Responsibilities: find correctness bugs, security issues and missing tests; rank findings by severity; do not comment on formatting. Input: a unified diff plus the relevant test output. Output: JSON with findings, each having file, line, severity, category, explanation and a suggested fix.",
+        "Decision rules: a finding is high severity if it can corrupt data, leak secrets or break auth. If the diff changes a public API, require a changelog entry. If tests fail for reasons unrelated to the diff, say so instead of blaming the change. Escalate if the diff touches payment code.",
+        "The result is a reviewer you can route: the JSON is machine-readable, the severity rubric is auditable, and the escalation rule protects the risky path. None of that came from the phrase 'you are an expert'. It came from the job description around it.",
+        "Note what is missing: the prompt never says 'be thorough' or 'act like a staff engineer'. Thoroughness is encoded as required categories, and seniority is encoded as a severity rubric and an escalation rule. Those are behaviors you can check, which is the whole point."
+      ]
+    },
+    {
+      "id": "failure-modes",
+      "heading": "The Failure Modes of Personas",
+      "paragraphs": [
+        "Personas can encourage bluffing. A model told it is a doctor may give medical advice with more confidence than the evidence warrants. The role raises the expected register of the answer, which is dangerous when the register outruns the knowledge.",
+        "Keep roles honest. Say what the role does, not what awards it has won. Pair every authority claim with a limit: 'you are a triage assistant; you do not diagnose'. And never use a role to argue the model out of a refusal it should keep.",
+        "A role can also collide with the user's real goal. A 'legal advisor' persona will hedge and disclaim when the user wants a plain-language summary; a 'concise assistant' persona will drop the caveat that mattered. Write the role for the task, not for the vibe of the domain."
+      ],
+      "bullets": [
+        "Authority inflation: the role claims credentials the model does not have.",
+        "Scope creep: the persona answers questions outside its job.",
+        "Conflict with safety rules: a role that implies bypassing limits.",
+        "Sycophancy: flattering personas can make the model agree with the user.",
+        "Style over substance: the output sounds expert but is unchecked."
+      ]
+    },
+    {
+      "id": "roles-vs-alternatives",
+      "heading": "Roles vs Other Techniques",
+      "paragraphs": [
+        "Roles are one lever among several, and they are usually the weakest one on their own. The table shows what each technique actually changes."
+      ],
+      "table": {
+        "headers": ["Technique", "Changes", "Doesn't change"],
+        "rows": [
+          ["Role / persona", "Vocabulary, priorities, tone, checklist", "Knowledge, facts, capability"],
+          ["Few-shot examples", "Format, label boundaries", "Reasoning depth"],
+          ["Explicit rubric", "Judgment consistency, severity", "Missing context"],
+          ["Structured output", "Parseability, field coverage", "Whether the fields are correct"]
+        ]
+      }
+    },
+    {
+      "id": "template",
+      "heading": "A Reusable Template",
+      "paragraphs": [
+        "Fill this in before you write any persona sentence. If the template feels too heavy for the task, the task probably does not need a role at all.",
+        "Store the filled template next to the outputs it produced. When someone asks why the reviewer missed a bug, the answer is usually a missing responsibility or an escalation rule that never fired, and you can only see that if the prompt and the output are side by side."
+      ],
+      "code": {
+        "language": "text",
+        "filename": "role-template.txt",
+        "snippet": "ROLE: <one sentence: function, not credentials>\nAUDIENCE: <who reads the output>\nINPUTS: <what you will receive, with delimiters>\nRESPONSIBILITIES:\n- <3-5 concrete duties>\nDECISION RULES:\n- <what counts as high priority>\n- <when to ask for more information>\n- <when to escalate or refuse>\nOUTPUT CONTRACT:\n- <format, length, required fields>\nOUT OF SCOPE:\n- <what not to do>"
+      }
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Do role prompts actually improve accuracy?",
+      "answer": "Mostly no. They improve style, format and prioritization. If you need accuracy, supply evidence, a rubric or a verifier. Test the role on your own task instead of assuming expertise language helps."
+    },
+    {
+      "question": "Should I tell the model it is an expert?",
+      "answer": "Describe the job and the standards, not the awards. Expertise claims add confidence, not knowledge, and can make wrong answers sound better than they are."
+    },
+    {
+      "question": "Can a role prompt cause hallucinations?",
+      "answer": "Yes, especially authority-heavy personas with no escalation policy. The model may answer outside its scope because the role implies it should always have an answer."
+    },
+    {
+      "question": "Where does the role go in the prompt?",
+      "answer": "Put stable role behavior in the system message and task-specific roles in the user message. Keep it consistent across calls so you can attribute changes in output to changes in the prompt."
+    }
+  ],
+  "references": [
+    { "title": "System Prompts", "url": "https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/system-prompts", "publisher": "Anthropic" },
+    { "title": "Prompt Engineering Guide", "url": "https://platform.openai.com/docs/guides/prompt-engineering", "publisher": "OpenAI" },
+    { "title": "Prompting Strategies", "url": "https://ai.google.dev/gemini-api/docs/prompting-strategies", "publisher": "Google" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

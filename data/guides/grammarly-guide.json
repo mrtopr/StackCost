@@ -1,0 +1,171 @@
+{
+  "id": "guide-grammarly-guide",
+  "slug": "grammarly-guide",
+  "title": "How to Use Grammarly Without Losing Your Voice",
+  "excerpt": "A practical guide to Grammarly: setting goals and style so suggestions fit your intent, triaging corrections instead of accepting everything, using generative rewrites as options, and keeping your own voice in the final draft.",
+  "category": "Tech Guide",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-08-24T09:00:00.000Z",
+  "updatedAt": "2026-08-24T09:00:00.000Z",
+  "readingTimeMin": 9,
+  "coverImage": "/images/blog/guide-grammarly-guide.svg",
+  "coverAlt": "Grammarly triage cover: a draft passes through correctness, clarity and voice checks",
+  "keywords": [
+    "Grammarly",
+    "Grammarly tutorial",
+    "preserve writing voice",
+    "AI writing assistant",
+    "Grammarly Premium",
+    "editing workflow"
+  ],
+  "highlights": [
+    "Grammarly is a filter, not a ghostwriter: accept correctness suggestions by default, challenge clarity suggestions, and treat style suggestions as opinions.",
+    "Set document goals, a language variant and a personal dictionary early, because the same sentence can be a error in one register and a deliberate choice in another.",
+    "Generative rewrites are most useful when you ask for several options and keep only the phrase that sounds like you, rather than replacing whole paragraphs.",
+    "Read the final draft aloud before accepting it: a sentence that satisfies every green check but cannot be spoken has lost the voice you wanted.",
+    "Tone detection is descriptive, not prescriptive. It tells you how the text lands; you decide whether that is the landing you intended."
+  ],
+  "bodyParagraphs": [
+    "Grammarly is an AI writing assistant that checks spelling, grammar, punctuation, clarity, engagement and delivery, and it also offers generative rewrites and tone feedback. It runs as a browser extension, desktop app, mobile keyboard and integrations inside tools like Google Docs, Word and email clients. That omnipresence is the point: it edits wherever you write. It is also the risk. A tool that is always on will sand down stylistic choices you never consciously made.",
+    "The goal of this guide is not to use less of it. It is to use it selectively. You will set up goals and style so suggestions match your intent, build a triage habit that separates errors from preferences, use generative features as a source of options rather than replacements, and finish with a read-aloud check that no algorithm can do for you."
+  ],
+  "sections": [
+    {
+      "id": "what-it-changes",
+      "heading": "What Grammarly Actually Changes",
+      "paragraphs": [
+        "Grammarly's suggestions fall into a few families. Correctness covers spelling, grammar and punctuation, where the advice is usually objective. Clarity covers wordiness, passive voice, tangled sentences and vague phrasing, where the advice is often right but sometimes wrong for your purpose. Engagement and delivery cover tone, formality and readability, which are matters of audience and intent. Generative features go further and rewrite or compose text.",
+        "The distinction matters because these categories deserve different trust levels. A missing comma is a bug. A suggested rewrite of a deliberately long sentence in a narrative essay is a style opinion. If you accept all suggestions with one click, you optimize for Grammarly's house style, which is clear, neutral and a little bland. That is a fine default for a support article and a bad default for an essay, a joke or a personal note."
+      ]
+    },
+    {
+      "id": "setup",
+      "heading": "Setup: Goals, Style and Dictionary",
+      "paragraphs": [
+        "Install the extension or desktop app and sign in. Then spend ten minutes on configuration. Set your language variant, such as American or British English, so spelling suggestions stop fighting you. Add names, jargon and invented terms to the personal dictionary; this alone removes a large share of noisy alerts. If you write for a team, look at style guides and brand tones, which let an organization encode preferences instead of relying on everyone's individual settings.",
+        "Before a serious piece of writing, set the document goals: audience, formality, domain and intent. Goals change which suggestions are emphasized. For a legal memo, lean formal and technical. For a newsletter, lean informal and persuasive. If you write in multiple registers, create the habit of setting goals per document rather than leaving the defaults in place. The tool cannot preserve a voice it does not know you are aiming for."
+      ],
+      "bullets": [
+        "Pick your English variant once.",
+        "Add names, product terms and jargon to the dictionary.",
+        "Set audience and formality goals per document.",
+        "Create a team style guide if several people edit the same brand voice.",
+        "Decide where Grammarly runs and where it is disabled, such as code files."
+      ]
+    },
+    {
+      "id": "triage",
+      "heading": "The Triage Workflow",
+      "paragraphs": [
+        "Edit in passes instead of chasing every underline as it appears. First pass: accept correctness suggestions, but read each one; even grammar tools are wrong occasionally, especially with intentional fragments. Second pass: review clarity suggestions one at a time and ask whether the original ambiguity was intended. Third pass: look at tone and delivery, and decide whether the reported impression is the one you want. Then stop looking at the tool and read the piece yourself.",
+        "A useful rule is to reject any suggestion that changes your meaning even if it improves the sentence. Clarity tools optimize for easy parsing, and sometimes difficulty is the point: a caveat, a qualification, a rhetorical pause. Keep those. The final arbiter is not the green underline; it is whether a careful reader would understand and hear you in the text."
+      ],
+      "diagram": {
+        "title": "Keeping your voice while editing with Grammarly",
+        "caption": "Most people collapse this into accept-all. The middle decision is where your voice survives.",
+        "nodes": [
+          { "id": "draft", "label": "Write the draft freely", "detail": "no tool interruptions", "kind": "start" },
+          { "id": "correct", "label": "Fix correctness", "detail": "spelling, grammar, punctuation", "kind": "step" },
+          { "id": "clarity", "label": "Does the rewrite change my meaning?", "kind": "decision" },
+          { "id": "keep", "label": "Reject and keep the original", "detail": "add to dictionary if recurring", "kind": "step" },
+          { "id": "accept", "label": "Accept the clearer version", "kind": "step" },
+          { "id": "tone", "label": "Check tone against intent", "kind": "decision" },
+          { "id": "aloud", "label": "Read aloud and publish", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "draft", "to": "correct" },
+          { "from": "correct", "to": "clarity" },
+          { "from": "clarity", "to": "keep", "label": "yes" },
+          { "from": "clarity", "to": "accept", "label": "no" },
+          { "from": "keep", "to": "tone" },
+          { "from": "accept", "to": "tone" },
+          { "from": "tone", "to": "aloud", "label": "matches intent" },
+          { "from": "tone", "to": "draft", "label": "wrong register" }
+        ]
+      }
+    },
+    {
+      "id": "generative",
+      "heading": "Using Generative Rewrites Without Outsourcing Your Voice",
+      "paragraphs": [
+        "When a generative feature rewrites a paragraph, ask for options rather than a replacement. Prompt it with your intent: \"Give me three shorter versions of this paragraph that keep the skeptical tone and the specific number.\" Then take the best sentence, not the best paragraph. Mixing one generated sentence into your own draft preserves rhythm; swapping whole sections tends to produce a patchwork register.",
+        "Another good pattern is to use generation for the part you hate writing, such as transitions, subject lines or the polite version of a blunt email, and keep the part that carries your thinking. If you use it to draft, always edit the draft yourself. The output is a suggestion with the same status as a red underline: useful input, not a verdict. And never let it invent facts, names or numbers; check every specific claim against a source."
+      ]
+    },
+    {
+      "id": "walkthrough",
+      "heading": "Walkthrough: Editing a Founder Update",
+      "paragraphs": [
+        "Suppose you have written a 600-word update to investors and customers. Your voice is direct, a little dry, and you use short sentences for bad news. Set the goals to a business audience with a neutral-to-informal tone, then run the check. Accept the comma fixes and the misspelled name. When it suggests splitting your one long sentence about the delay, read both versions: the long one may carry the hesitation you intend, or it may just be tangled. Decide sentence by sentence.",
+        "For the opening, ask a generative tool for three alternatives, each under 40 words, and keep the one that sounds like you. For the closing, ignore engagement suggestions that add enthusiasm you do not feel; a founder update is not a landing page. Finally, read it aloud. If a sentence trips you, fix it. If it sounds smoother than you would ever speak, that is a warning, not a win."
+      ],
+      "table": {
+        "headers": ["Suggestion type", "Default policy", "When to override"],
+        "rows": [
+          ["Spelling and punctuation", "Accept", "Names, code, deliberate fragments"],
+          ["Grammar", "Accept after reading", "Stylized dialogue or voice"],
+          ["Clarity and concision", "Review individually", "Caveats, nuance, rhythm"],
+          ["Engagement", "Mostly ignore", "Marketing copy that genuinely needs energy"],
+          ["Tone and delivery", "Use as feedback", "When the reported tone is intentional"],
+          ["Full rewrite", "Take a phrase, not the paragraph", "When you are truly stuck"]
+        ]
+      }
+    },
+    {
+      "id": "limits",
+      "heading": "Pricing, Privacy and Who Should Skip It",
+      "paragraphs": [
+        "Grammarly has a free tier with core correctness checks and paid plans that unlock fuller rewrites, tone adjustments, plagiarism checks and team style guides. Generative features are often metered by usage. Plans change frequently, so check the official pricing page rather than trusting a number in a guide. If you write for a living, the paid tier usually pays for itself in editing time; if you write occasionally, the free tier is plenty.",
+        "Privacy deserves a look before you paste client contracts or unpublished manuscripts. Any cloud writing tool processes text on a server, and the terms and settings determine what is retained. Read them, and use organizational controls if you write for a company. Skip Grammarly for highly sensitive material unless your organization has approved it. Skip it, too, if you write fiction with a strong stylized voice and find the constant underlines distracting; your editor is the better tool there."
+      ]
+    },
+    {
+      "id": "mistakes",
+      "heading": "Mistakes That Sand Your Voice Down",
+      "paragraphs": [
+        "The biggest mistake is one-click acceptance. The second is writing with the tool on, which nudges you toward safe sentences before the idea is even finished. Draft with it off, edit with it on. The third is over-polishing: every sentence optimized for clarity produces prose with no texture, no jokes and no personality. Leave a few edges.",
+        "Watch for register drift as well. If your tone comes back more formal after every pass, you are converging on the tool's default, not your own. Keep an old piece you like open beside you as a reference. And remember that the tool does not know your audience, your relationship with them or what you are trying to risk. You do."
+      ],
+      "bullets": [
+        "Accepting every suggestion without reading.",
+        "Drafting with the underlines on and self-censoring early.",
+        "Letting clarity rewrites remove necessary caveats.",
+        "Over-formalizing a casual audience.",
+        "Pasting confidential text without checking the terms.",
+        "Trusting a plagiarism checker as a legal clearance."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Grammarly make my writing sound generic?",
+      "answer": "It can if you accept every suggestion. Use it for correctness, review clarity changes against your meaning, and ignore style advice that flattens your register. Read the final text aloud as a check."
+    },
+    {
+      "question": "Is Grammarly free?",
+      "answer": "There is a free tier with core checks and paid plans with fuller rewrites, tone tools, plagiarism checks and team style guides. Feature bundles and prices change, so check the official site."
+    },
+    {
+      "question": "Where does Grammarly work?",
+      "answer": "As a browser extension, desktop app, mobile keyboard and integrations in common editors and email clients. Coverage varies by platform, so check the official support documentation for yours."
+    },
+    {
+      "question": "Is my text private?",
+      "answer": "Grammarly processes text in the cloud, so your text is governed by its terms and your account settings. Read the current privacy policy before pasting confidential material."
+    },
+    {
+      "question": "Can I use it for academic writing?",
+      "answer": "For grammar and clarity, yes, but check your institution's policy on AI assistance and never use it to generate content you present as your own. A plagiarism checker is not a substitute for citation."
+    }
+  ],
+  "references": [
+    { "title": "Grammarly", "url": "https://www.grammarly.com/", "publisher": "Grammarly" },
+    { "title": "Grammarly Support", "url": "https://support.grammarly.com/", "publisher": "Grammarly" },
+    { "title": "Grammarly Blog", "url": "https://www.grammarly.com/blog/", "publisher": "Grammarly" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

@@ -1,0 +1,177 @@
+{
+  "id": "guide-ai-music-videos",
+  "slug": "ai-music-videos",
+  "title": "How to Make AI Music Videos",
+  "excerpt": "A practical workflow for AI music videos: read the track, build a beat map, write a treatment, generate coherent footage, handle performance shots, edit to the music and deliver a cut that feels directed rather than shuffled.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-11-21T09:00:00.000Z",
+  "updatedAt": "2026-11-21T09:00:00.000Z",
+  "readingTimeMin": 10,
+  "coverImage": "/images/blog/guide-ai-music-videos.svg",
+  "coverAlt": "Waveform and film frames arranged like a music video timeline",
+  "keywords": [
+    "AI music video",
+    "AI music video workflow",
+    "Suno",
+    "Runway music video",
+    "Kling AI video"
+  ],
+  "highlights": [
+    "Start from a beat map, not from prompts: tempo, section markers and hit points decide what every shot must do.",
+    "A treatment with one visual rule and three recurring images beats a folder of unrelated pretty clips.",
+    "Generate coverage for choruses first; the verse can survive on inserts and atmosphere, the hook cannot.",
+    "Cut picture to the waveform and let sound lead: a mediocre shot on a hit reads better than a great shot half a beat late.",
+    "Plan for roughly four to eight generated variants per usable shot, and budget credits around the chorus."
+  ],
+  "bodyParagraphs": [
+    "A music video is a rhythm problem wearing a visual costume. The song already has structure, dynamics and a hook, and your job is to make the images agree with it. AI video tools make footage cheap, which means the hard part is no longer shooting; it is deciding what the video is about and then cutting it with musical discipline.",
+    "This guide covers a full workflow for a three-to-four minute track: reading the song, mapping beats, writing a treatment, generating coherent footage, handling performance and lip-sync shots, editing to the music, and finishing. It is written for a solo creator using tools like Suno for music, Runway or Kling for video, and DaVinci Resolve for the edit."
+  ],
+  "sections": [
+    {
+      "id": "pick-a-lane",
+      "heading": "Pick a Lane: Performance, Narrative, Visualizer or Hybrid",
+      "paragraphs": [
+        "Before touching a generator, decide what kind of video this is. A performance video centers the artist or a stand-in, with direct address and energy. A narrative video tells a small story with the song as score. A visualizer leans on abstract motion, type and color. A hybrid cuts between two of these, which is usually the most forgiving format for AI: the narrative carries the verses, the performance or visualizer carries the chorus.",
+        "The choice determines your shot budget. Narrative needs coverage, continuity and a payoff. Performance needs a consistent face and gestures. Visualizer needs almost no continuity but a strong design system. For a first project, pick a hybrid with one character, two locations and a chorus visual motif, and you will finish something coherent."
+      ],
+      "bullets": [
+        "Performance: one character, direct address, strong gestures, repeatable lighting.",
+        "Narrative: four to six story beats, two locations, one visual payoff.",
+        "Visualizer: type, gradients, abstract motion, beat-synced cuts.",
+        "Hybrid: narrative verses, chorus motif, one recurring image that ties it together."
+      ]
+    },
+    {
+      "id": "beat-map",
+      "heading": "Start From the Track: Stems, Tempo and a Beat Map",
+      "paragraphs": [
+        "Import the track into your editor and mark the structure before writing a single prompt: intro, verse, pre-chorus, chorus, bridge, outro, plus the downbeats of each section and the biggest hits. If you have stems, drop them in as separate tracks and look at the waveform of the drums; if not, tap markers manually against the waveform. This beat map becomes the skeleton of the edit and the shot list.",
+        "Tempo tells you how long a cut can live. At 120 BPM a bar is two seconds, so a four-second shot spans two bars and a montage can cut on every bar without feeling frantic. Mark the hook's first hit precisely; that is where the video's biggest image belongs. Having the map first also prevents the classic AI music video failure: beautiful clips that never quite land on the music."
+      ],
+      "table": {
+        "headers": ["Section", "Energy", "Shot strategy", "Generation budget"],
+        "rows": [
+          ["Intro", "Low", "One long establishing shot, slow push", "2-3 shots"],
+          ["Verse", "Medium", "Narrative coverage, inserts, 3-5s cuts", "8-12 shots"],
+          ["Pre-chorus", "Rising", "Shortening cuts, closer framing", "4-6 shots"],
+          ["Chorus", "High", "Hero shots, motif, fastest cuts", "10-14 shots"],
+          ["Bridge", "Contrast", "New location or abstraction", "4-6 shots"],
+          ["Outro", "Falling", "Return to opening image, long take", "2-3 shots"]
+        ]
+      }
+    },
+    {
+      "id": "treatment",
+      "heading": "Write a Treatment, Not a Prompt",
+      "paragraphs": [
+        "A treatment is one page: the concept in a sentence, the visual rule, the recurring images, the palette, the locations, and how the video ends. The visual rule is the most important line. Examples: everything is shot through glass; the world changes color on each chorus; the character never appears in the same room twice; every verse is a different decade. A rule gives unrelated generated shots a reason to belong together.",
+        "Write the treatment before generating anything and keep it open beside your shot list. When a clip is beautiful but off-concept, the treatment tells you to drop it. Without one, you will keep it, and the video becomes a mood board with music."
+      ],
+      "callout": "If you cannot describe the video in one sentence with a noun and a verb, you do not have a concept yet, only a vibe."
+    },
+    {
+      "id": "production-loop",
+      "heading": "The Production Loop",
+      "paragraphs": [
+        "The loop below assumes you already have the track and the beat map. Notice that the edit can send you back to generation, but generation never sends you back to the treatment unless something is genuinely broken; protect the concept from your own shiny clips.",
+        "Work in passes: first a rough animatic using stills on the beat map, then hero shots for the chorus, then coverage for verses, then performance inserts. Generating in this order means that if time or credits run out, the most important part of the video is already done."
+      ],
+      "diagram": {
+        "title": "AI music video production loop",
+        "caption": "The chorus is generated first because it is the part viewers judge. Verses can be carried by inserts and atmosphere; the hook cannot.",
+        "nodes": [
+          { "id": "track", "label": "Track and stems", "detail": "tempo · sections · hits", "kind": "start" },
+          { "id": "beatmap", "label": "Beat map", "detail": "markers on downbeats and hook", "kind": "step" },
+          { "id": "treatment", "label": "One-page treatment", "detail": "concept · visual rule · palette", "kind": "step" },
+          { "id": "animatic", "label": "Still animatic", "detail": "stills cut to the song", "kind": "step" },
+          { "id": "hero", "label": "Generate chorus heroes", "detail": "4-8 variants per shot", "kind": "step" },
+          { "id": "coverage", "label": "Generate verse coverage", "detail": "inserts · atmosphere · narrative", "kind": "step" },
+          { "id": "cut", "label": "Edit to waveform", "detail": "cut on hits · J/L cuts · match motion", "kind": "decision" },
+          { "id": "finish", "label": "Grade, grain and deliver", "detail": "consistent look · captions · master", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "track", "to": "beatmap" },
+          { "from": "beatmap", "to": "treatment" },
+          { "from": "treatment", "to": "animatic" },
+          { "from": "animatic", "to": "hero" },
+          { "from": "hero", "to": "coverage" },
+          { "from": "coverage", "to": "cut" },
+          { "from": "cut", "to": "finish", "label": "cut works" },
+          { "from": "cut", "to": "hero", "label": "chorus lacks a moment" }
+        ]
+      }
+    },
+    {
+      "id": "visual-identity",
+      "heading": "Keeping a Visual Identity Across Three Minutes",
+      "paragraphs": [
+        "AI clips drift. The fix is the same as in short films: reference sheets and a locked style block. Build a character sheet for the performer and a plate set for each location, then paste one identical style paragraph into every prompt: film stock, lens, palette, lighting, grain. Changing the style sentence between shots is the most common reason a music video looks like a compilation.",
+        "Use recurring motifs deliberately. A color that only appears in the chorus, a shape that repeats, a camera move that returns at the bridge: these are cheap continuity and they make the video feel authored. Keep a small motif library (three to five images) and force each one to appear at least twice."
+      ]
+    },
+    {
+      "id": "performance",
+      "heading": "Performance Shots and Lip Sync",
+      "paragraphs": [
+        "Performance is the hardest part to fake. If the artist is available, shoot one clean performance take on a phone or webcam against a simple background and use AI for the world around it rather than the face. If you must generate the performer, keep the framing loose: profile, silhouette, wide, hands, back of the head, and save direct address for a few hero moments. Loose framing hides the uncanny valley that close-up lip sync falls into.",
+        "When you do attempt lip sync, generate the shot from a clear still with a neutral expression, keep the line short, and cut away quickly. A two-second sync shot surrounded by reaction and detail shots reads as a performance; an eight-second one reads as a puppet. Always check that the mouth shapes match the actual words rather than just the rhythm."
+      ]
+    },
+    {
+      "id": "edit",
+      "heading": "Edit to the Music",
+      "paragraphs": [
+        "Lay the track in your timeline, set markers on every section and major hit, and cut picture against the waveform. Match cuts to transients: drum hits, vocal starts, the drop. Use J and L cuts so picture changes slightly before or after the sound, which feels more musical than perfectly aligned cuts. Repeat a shot with a different crop or speed on a repeated lyric, and let the chorus have the fastest cutting while the bridge breathes.",
+        "A useful exercise is to cut the whole video silently first, then watch it with sound. If the rhythm still reads, the edit is structurally sound. Then do the reverse: listen with your eyes closed and note where the music asks for a change you did not make. Finally, trim every shot by two to four frames; AI shots almost always have dead frames at the start and end."
+      ]
+    },
+    {
+      "id": "delivery",
+      "heading": "Delivery, Budget and Mistakes",
+      "paragraphs": [
+        "Deliver at the platform's aspect ratio: 16:9 for YouTube, 9:16 for Shorts and Reels, and 1:1 or 4:5 if you need feed crops. Make a vertical version deliberately rather than cropping the wide one blindly; re-frame key shots and rebuild the captions. Export a clean master with no burned-in text, plus a captioned version, and keep your project and generated clips organized by song section.",
+        "Budgets vary wildly by model and resolution, but a four-minute video is typically forty to eighty usable shots. At four to eight variants each, that is a few hundred generations, so plan credits around the chorus and treat the rest as coverage. Mistakes to avoid: generating without a beat map, changing the style block between shots, spending everything on verses, overusing morph transitions, and letting a cool clip override the treatment."
+      ],
+      "bullets": [
+        "No beat map, so the video never lands on the music.",
+        "Different look in every shot because the style block changed.",
+        "Full-length generated clips instead of trimming to the good frames.",
+        "Lip-sync close-ups that outstay their welcome.",
+        "No vertical version, which is where most of the audience is.",
+        "Music used without checking the license for the video platform."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I make a music video with AI for my own song?",
+      "answer": "Yes, and it is the most common use case. Use your own track or one you have licensed, generate footage, and edit it yourself. If you used an AI music generator like Suno, check its terms for how the output can be used in videos."
+    },
+    {
+      "question": "How much footage do I need for a three-minute music video?",
+      "answer": "Plan on forty to eighty usable shots, or roughly two to four minutes of selects after trimming. That requires a few hundred generations at four to eight variants per shot, so generate the chorus first and stop when the section works."
+    },
+    {
+      "question": "How do I sync AI clips to the beat?",
+      "answer": "Mark the tempo and section changes in your editor, cut on transients, and use J and L cuts around the hits. Trim the first and last few frames of every generated clip, since models often produce dead motion there."
+    },
+    {
+      "question": "Is lip sync good enough to show the singer's face?",
+      "answer": "Briefly and at a distance, yes; long close-ups still look uncanny. Favor profile, wide shots, hands, and reaction cuts, and reserve two-second sync shots for hero moments. A real performance plate for the face plus AI for everything else is the most reliable hybrid."
+    }
+  ],
+  "references": [
+    { "title": "Suno", "url": "https://suno.com/", "publisher": "Suno" },
+    { "title": "Runway", "url": "https://runwayml.com/", "publisher": "Runway" },
+    { "title": "Kling AI", "url": "https://klingai.com/", "publisher": "Kling AI" },
+    { "title": "DaVinci Resolve", "url": "https://www.blackmagicdesign.com/products/davinciresolve", "publisher": "Blackmagic Design" },
+    { "title": "Adobe After Effects", "url": "https://www.adobe.com/products/aftereffects.html", "publisher": "Adobe" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

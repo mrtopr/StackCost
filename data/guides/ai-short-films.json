@@ -1,0 +1,196 @@
+{
+  "id": "guide-ai-short-films",
+  "slug": "ai-short-films",
+  "title": "How to Make an AI Short Film End to End",
+  "excerpt": "A full production pipeline for AI short films: script and shot list, look development, keyframes, image-to-video generation, selects, sound design, editing, finishing, budgets and the mistakes that make films feel generated.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-11-21T09:00:00.000Z",
+  "updatedAt": "2026-11-21T09:00:00.000Z",
+  "readingTimeMin": 11,
+  "coverImage": "/images/blog/guide-ai-short-films.svg",
+  "coverAlt": "A film strip built from generated frames flowing into an edit timeline",
+  "keywords": [
+    "AI short film",
+    "AI filmmaking workflow",
+    "text to video",
+    "image to video",
+    "AI video pipeline"
+  ],
+  "highlights": [
+    "Design the film around what models do well: one action per shot, three to eight seconds, a single camera move, and cut before the model loses the thread.",
+    "Image-to-video beats text-to-video for control: lock a look with keyframes first, then animate only the motion you need.",
+    "Budget by generations, not by minutes: a three-minute film is roughly 40 shots, and six variants per shot means about 240 clips before selects.",
+    "Sound is the cheapest place to gain production value: a designed room tone, foley and a real score do more than another video generation pass.",
+    "Consistency comes from a character sheet and a look bible, not from repeating a long prompt and hoping the seed holds."
+  ],
+  "bodyParagraphs": [
+    "An AI short film is not one prompt that produces five minutes of cinema. It is a normal film pipeline where several stages happen to be generative: you still write a script, board it, design sound and cut it. What changed is that a solo filmmaker can now produce shots that would previously have needed a crew, a location and a budget, which shifts the bottleneck from shooting to taste and logistics.",
+    "This guide walks through a complete short-film workflow using current text-to-video and image-to-video tools, with focus on the parts that actually decide quality: a tight script, a shot list with one idea per shot, keyframes that lock a look, and an edit that hides the seams. It assumes you are making something in the two-to-five-minute range, on a laptop, with a budget measured in tens or low hundreds of dollars."
+  ],
+  "sections": [
+    {
+      "id": "what-it-can-do",
+      "heading": "What Generative Video Is Good At, and Bad At",
+      "paragraphs": [
+        "Current video models are excellent at atmosphere, establishing shots, inserts, stylized worlds and short controlled actions: a figure walks through fog, the camera pushes into a diner, a leaf lands on water. They are much weaker at anything requiring continuity within a shot, precise timing, dialogue with accurate lip sync, hands manipulating objects, readable text, or a performance that changes emotional beat mid-take. Treat those as production constraints, not as prompts to solve.",
+        "The practical rule is one idea per shot, three to eight seconds, one action, one camera move. If a scene needs two beats, make it two shots. Films that respect this look intentional and cut beautifully; films that fight it look like a model trying and failing to remember what it was doing halfway through a take."
+      ],
+      "bullets": [
+        "Strong: establishing shots, inserts, dream sequences, montage, stylized worlds, slow camera moves, weather and light.",
+        "Weak: continuous action, complex hand interaction, legible signage, multi-character blocking, sustained dialogue.",
+        "Design trick: write scenes as postcards, then connect them with sound.",
+        "If a shot needs a performance, shoot it with a person or cast an avatar and accept a different look."
+      ]
+    },
+    {
+      "id": "pre-production",
+      "heading": "Pre-Production: Write the Film You Can Actually Make",
+      "paragraphs": [
+        "Start with a one-to-two page script that is written in shots rather than scenes. A scene heading is fine, but the action lines should describe what the camera sees, one beat at a time. Keep dialogue minimal; if characters must speak, plan for voiceover, off-screen lines or reaction shots instead of lip-sync close-ups. A good AI short often reads like a tone poem or a very visual joke: a clear premise, four to six developments and a button.",
+        "Then build the shot list. This is the single document that keeps the project sane, and it should be boringly detailed: shot number, story beat, duration, generation mode, camera move, audio note and a fallback idea if the model refuses. Plan on roughly 30 to 60 shots for a three-minute film, averaging four to six seconds each. If your shot list implies 120 shots, you have written a longer film than you think.",
+        "Finally, do look development before you generate a single moving frame. Collect ten to twenty reference stills, then write a look bible: palette, lens character, grain, time of day, and the three adjectives that describe the world. Generate still keyframes until one feels like the film, then use it as the anchor for everything else. It is much cheaper to change your mind at the still stage."
+      ],
+      "table": {
+        "headers": ["Shot", "Story beat", "Duration", "Mode", "Fallback"],
+        "rows": [
+          ["01", "Establish the empty street", "6s", "Text to video", "Stock plate with grade"],
+          ["02", "Hero turns the corner", "4s", "Image to video", "Silhouette only"],
+          ["03", "Insert: flyer in hand", "3s", "Image to video", "Still with push-in"],
+          ["04", "Door opens into light", "5s", "Text to video", "Cut to interior"]
+        ]
+      }
+    },
+    {
+      "id": "pipeline",
+      "heading": "The Pipeline at a Glance",
+      "paragraphs": [
+        "The workflow below is deliberately loops, not a straight line. Most quality comes from the back edges: a failed shot sends you back to the keyframe, and an edit that does not cut sends you back to the shot list. Budget your time around the loops rather than the first pass.",
+        "A realistic schedule for a first three-minute short is two evenings of pre-production, two to three evenings of generation and selects, one evening of sound, and one to two evenings of edit and finishing."
+      ],
+      "diagram": {
+        "title": "End-to-end AI short film pipeline",
+        "caption": "Each back edge is a real decision point. When a shot fails, fix the keyframe or the prompt before regenerating; when the cut fails, fix the shot list before generating more coverage.",
+        "nodes": [
+          { "id": "script", "label": "Script in shots", "detail": "premise · beats · minimal dialogue", "kind": "start" },
+          { "id": "shotlist", "label": "Shot list", "detail": "duration · mode · fallback", "kind": "step" },
+          { "id": "look", "label": "Look development", "detail": "reference stills · look bible", "kind": "step" },
+          { "id": "keyframes", "label": "Generate keyframes", "detail": "stills per shot, same style block", "kind": "step" },
+          { "id": "animate", "label": "Animate with image-to-video", "detail": "one action · one camera move", "kind": "step" },
+          { "id": "selects", "label": "Selects pass", "detail": "4-8 variants per shot · name and log", "kind": "decision" },
+          { "id": "sound", "label": "Sound design and score", "detail": "room tone · foley · VO · music", "kind": "step" },
+          { "id": "edit", "label": "Edit and finish", "detail": "cut on motion · grade · grain · upscale", "kind": "step" },
+          { "id": "deliver", "label": "Deliver", "detail": "master · captions · thumbnail", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "script", "to": "shotlist" },
+          { "from": "shotlist", "to": "look" },
+          { "from": "look", "to": "keyframes" },
+          { "from": "keyframes", "to": "animate" },
+          { "from": "animate", "to": "selects" },
+          { "from": "selects", "to": "sound", "label": "enough coverage" },
+          { "from": "selects", "to": "keyframes", "label": "shot drifts" },
+          { "from": "sound", "to": "edit" },
+          { "from": "edit", "to": "deliver" },
+          { "from": "edit", "to": "shotlist", "label": "scene does not cut" }
+        ]
+      }
+    },
+    {
+      "id": "generating-shots",
+      "heading": "Generating Shots That Cut Together",
+      "paragraphs": [
+        "Prefer image-to-video over text-to-video for anything that must match the rest of the film. Generate or select a still keyframe first, then ask the model to animate a specific, small motion. This separates composition from motion: if the composition is wrong you fix a cheap still, and if the motion is wrong you regenerate the clip with the same frame. Text-to-video is best reserved for establishing shots and happy accidents.",
+        "Write motion prompts in the same order every time: subject, action, camera, lens, light, style. Keep the action physically simple and the camera move singular. Words like slow push-in, static tripod, handheld drift and rack focus do real work; words like cinematic masterpiece do almost nothing. If the model offers negative prompts, exclude text, warped hands, extra limbs and fast cuts.",
+        "Generate four to eight variants per shot and name them immediately with the shot number, take and a one-word note, for example s03_take2_hand. Keep a spreadsheet or a folder structure that mirrors the shot list. You will generate hundreds of clips; the failure mode is losing the one good take in a swamp of downloads."
+      ],
+      "code": {
+        "language": "text",
+        "filename": "motion-prompt-template.txt",
+        "snippet": "SUBJECT: lone cyclist in a yellow rain jacket\nACTION: rides slowly from left to right, splashing through a puddle\nCAMERA: static tripod, eye level, 35mm\nLIGHT: overcast dusk, practical streetlights\nSTYLE: muted teal and amber, 35mm grain\nNEGATIVE: text, logos, warped wheels, extra limbs, fast cuts"
+      }
+    },
+    {
+      "id": "consistency",
+      "heading": "Keeping Characters and Worlds Consistent",
+      "paragraphs": [
+        "Consistency is a reference problem, not a prompt problem. Build a character sheet first: a front view, a three-quarter view, a side view and two expressions, all generated from the same description and refined until they look like the same person. Then write one reusable character block and paste it verbatim into every prompt. Reuse seeds where the tool exposes them, and keep wardrobe identical across shots unless the story changes it.",
+        "Do the same for locations. Generate two or three plates of each set from different angles and treat them as canonical. A color script, one small swatch per scene, helps more than you would expect: it exposes when a film accidentally drifts from dusk to noon between shots. If a shot still refuses to match, the cheapest fix is usually to cut away: a reaction, an insert, a silhouette, or a sound bridge."
+      ]
+    },
+    {
+      "id": "sound-and-edit",
+      "heading": "Sound First, Then Edit",
+      "paragraphs": [
+        "Sound carries more production value per dollar than another generation pass. Build four layers: room tone for every location, foley for visible actions, a voice track if there is narration, and music. AI voice tools handle narration well if you direct them, and stock or generated score is fine for a short. The one thing never to skip is room tone under every cut; silence between shots reads as a mistake, not as style.",
+        "Edit to a temp track, not to the clips. Lay the music or a rhythm bed first, then cut picture on the beat or on motion. Cut on the action, give each shot two or three frames of handle, and use J and L cuts so audio leads or trails the picture. When two generated shots do not match, hide the seam with a cutaway, a whip pan, a flash frame or a sound hit rather than a morph transition.",
+        "Finish deliberately: upscale the clips if resolution is low, add a single grain layer over the whole film, grade for consistency, and export at 24 fps with a letterbox if the aspect ratios differ. For audio, target around minus 14 LUFS for web delivery and check the mix on phone speakers."
+      ],
+      "callout": "Cut on motion, not on stillness. A generated shot usually has two usable seconds around the movement; trim to those and the film feels intentional even when the model was not."
+    },
+    {
+      "id": "budget-tools",
+      "heading": "Budget, Tool Picks and Who Should Not Do This",
+      "paragraphs": [
+        "Do the credit math before you start. A three-minute film at five seconds per shot is about 36 shots; six variants each is about 216 generations, plus retries and upscales. At typical consumer video pricing that lands somewhere between twenty-five and a few hundred dollars depending on the model and resolution, and audio adds a little more. The dominant cost is usually your time, not the credits, which is why a tighter shot list is the best budget optimization.",
+        "Choose tools by what you need to control. Some models are strongest on photoreal motion, others on stylized looks or camera control, and the leader changes every few months. Keep an eye on official docs for resolution, duration limits and commercial licensing rather than trusting a list from a blog post, including this one.",
+        "Do not use this pipeline if your film depends on performance, precise dialogue or complex staging; shoot live action and use AI for inserts and effects instead. Do not use it for client work until you have read the tool's commercial terms and disclosed AI use where required. And do not start with a five-minute film: make a forty-five-second one first, finish it, and learn where your time actually goes."
+      ],
+      "table": {
+        "headers": ["Tool type", "Best for", "Watch out for"],
+        "rows": [
+          ["Text-to-video / image-to-video (Runway, Kling, Luma)", "Shot generation, camera moves, style", "Short clip limits, drift, credit cost per retry"],
+          ["Image generation (Firefly, Midjourney)", "Keyframes, character sheets, look development", "Style mismatch with the video model"],
+          ["AI voice (ElevenLabs)", "Narration, temp VO", "Prosody on long takes, cloning consent"],
+          ["NLE (DaVinci Resolve, Premiere)", "Edit, sound, grade, delivery", "Time sink if you skip organization"]
+        ]
+      }
+    },
+    {
+      "id": "mistakes",
+      "heading": "The Mistakes That Make AI Films Feel Generated",
+      "paragraphs": [
+        "The first mistake is writing a film that needs continuity the tools cannot deliver, then papering over it with longer prompts. The second is skipping selects discipline: if you cannot find your best take in ten seconds, you will use a worse one. The third is ignoring sound, which is the fastest signal of amateur work. The fourth is keeping every shot at its full generated length instead of trimming to the two good seconds.",
+        "A useful final test: watch the film with your eyes closed. If the story is incomprehensible, the sound design is carrying nothing. Then watch it muted. If it is incomprehensible again, the picture is carrying nothing. A good short works partially in each direction, and fixing whichever direction fails is usually cheaper than generating more shots."
+      ],
+      "bullets": [
+        "Too many shots, each too long, with no rhythm.",
+        "A different character face in every scene.",
+        "No room tone, so cuts sound like gaps.",
+        "Music that starts at the first frame and never breathes.",
+        "Readable text left to the model instead of added in post."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How much does an AI short film cost to make?",
+      "answer": "For a three-minute short, expect roughly twenty-five to a few hundred dollars in generation credits, plus optional music and voice subscriptions. Your time is the larger cost: plan on fifteen to thirty hours for a first film, most of it in selects and editing."
+    },
+    {
+      "question": "Can I use AI video commercially?",
+      "answer": "It depends on the tool and your plan. Most major video models offer commercial rights on paid tiers, but terms differ and some prohibit specific uses. Read the official terms for each tool you use, keep records of your generations, and disclose AI use where your client or platform requires it."
+    },
+    {
+      "question": "How do I keep a character consistent between shots?",
+      "answer": "Build a character sheet with multiple angles and expressions, write one reusable description block, reuse seeds when available, and lock wardrobe. Generate keyframes from those references, then animate them. If a shot still drifts, cut around it with an insert, reaction or silhouette."
+    },
+    {
+      "question": "Do I need a real video editor for this?",
+      "answer": "Yes, or at least editing skills. Generation produces clips; an NLE produces a film. DaVinci Resolve is free and covers cutting, sound, grading and delivery, so a laptop and Resolve plus a video model is enough to finish a short properly."
+    }
+  ],
+  "references": [
+    { "title": "Runway", "url": "https://runwayml.com/", "publisher": "Runway" },
+    { "title": "Kling AI", "url": "https://klingai.com/", "publisher": "Kling AI" },
+    { "title": "Luma AI", "url": "https://lumalabs.ai/", "publisher": "Luma AI" },
+    { "title": "ElevenLabs", "url": "https://elevenlabs.io/", "publisher": "ElevenLabs" },
+    { "title": "DaVinci Resolve", "url": "https://www.blackmagicdesign.com/products/davinciresolve", "publisher": "Blackmagic Design" },
+    { "title": "Adobe Firefly", "url": "https://www.adobe.com/products/firefly.html", "publisher": "Adobe" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

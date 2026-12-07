@@ -1,0 +1,161 @@
+{
+  "id": "guide-vector-database-guide",
+  "slug": "vector-database-guide",
+  "title": "Vector Databases: Choosing and Tuning One",
+  "excerpt": "How to choose and tune a vector database: what ANN indexes actually do, pgvector vs Qdrant vs Weaviate vs Pinecone, HNSW and IVF parameters, a recall-versus-latency measurement loop, and cost traps.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-10-16T09:00:00.000Z",
+  "updatedAt": "2026-10-16T09:00:00.000Z",
+  "readingTimeMin": 12,
+  "coverImage": "/images/blog/guide-vector-database-guide.svg",
+  "coverAlt": "Vector database tuning loop: embeddings into an HNSW index, queries measured for recall and latency, parameters adjusted",
+  "keywords": [
+    "vector database",
+    "pgvector vs Pinecone",
+    "HNSW tuning",
+    "Qdrant",
+    "vector search recall"
+  ],
+  "highlights": [
+    "A vector database is an approximate nearest-neighbor index plus metadata, filtering and operations: the embedding model usually affects quality more than the database choice.",
+    "Start with the system you already operate: Postgres plus pgvector is the right default for most teams under roughly ten million vectors.",
+    "HNSW trades memory and build time for latency and recall: raising m increases memory, raising ef_construction improves the graph, and ef_search is the runtime knob you tune against recall@k.",
+    "Measure recall against exact search on a sample of your own queries, not against a vendor benchmark; tune until recall@10 and p95 latency both fit your product budget.",
+    "Quantization is the biggest cost lever: 1536-dimension float32 vectors cost about 6 KB each, so a million vectors is roughly 6 GB before index overhead."
+  ],
+  "bodyParagraphs": [
+    "A vector database stores embeddings alongside metadata and answers a deceptively simple query: give me the k items whose vectors are closest to this one. Exact search would compare every vector, which is fine for thousands of rows and hopeless for hundreds of millions. Real systems use approximate nearest-neighbor indexes that trade a little recall for orders of magnitude in speed, plus the operational features that make the index usable: filters, updates, replication, backups and access control.",
+    "Choosing and tuning are mostly empirical. Vendor benchmarks use different datasets, hardware and recall targets, so they rarely predict your workload. This guide explains what the index actually does, compares the common options on operational fit, walks through HNSW and IVF parameters, and gives you a measurement loop so you can tune on your own data instead of vibes."
+  ],
+  "sections": [
+    {
+      "id": "what-it-does",
+      "heading": "What a Vector Database Actually Does",
+      "paragraphs": [
+        "At its core is an index over high-dimensional vectors with a distance metric: cosine similarity for normalized text embeddings, dot product when magnitude matters, Euclidean distance for some image and audio models. The index returns approximate nearest neighbors, usually with a score and the stored payload, and the database layers filtering, persistence, sharding and consistency on top.",
+        "The embedding model decides what 'near' means. Two databases searching the same vectors will agree closely; two embedding models over the same documents will not. If quality is the problem, evaluate embeddings and chunking first. If latency, cost or filtering is the problem, the database is the right lever.",
+        "Payload matters as much as the vector. Store source, section, date, tenant and permission tags with every vector so you can filter before ranking. A brilliant neighbor that the user is not allowed to see is a security bug, not a search result."
+      ]
+    },
+    {
+      "id": "shortlist",
+      "heading": "The Shortlist: pgvector, Qdrant, Weaviate and Pinecone",
+      "paragraphs": [
+        "pgvector is a Postgres extension. You get vector search inside a database you already know, with SQL joins, transactions, row-level security and one backup story. It supports exact search, IVFFlat and HNSW indexes, and newer versions add half-precision and binary quantization for memory savings. For most teams under ten million vectors, it is the sane default.",
+        "Qdrant is a purpose-built vector database written in Rust, with strong payload filtering, scalar and binary quantization, and both cloud and self-hosted options. Weaviate is a Go-based engine with built-in hybrid search, multi-tenancy and modules that call embedding providers for you. Pinecone is fully managed serverless, which means no index operations at all, at a price and with a data-residency conversation to have.",
+        "The right question is not which is fastest on a benchmark but which one your team can run, monitor, back up and afford at your scale."
+      ],
+      "table": {
+        "headers": ["Option", "Model", "Best fit"],
+        "rows": [
+          ["pgvector", "Postgres extension", "Teams already on Postgres, up to low millions of vectors, strong filtering and transactions"],
+          ["Qdrant", "Purpose-built, self-host or cloud", "Filter-heavy workloads, quantization, on-prem control"],
+          ["Weaviate", "Purpose-built, hybrid search", "Built-in vectorizers, multi-tenancy, hybrid BM25 plus vector"],
+          ["Pinecone", "Fully managed serverless", "No-ops teams with spiky scale and no data residency constraint"]
+        ]
+      }
+    },
+    {
+      "id": "choosing",
+      "heading": "Choose on Operational Fit, Not Benchmark Charts",
+      "paragraphs": [
+        "Write down your constraints before comparing products: vector count and growth rate, dimensions, query rate, p95 latency target, filter complexity, tenancy model, update frequency, retention and where the data is allowed to live. A shortlist follows almost automatically. If you need per-tenant isolation and sub-100 ms search, that eliminates more options than any benchmark will.",
+        "Count the hidden work. A managed service removes index tuning and upgrades but adds egress cost, vendor limits and a second system to secure. A self-hosted engine gives control but you own replication, snapshots and version upgrades. pgvector wins on operational simplicity when Postgres already exists, even if a dedicated engine is faster at the extremes.",
+        "Prototype with your own data: 100k real vectors and 100 real queries beat any leaderboard. Measure ingest time, index build time, recall and p95 latency at your target concurrency, then repeat on a second option if the first is close."
+      ]
+    },
+    {
+      "id": "indexes",
+      "heading": "Index Types and the Recall/Latency/Memory Tradeoff",
+      "paragraphs": [
+        "HNSW builds a multi-layer proximity graph. Query starts at a sparse top layer and descends, exploring neighbors at each level. The parameters are m (neighbors per node), ef_construction (build-time search width) and ef_search (query-time width). Higher m means more memory and a better graph; higher ef_construction means slower builds and better edges; higher ef_search means better recall and higher latency. It has no training step and handles incremental inserts well, which is why it is the default almost everywhere.",
+        "IVF clusters vectors with k-means and probes only the nearest clusters. nlist is the number of clusters and nprobe the number searched per query. It builds faster and uses less memory than HNSW, but recall depends on training quality and degrades as data drifts; it also needs a representative sample before the first build.",
+        "Quantization compresses vectors: scalar quantization to int8 cuts memory about four times, binary quantization far more, and product quantization sits between. The tradeoff is recall, often recovered by rescoring the top candidates with full-precision vectors. Memory is usually the binding constraint, so quantization plus rescoring is the standard move at scale."
+      ],
+      "bullets": [
+        "HNSW: best default; tune ef_search first, then m if memory allows.",
+        "IVF: cheap and fast to build; retrain when the data distribution shifts.",
+        "Scalar int8: ~4x memory saving, usually small recall loss with rescoring.",
+        "Binary: enormous savings, needs rescoring and is sensitive to the embedding model.",
+        "Exact search: keep it for evaluation ground truth and small tables."
+      ]
+    },
+    {
+      "id": "tuning-loop",
+      "heading": "Tuning: Measure Before You Turn Knobs",
+      "paragraphs": [
+        "Build a query set of 100 to 500 real questions with their exact nearest neighbors computed by brute force. That ground truth is the only honest baseline. Then sweep ef_search, nprobe or quantization settings and record recall@10, p95 latency, index size and build time for each configuration. Plot recall against latency and pick the knee of the curve, not the maximum of either.",
+        "Tune for the product, not the paper. If your UI shows five results, optimize recall@5. If a reranker follows retrieval, you can tolerate lower recall@50 because the reranker fixes ordering. If filters are common, measure recall with filters applied; post-filtering can silently return fewer than k results when the filter is selective.",
+        "Re-run the loop after changing the embedding model, chunk size or data volume. Index parameters that were optimal at 200k vectors are often wrong at 5 million."
+      ],
+      "diagram": {
+        "title": "The tuning loop",
+        "caption": "Ground truth from exact search makes recall measurable. Ship only when both quality and latency budgets pass; otherwise change one variable and repeat.",
+        "nodes": [
+          { "id": "sample", "label": "Sample real queries", "detail": "100-500 with filters", "kind": "start" },
+          { "id": "truth", "label": "Compute exact neighbors", "detail": "brute-force baseline", "kind": "step" },
+          { "id": "sweep", "label": "Sweep index parameters", "detail": "ef_search · nprobe · quantization", "kind": "step" },
+          { "id": "measure", "label": "Measure recall@k and p95", "detail": "plus memory and build time", "kind": "step" },
+          { "id": "budget", "label": "Within budget?", "detail": "quality and latency targets", "kind": "decision" },
+          { "id": "ship", "label": "Ship the configuration", "detail": "document the tradeoff", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "sample", "to": "truth" },
+          { "from": "truth", "to": "sweep" },
+          { "from": "sweep", "to": "measure" },
+          { "from": "measure", "to": "budget" },
+          { "from": "budget", "to": "ship", "label": "yes" },
+          { "from": "budget", "to": "sweep", "label": "no: one change at a time" }
+        ]
+      }
+    },
+    {
+      "id": "filters-and-hybrid",
+      "heading": "Hybrid Search, Filters and Metadata",
+      "paragraphs": [
+        "Pure vector search is bad at exact strings: error codes, SKUs, names and acronyms. Hybrid search combines dense retrieval with BM25 or another lexical index and fuses the ranked lists, usually with reciprocal rank fusion. Weaviate builds this in; elsewhere you run both queries and merge. It is often the single largest quality improvement for real corpora.",
+        "Filtering strategy matters. Pre-filtering restricts the candidate set before the graph walk, which is correct but can fragment the graph if the filter is very selective. Post-filtering is fast but may return too few results. Good engines handle this adaptively; test your most selective filter, not just the average one.",
+        "Keep metadata normalized and indexed: tenant, source, language, date, permission group. Then enforce access control in the query, never in the prompt."
+      ]
+    },
+    {
+      "id": "mistakes",
+      "heading": "Common Mistakes and Cost Notes",
+      "paragraphs": [
+        "The expensive mistakes are mundane: forgetting that index memory is several times the raw vector size, re-embedding the whole corpus because the model changed without a migration plan, running one collection for all tenants, and benchmarking with random vectors that have none of the clustering of real embeddings. Reindexing is a project, not a button.",
+        "Estimate cost from vectors times dimensions times bytes, then add index overhead: a million 1536-dimension float32 vectors is about 6 GB of raw vectors, and HNSW can add another 50 to 100 percent. Quantization, dimension reduction and shorter embeddings all reduce that bill, but each needs a recall check.",
+        "Finally, monitor the boring metrics: query latency by percentile, index size, insert lag and filtered-result emptiness. Most vector search incidents show up there before a user complains."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Do I need a dedicated vector database?",
+      "answer": "Usually not at first. If you already run Postgres, pgvector handles millions of vectors with real filtering and transactions. Move to a dedicated engine when you outgrow it or need advanced quantization, hybrid search or multi-tenancy."
+    },
+    {
+      "question": "Which similarity metric should I use?",
+      "answer": "Match the embedding model's training objective. Most text embedding models expect cosine similarity on normalized vectors; some retrieval models are trained for dot product. Mixing metrics silently degrades quality, so check the model card."
+    },
+    {
+      "question": "How do I know if my recall is good enough?",
+      "answer": "Measure against exact search on real queries. Recall@10 of 0.95 or higher is a common target for retrieval, but the right threshold depends on what downstream reranking and answer generation do with the results."
+    },
+    {
+      "question": "Why are filtered queries returning fewer results than expected?",
+      "answer": "The filter is probably applied after the approximate search, so the top-k candidates contain few matches. Use an engine with filter-aware search, or over-fetch before filtering, and measure recall with your most selective filter."
+    }
+  ],
+  "references": [
+    { "title": "pgvector", "url": "https://github.com/pgvector/pgvector", "publisher": "pgvector" },
+    { "title": "Pinecone Documentation", "url": "https://docs.pinecone.io/", "publisher": "Pinecone" },
+    { "title": "Qdrant Documentation", "url": "https://qdrant.tech/documentation/", "publisher": "Qdrant" },
+    { "title": "Weaviate Documentation", "url": "https://weaviate.io/developers/weaviate", "publisher": "Weaviate" }
+  ],
+  "relatedLinks": [
+    { "label": "How to Build a RAG Pipeline", "href": "/blog/rag-guide" },
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" }
+  ]
+}

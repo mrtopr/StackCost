@@ -1,0 +1,188 @@
+{
+  "id": "guide-claude-guide",
+  "slug": "claude-guide",
+  "title": "How to Use Claude for Long Documents and Code",
+  "excerpt": "A practical guide to Claude for big inputs: reading 200-page documents with page-level evidence, structuring prompts with XML tags, using Projects and Artifacts, and running Claude Code safely on a repository.",
+  "category": "Tech Guide",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-09-23T09:00:00.000Z",
+  "updatedAt": "2026-09-23T09:00:00.000Z",
+  "readingTimeMin": 9,
+  "coverImage": "/images/blog/guide-claude-guide.svg",
+  "coverAlt": "A long document splitting into sections that feed an extraction and verification loop",
+  "keywords": [
+    "Claude tutorial",
+    "how to use Claude",
+    "Claude Projects",
+    "Claude Artifacts",
+    "Claude Code"
+  ],
+  "highlights": [
+    "Claude is strongest when the input is large and the output must be careful: contracts, specifications, research papers, transcripts and repositories.",
+    "Long context is a working memory, not a guarantee of attention: always get a document map with page numbers before asking detailed questions.",
+    "XML-style tags such as <context>, <task> and <constraints> make complex prompts easier for Claude to follow and easier for you to edit.",
+    "Projects keep reference files and instructions across chats, which turns a one-off analysis into a repeatable workspace for a client or codebase.",
+    "For code, split the job: Artifacts for isolated components you want to see running, Claude Code for repository-wide edits with tests and git in the loop."
+  ],
+  "bodyParagraphs": [
+    "Claude is Anthropic's assistant, and it has built a reputation around two kinds of work: reading very long inputs carefully and producing code and prose that hold together over many steps. That makes it a natural fit for contracts, specifications, research papers, transcripts, support archives and repositories that do not fit comfortably in your head.",
+    "This guide is about using it well on those inputs. It covers how Projects and Artifacts fit together, how to get evidence instead of summaries from a 200-page file, how to structure prompts with XML tags, and how to run Claude Code on a real repository without letting an agent commit something you have not reviewed."
+  ],
+  "sections": [
+    {
+      "id": "mental-model",
+      "heading": "The Mental Model: A Careful Reader With a Large Desk",
+      "paragraphs": [
+        "Claude behaves like a careful reader with a very large desk. You can put a whole contract, a codebase snapshot or a year of meeting notes on the desk, and it will work across them. But a large desk is not the same as perfect attention: models tend to weight the beginning and end of a long input more heavily than the middle, and they can lose a detail buried on page 130.",
+        "The practical consequence is that long context rewards structure. If you dump a file and ask 'what is wrong with this?', you get a plausible tour of the obvious parts. If you ask for a map first, then point at specific sections, you get analysis of the parts that matter.",
+        "Claude is available in the web and desktop apps at claude.ai, through the API, and in Claude Code, a terminal-based agent for software work. The apps are for reading, writing and artifacts; the API is for your own products and automation; Claude Code is for repository work where it can edit files and run commands."
+      ]
+    },
+    {
+      "id": "setup",
+      "heading": "Setup: Projects, Files, Styles and Claude Code",
+      "paragraphs": [
+        "Create a Claude account and pick the plan that matches your usage; free, paid personal, team and enterprise tiers differ mainly in limits, administration and data controls, so check the current lineup at anthropic.com. Install the desktop app if you work with local files often, and keep the browser version handy for quick sessions.",
+        "In the app, Projects are the unit of organization. A Project holds reference files, custom instructions and its own chats. Make one per client, per codebase, or per research thread, and upload the documents that should always be in scope: the contract, the style guide, the architecture notes, the previous report. Then start chats inside it instead of re-uploading the same files every time.",
+        "Styles let you save a writing voice, which is useful for teams that want drafts to sound like the company. Artifacts open a side panel where code, documents, diagrams and small apps render and can be iterated in place. For terminal work, install Claude Code from npm, authenticate, and open it inside a git repository rather than in your home directory."
+      ],
+      "code": {
+        "language": "bash",
+        "filename": "terminal",
+        "snippet": "npm install -g @anthropic-ai/claude-code\ncd path/to/repo\ngit switch -c claude/<task-name>\nclaude"
+      }
+    },
+    {
+      "id": "long-documents",
+      "heading": "Reading Long Documents for Evidence, Not Vapor",
+      "paragraphs": [
+        "The first pass is always a map. Ask for the document's structure with page or section numbers, a one-line description of each part, and the questions the document appears to answer. This gives you a table of contents you can trust more than the model's later recall.",
+        "The second pass is targeted. Choose a section and ask a question that has a checkable answer: 'What notice period applies to termination for convenience, and where is it stated?' Require a verbatim quote plus its page number. Then open the page. If the quote is not there, you have found a hallucination early and cheaply.",
+        "The third pass is synthesis across documents. When comparing a vendor contract against your internal policy, ask for a table with one row per clause, columns for vendor terms, policy requirement and gap, and a final column for the page reference on each side. Tables force specificity in a way prose does not."
+      ],
+      "diagram": {
+        "title": "Long-document loop",
+        "caption": "The verification edge is what separates document analysis from document theatre. Every extracted claim should trace back to a page.",
+        "nodes": [
+          { "id": "ingest", "label": "Ingest the full document", "detail": "PDF · contract · spec · transcript", "kind": "start" },
+          { "id": "map", "label": "Request a structure map", "detail": "sections · page ranges · open questions", "kind": "step" },
+          { "id": "target", "label": "Ask a targeted question", "detail": "one clause · one claim · one page range", "kind": "step" },
+          { "id": "quote", "label": "Require a verbatim quote and page number", "detail": "no paraphrase as evidence", "kind": "step" },
+          { "id": "verify", "label": "Does the quote appear on that page?", "detail": "open the source yourself", "kind": "decision" },
+          { "id": "synthesize", "label": "Synthesize into a table or memo", "detail": "one row per claim · gaps marked", "kind": "step" },
+          { "id": "deliver", "label": "Deliver with confidence labels", "detail": "verified · inferred · unknown", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "ingest", "to": "map" },
+          { "from": "map", "to": "target" },
+          { "from": "target", "to": "quote" },
+          { "from": "quote", "to": "verify" },
+          { "from": "verify", "to": "synthesize", "label": "yes" },
+          { "from": "verify", "to": "target", "label": "no, re-ask narrowly" },
+          { "from": "synthesize", "to": "deliver" }
+        ]
+      }
+    },
+    {
+      "id": "prompting",
+      "heading": "Prompting With Structure: Tags, Examples and a Plan",
+      "paragraphs": [
+        "Claude responds well to clearly delimited prompts. Put the source material in a <context> block, the instruction in <task>, the rules in <constraints> and the desired output in <format>. This is not magic syntax; it gives both of you a stable structure to edit when something is wrong.",
+        "Include one or two examples of good output when the format matters. If you want a risk register, show a row from a previous one. If you want terse commit messages, show three. Examples communicate style, level of detail and edge-case handling faster than a paragraph of adjectives.",
+        "For multi-step work, ask for a plan before the artifact: what it will check, in what order, what it will ignore and what it is unsure about. Then approve or correct the plan. This is the cheapest place to catch a wrong assumption, and it mirrors how a good analyst would work with you."
+      ],
+      "code": {
+        "language": "text",
+        "filename": "prompt-template.txt",
+        "snippet": "<context>\n  <document>...</document>\n  <policy>...</policy>\n</context>\n<task>\n  Compare the vendor contract against our policy and list every gap.\n</task>\n<constraints>\n  Quote the vendor text verbatim with a page number.\n  Cite the policy section for each requirement.\n  Mark unknown instead of guessing.\n</constraints>\n<format>\n  Markdown table: clause | vendor terms | policy | gap | evidence\n</format>"
+      }
+    },
+    {
+      "id": "code",
+      "heading": "Code: Artifacts for Components, Claude Code for Repositories",
+      "paragraphs": [
+        "Use Artifacts when you want to see a self-contained thing run: a React component, a small data visualization, a regex tester, a migration script with sample input. Paste the relevant files, ask for the change plus a minimal test, and iterate in the artifact panel. It is a tight loop for isolated work and a poor fit for a 40-file refactor.",
+        "Use Claude Code for repository work. It runs in your terminal, reads the repository, edits files and executes commands with your permission. Start it on a fresh branch, give it a task contract (goal, files in scope, acceptance criteria, test command), and ask for a plan before edits. Review the diff like a pull request: nothing gets committed just because the agent says it passes.",
+        "The two surfaces share a model family but not a workflow. A component in an artifact has no build system, no dependencies and no secrets. A repository has all three, which is exactly why the terminal agent needs guardrails: a worktree or branch, non-production credentials, and a test command you trust."
+      ],
+      "bullets": [
+        "Keep the first Claude Code task under an hour of human work.",
+        "Never let an agent push, deploy or rotate credentials.",
+        "Require the test command in the brief and run it yourself once.",
+        "Use git worktrees so two agent tasks cannot fight over one working tree.",
+        "Ask for the smallest diff that satisfies the acceptance criteria."
+      ]
+    },
+    {
+      "id": "walkthrough",
+      "heading": "Walkthrough: A Vendor Contract Review",
+      "paragraphs": [
+        "Input: a 68-page master services agreement, a 12-page security addendum and your 20-page internal vendor policy. Put all three in a Project once. Then ask for a map of each document, and reconcile the section names so 'Data Protection' in the contract lines up with 'Security Requirements' in the policy.",
+        "Next, request a gap table with five columns: clause, vendor obligation, policy requirement, gap severity and evidence. Require page numbers on both sides and a verbatim quote for every 'high' severity row. Expect the first table to have holes; ask Claude to list the clauses it was least sure about, then re-ask each one with the exact page range.",
+        "Output: a table you can hand to legal, plus a two-page memo that summarizes the five material gaps and recommends which ones to negotiate. The memo is generated; the confidence labels and the final negotiation call are yours. That division of labor is the point."
+      ]
+    },
+    {
+      "id": "limits",
+      "heading": "Limits, Pricing and Who Should Skip It",
+      "paragraphs": [
+        "Claude's context window is large, but pricing, model tiers and usage limits move fast. The API is billed per token, so a 200-page document analyzed ten times costs ten times as much as analyzing it once; in the apps, plan limits govern how much long-context work you can do per period. Check anthropic.com for current plans and docs.anthropic.com for model and API details.",
+        "Skip Claude for real-time questions, for tasks that need to click through your company's internal tools, and for quick autocomplete-style edits where a lighter tool is faster. Its edge is careful work over large inputs, not live data or deep workspace integration."
+      ],
+      "table": {
+        "headers": ["Tool", "Strongest at", "Pick it when"],
+        "rows": [
+          ["Claude", "Long documents, careful prose, artifacts, terminal coding agent", "The input is huge or the output must be precise"],
+          ["ChatGPT", "Breadth of modes, data analysis, image generation", "You want one assistant for mixed everyday work"],
+          ["Gemini", "Google Workspace context and multimodal input", "Your materials live in Gmail, Docs and Drive"],
+          ["Microsoft Copilot", "Grounded work answers inside Office apps", "Your organization runs on Microsoft 365"]
+        ]
+      }
+    },
+    {
+      "id": "mistakes",
+      "heading": "Mistakes to Avoid",
+      "paragraphs": [
+        "The expensive failures are usually about trust and scope, not model quality. These are the ones worth watching."
+      ],
+      "bullets": [
+        "Asking a question about page 130 without ever reading the document map.",
+        "Accepting a paraphrase as evidence instead of a verbatim quote with a page number.",
+        "Uploading confidential contracts to a personal account instead of an approved workspace.",
+        "Letting Claude Code edit files without a branch, a test command or a reviewed plan.",
+        "Treating a polished memo as a finished one: check every number and every citation.",
+        "Using a huge context window when a smaller, cleaner excerpt would answer faster and cheaper."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How long a document can Claude read?",
+      "answer": "Claude's context windows are large, in the hundreds of thousands of tokens and up to a million on some models. Exact limits depend on the model and plan, and a long window still deserves a map-first approach. Check docs.anthropic.com for current numbers."
+    },
+    {
+      "question": "What is the difference between Claude and Claude Code?",
+      "answer": "Claude in the apps is a chat assistant for reading, writing and artifacts. Claude Code is a terminal-based agent that works inside a repository, editing files and running commands with your approval. The model family overlaps; the workflow and risks do not."
+    },
+    {
+      "question": "Are my uploaded files used for training?",
+      "answer": "Anthropic's commercial terms state that customer content is not used to train its models by default, and consumer settings differ. Confirm your plan's current policy at anthropic.com before uploading sensitive material."
+    },
+    {
+      "question": "Is Claude better than ChatGPT for coding?",
+      "answer": "It depends on the task and the harness. Claude is strong at repo-scale reading and careful diffs, especially through Claude Code. ChatGPT is strong for quick scripts and data analysis. Test both on your own repository and compare the diffs and test results, not the demos."
+    }
+  ],
+  "references": [
+    { "title": "Claude", "url": "https://claude.ai/", "publisher": "Anthropic" },
+    { "title": "Anthropic Documentation", "url": "https://docs.anthropic.com/", "publisher": "Anthropic" },
+    { "title": "Anthropic Pricing", "url": "https://www.anthropic.com/pricing", "publisher": "Anthropic" },
+    { "title": "Model Context Protocol", "url": "https://modelcontextprotocol.io/", "publisher": "MCP" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "AI Cost Calculators", "href": "/calculators" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

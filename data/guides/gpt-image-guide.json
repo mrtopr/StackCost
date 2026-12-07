@@ -1,0 +1,185 @@
+{
+  "id": "guide-gpt-image-guide",
+  "slug": "gpt-image-guide",
+  "title": "How to Use GPT Image for Precise Visuals",
+  "excerpt": "A precision-focused guide to GPT Image: write prompts like a creative brief, edit one thing at a time, render text deliberately, iterate without drift, and choose between ChatGPT and the Images API.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-10-28T09:00:00.000Z",
+  "updatedAt": "2026-10-28T09:00:00.000Z",
+  "readingTimeMin": 11,
+  "coverImage": "/images/blog/guide-gpt-image-guide.svg",
+  "coverAlt": "GPT Image cover showing a brief turning into an image, then a single targeted edit, then a final asset",
+  "keywords": [
+    "GPT Image tutorial",
+    "OpenAI image generation",
+    "AI image editing",
+    "text rendering",
+    "image prompts"
+  ],
+  "highlights": [
+    "GPT Image is strongest at instruction-following and editing, so write prompts as a brief with constraints rather than a pile of style adjectives.",
+    "Edit one attribute at a time; multi-change prompts make it impossible to tell which instruction caused the regression.",
+    "Text rendering is best treated as layout: specify exact strings, hierarchy, case and placement, then proof it like a typo-sensitive deliverable.",
+    "Keep the same image as the input across iterations when identity matters; regenerating from text loses the details you already approved.",
+    "ChatGPT is right for conversational exploration, the Images API is right for repeatable sizes, formats, batches and product integration."
+  ],
+  "bodyParagraphs": [
+    "GPT Image is OpenAI's image generation and editing model family, available inside ChatGPT and through the Images API. What distinguishes it from earlier diffusion-style tools is instruction following: it is unusually good at doing what you say with the objects, layout and text in a scene, and at editing an existing image without repainting the whole thing. That makes it a precision tool more than a vibe tool.",
+    "This guide is for people producing real assets: social images, product mockups, diagrams, thumbnails, editorial illustrations and UI-adjacent visuals. We will cover how to brief the model, how to edit without drift, how to get text right, and how to choose between the chat surface and the API. Model names and parameter options change, so verify the current ones in OpenAI's image generation documentation."
+  ],
+  "sections": [
+    {
+      "id": "what-it-does-well",
+      "heading": "What GPT Image Does Well (and Where It Slips)",
+      "paragraphs": [
+        "It is strong at composition with multiple elements, following spatial instructions ('the red mug to the left of the laptop, label facing camera'), rendering short text, editing specific regions, preserving the rest of an image, transparent backgrounds and producing clean, flat graphic looks. It is also good at being told what not to do, which is rare among image models.",
+        "It slips on fine text at small sizes, exact brand marks, repeated patterns, hands in complex poses, photoreal human detail at close range and highly specific product geometry. Long prompts with contradictory constraints also degrade: if you ask for 'minimalist but richly detailed' and 'warm but cool', the model averages. When an output is wrong, look for the contradiction in the brief before blaming the model."
+      ],
+      "bullets": [
+        "Strong: layouts, edits, short text, flat illustration, product mockups, transparent assets.",
+        "Weak: tiny typography, exact logos, intricate hands, perfect repetition, photoreal identity.",
+        "Fix: shorten the brief, remove contradictions, edit the previous image instead of regenerating."
+      ]
+    },
+    {
+      "id": "surfaces",
+      "heading": "ChatGPT vs the Images API",
+      "paragraphs": [
+        "ChatGPT is the right place to explore. You can talk through an idea, ask for variations, attach a reference and iterate conversationally. It is also the right place for one-off assets and for people who do not want to touch code. The downside is less control over exact size, format and reproducibility.",
+        "The Images API is the right place for production. You get explicit size, quality, background and output format options, image inputs for edits, and the ability to batch. You can wire it into a design pipeline, store the request parameters with the output, and regenerate deterministically-ish when a client asks for one more variation. Check the current API reference for parameter names, because they have changed across model versions.",
+        "A sane hybrid: explore in ChatGPT, then move the winning prompt and reference image into the API for the final sizes and formats."
+      ]
+    },
+    {
+      "id": "prompting",
+      "heading": "The Prompt: Describe the Deliverable, Not the Vibe",
+      "paragraphs": [
+        "Write the prompt like a creative brief with a deliverable at the top. What is it, who is it for, what is in frame, where are things, what style, what constraints? A useful order is: asset type and purpose, subject and count, layout and spatial relationships, text and typography, style and palette, background, constraints.",
+        "Be concrete about quantities and positions: 'three icons in a row, evenly spaced', 'headline top-left, product bottom-right', 'a single hand holding the card'. Image models are bad at implied quantities; if you need exactly four, say four and say what they are. Use negatives sparingly and specifically: 'no drop shadows, no gradient background' is better than 'no ugliness'.",
+        "For photoreal work, describe the camera and light rather than 'photorealistic, 8k'. Focal length, source, direction and quality of light do more than quality adjectives."
+      ],
+      "code": {
+        "language": "text",
+        "filename": "gpt-image-brief.txt",
+        "snippet": "Deliverable: 1536x1024 hero image for a developer blog post\nSubject: a single ceramic coffee mug on a matte desk, no people\nLayout: mug right of center, negative space on the left for a headline\nText: none inside the image\nStyle: soft studio photography, muted warm palette, shallow depth of field\nLight: large window light from the left, gentle falloff\nConstraints: no logo, no steam, no clutter, no gradient background"
+      },
+      "callout": "If the model keeps adding something, remove the word that invited it. Negative prompts work better when the positive description is already clean."
+    },
+    {
+      "id": "editing",
+      "heading": "Editing: Change One Thing at a Time",
+      "paragraphs": [
+        "Editing is where GPT Image earns its keep, and where discipline matters most. Give the model the previous image as input and one instruction: 'change the mug to dark blue', 'remove the cable', 'make the background transparent', 'replace the headline with the exact text ...'. If you ask for five changes, you cannot tell which one broke the composition, and you cannot roll back one of them.",
+        "Keep a version chain: v1 base, v2 color, v3 text, v4 cleanup. Name them and save the prompt for each. When a version regresses, go back to the last good one rather than trying to 'undo' in prose. The model has no memory of what you liked; the file does.",
+        "Use masks or region selection if your surface supports them. Local edits preserve global consistency far better than a full-image instruction. If a change keeps leaking into untouched areas, the edit is too broad: narrow the region or the instruction."
+      ],
+      "diagram": {
+        "title": "The precision edit loop",
+        "caption": "The regression edge is the important one: go back to the last good file, not forward with more instructions.",
+        "nodes": [
+          { "id": "brief", "label": "Write the asset brief", "detail": "purpose · size · constraints", "kind": "start" },
+          { "id": "base", "label": "Generate the base image", "detail": "composition · palette · subject", "kind": "step" },
+          { "id": "inspect", "label": "Inspect at 100%", "detail": "text · edges · hands · repetition", "kind": "decision" },
+          { "id": "edit", "label": "Apply one targeted edit", "detail": "one attribute · region if possible", "kind": "step" },
+          { "id": "compare", "label": "Compare with last good", "detail": "did anything else change?", "kind": "decision" },
+          { "id": "export", "label": "Export final size and format", "detail": "PNG · JPG · transparent", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "brief", "to": "base" },
+          { "from": "base", "to": "inspect" },
+          { "from": "inspect", "to": "edit", "label": "needs a fix" },
+          { "from": "edit", "to": "compare" },
+          { "from": "compare", "to": "export", "label": "clean" },
+          { "from": "compare", "to": "edit", "label": "still off" },
+          { "from": "compare", "to": "base", "label": "regressed" }
+        ]
+      }
+    },
+    {
+      "id": "text",
+      "heading": "Text Rendering: Specify the Layout, Then Proof It",
+      "paragraphs": [
+        "Text is much better than it used to be, but it is still typography, not magic. Give the exact string in quotes, the case, the hierarchy and the position: 'headline \"Build faster\" in bold sans-serif, top-left, two lines; subhead \"Ship with confidence\" in regular, directly below'. Keep the amount of text small. One headline and one subhead is reliable; a paragraph is not.",
+        "Proof every string character by character, including punctuation and capitalization. Models transpose letters, duplicate words and invent plausible-looking text in the background. If the text is the deliverable, generate the image without text and set the type in a design tool; that is still the most reliable workflow, and it gives you real fonts and real kerning.",
+        "If you must have text in-image, iterate on it separately from the imagery. Get the picture right first, then add or correct the text as a targeted edit."
+      ]
+    },
+    {
+      "id": "walkthrough",
+      "heading": "A Three-Asset Walkthrough",
+      "paragraphs": [
+        "Brief: three social assets for a fictional note-taking app, same visual system, different messages. Asset one is a hero with the app mark and the line 'Capture the thought'. Asset two shows a phone mockup with the line 'Find it later'. Asset three is a simple icon pattern with no text. The constraint is a consistent palette and a flat, editorial look.",
+        "I generate the hero first: a clean desk scene, negative space on the left, one warm accent color, no text. I inspect it, fix the one bad shadow with a targeted edit, then add the headline as a separate edit. That hero becomes the reference for the next two: same palette, same light, same level of detail, different content. Each asset gets one or two edits, not ten. At the end I export PNG for the hero, JPG for the pattern and a transparent PNG for the app mark, and keep the prompt chain with the files.",
+        "The result is a set, not three lucky images, because the reference and the constraints carried across."
+      ],
+      "table": {
+        "headers": ["Asset", "Prompt core", "Edit", "Export"],
+        "rows": [
+          ["Hero", "Desk scene, negative space left, warm accent", "Fix shadow, add headline", "PNG 1536x1024"],
+          ["Phone", "Same palette, phone mockup, soft light", "Correct screen text", "PNG 1024x1536"],
+          ["Pattern", "Flat icon grid, no text, same palette", "Remove one busy icon", "JPG 1024x1024"],
+          ["App mark", "Simple mark on transparent", "Tighten edges", "Transparent PNG"]
+        ]
+      }
+    },
+    {
+      "id": "limits-mistakes",
+      "heading": "Limits, Cost and the Mistakes That Show",
+      "paragraphs": [
+        "API pricing is per image and depends on size, quality and whether you are generating or editing, so a cheap draft at low quality and a final at high quality is a normal two-pass workflow. Chat surface usage is tied to your plan. Moderation can refuse or alter prompts, and outputs may carry provenance metadata; check OpenAI's terms and policies for what you can do with the results.",
+        "The mistakes that show are process mistakes: briefs with contradictions, five edits at once, regenerating from text when you should edit the file, accepting text without proofing, and upscaling a weak concept. Fix the process and the model looks much smarter."
+      ],
+      "table": {
+        "headers": ["Need", "GPT Image fit", "Alternative"],
+        "rows": [
+          ["Layout with short text", "Strong", "GPT Image plus a design tool for type"],
+          ["Targeted image edits", "Strong", "GPT Image edit with the prior file"],
+          ["Photoreal identity", "Moderate", "Photography or a specialized portrait workflow"],
+          ["Many sizes and formats", "Strong", "Images API"],
+          ["Exact logo reproduction", "Weak", "Vector logo file, placed in a design tool"]
+        ]
+      },
+      "bullets": [
+        "Do not put contradictory style words in one brief.",
+        "Do not request multiple edits in one instruction.",
+        "Do not regenerate when you can edit the last good file.",
+        "Do not trust rendered text without proofing.",
+        "Do not treat a low-quality draft as a final asset."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is GPT Image free?",
+      "answer": "It is available through ChatGPT plans and paid API usage. What you get depends on your subscription and the current model lineup, so check OpenAI's pricing page for the latest allowances."
+    },
+    {
+      "question": "What is GPT Image best at?",
+      "answer": "Instruction following and editing: precise object placement, short text rendering, targeted changes to an existing image and clean graphic layouts. It is less reliable for tiny typography, exact logos and photoreal identity."
+    },
+    {
+      "question": "How do I edit an image without changing the rest?",
+      "answer": "Pass the previous image as input, make one change per request, use a mask or region if available, and keep a version chain. If a change leaks into other areas, narrow the instruction rather than adding more instructions."
+    },
+    {
+      "question": "Can GPT Image render text accurately?",
+      "answer": "For short strings, yes, often. For long text, small sizes or exact brand typography, generate the image without text and set the type in a design tool. Always proof rendered strings character by character."
+    },
+    {
+      "question": "Should I use ChatGPT or the API?",
+      "answer": "Use ChatGPT to explore and iterate conversationally. Use the Images API when you need exact sizes, formats, backgrounds, batches or integration into a product. Move your winning prompt from one to the other."
+    }
+  ],
+  "references": [
+    { "title": "OpenAI Image Generation Guide", "url": "https://developers.openai.com/api/docs/guides/image-generation", "publisher": "OpenAI" },
+    { "title": "OpenAI API Documentation", "url": "https://platform.openai.com/docs", "publisher": "OpenAI" },
+    { "title": "OpenAI", "url": "https://openai.com/", "publisher": "OpenAI" },
+    { "title": "OpenAI Policies", "url": "https://openai.com/policies/", "publisher": "OpenAI" }
+  ],
+  "relatedLinks": [
+    { "label": "More AI Tool Guides", "href": "/blog" },
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" }
+  ]
+}

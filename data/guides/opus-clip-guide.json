@@ -1,0 +1,179 @@
+{
+  "id": "guide-opus-clip-guide",
+  "slug": "opus-clip-guide",
+  "title": "How to Use OpusClip to Turn Long Videos into Shorts",
+  "excerpt": "A practical guide to OpusClip: uploading long videos, tuning clip detection, editing captions and reframing, and shipping shorts that actually hold attention on TikTok, Reels and Shorts.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-08-11T09:00:00.000Z",
+  "updatedAt": "2026-08-11T09:00:00.000Z",
+  "readingTimeMin": 9,
+  "coverImage": "/images/blog/guide-opus-clip-guide.svg",
+  "coverAlt": "OpusClip workflow cover: long video in, ranked vertical shorts out",
+  "keywords": [
+    "OpusClip tutorial",
+    "AI video clipping",
+    "turn long videos into shorts",
+    "OpusClip virality score",
+    "YouTube Shorts workflow"
+  ],
+  "highlights": [
+    "OpusClip transcribes a long video, ranks candidate moments with a virality score, and renders vertical clips with auto-reframing and animated captions in one pass.",
+    "A 45-minute podcast typically yields 8-12 candidates; expect to keep only 3-5 after human review, because the score is a heuristic and not an audience guarantee.",
+    "Clip quality is bounded by source quality: clean single-speaker audio and a 1080p upload matter more than any caption template.",
+    "Prompt-based clipping is the underrated mode: describing the exact moment you want beats accepting the top-ranked generic highlight.",
+    "Treat every clip as a draft: fix transcript errors, trim the first second, and re-hook before exporting to a scheduler."
+  ],
+  "bodyParagraphs": [
+    "OpusClip is an AI video repurposing tool: you give it a long recording -- a podcast, webinar, interview or stream -- and it returns short vertical clips with captions, reframing and a score that guesses which ones will perform. It is aimed at creators and social teams who already have long-form content and need a repeatable shorts pipeline without a full editing suite.",
+    "The tool is best understood as a first-pass editor, not an autopilot. It finds plausible moments, cuts them, and formats them; you still decide what is actually good. This guide covers the full workflow from upload to scheduled short, the settings that change output quality, and the habits that keep a clipping session from producing ten near-identical clips."
+  ],
+  "sections": [
+    {
+      "id": "mental-model",
+      "heading": "The Mental Model: Transcript In, Ranked Clips Out",
+      "paragraphs": [
+        "Under the hood, OpusClip does four things: it transcribes the source, segments it into candidate moments, scores those moments, and renders each one as a standalone clip. The transcript is the real input -- every cut, caption and edit is anchored to it -- so any transcription error becomes a caption error or an awkward cut. The virality score combines signals from the transcript and the clip's structure into a single number, which is useful for sorting but easy to over-trust.",
+        "The practical consequence is that OpusClip rewards sources with clear speech and self-contained stories. A rant with no setup, a panel where speakers overlap, or a demo that only makes sense with twenty minutes of context will produce clips that look fine and land flat. Before uploading, ask whether a stranger could understand a 40-second slice without the rest of the video; if not, the tool cannot fix that for you."
+      ]
+    },
+    {
+      "id": "setup",
+      "heading": "Setup: Prep the Source Before You Upload",
+      "paragraphs": [
+        "Create an account, then connect the social accounts you want to publish to if you plan to schedule inside OpusClip. Upload an MP4 or MOV, or paste a YouTube link to skip the upload entirely. Set the spoken language correctly, since the tool uses it for transcription, and pick the platform preset: 9:16 for Shorts, Reels and TikTok, and 1:1 or 4:5 only when you have a specific reason.",
+        "Source quality dominates output quality. Export at 1080p or better, normalize audio so speech sits around -14 LUFS, and trim dead air at the front. If the recording has multiple speakers, note who they are in the project name or description; you will use that context when reviewing clips."
+      ],
+      "bullets": [
+        "Use a 1080p MP4 with AAC audio; avoid re-encoded, low-bitrate exports.",
+        "Trim the first 30 seconds of setup -- intros rarely make good shorts.",
+        "Upload the cleanest audio mix available, not the version drowning in background music.",
+        "Name the project after the episode so clips stay findable later.",
+        "Set the correct language; mixed-language audio confuses transcription."
+      ]
+    },
+    {
+      "id": "clipping-workflow",
+      "heading": "The Clipping Workflow, Step by Step",
+      "paragraphs": [
+        "The default flow is: upload, let OpusClip analyze, review the ranked clips, edit the keepers, then export or schedule. Analysis is the slow part and it runs asynchronously, so start it and do something else. When it finishes you get a list of candidates with a score, a transcript and a preview for each.",
+        "Review in descending score order but do not accept blindly. Watch each clip once with sound and ask three questions: does the first line create a reason to keep watching, does the clip make sense without context, and does it end somewhere intentional? A clip that fails the first question can often be saved by trimming to a later line; a clip that fails the second should be discarded.",
+        "Editing is where most of the value is created. Fix names and jargon in the transcript, trim the dead first second, shorten the caption line length, check the reframing so the speaker is not cropped at the chin, and add a simple hook if the opening line is weak. Then export at 1080x1920 and schedule with platform-appropriate titles."
+      ],
+      "diagram": {
+        "title": "Long video to scheduled short",
+        "caption": "The review gate is the important part: a clip should stand alone before it gets edited, and editing should not be used to rescue context that is missing entirely.",
+        "nodes": [
+          { "id": "upload", "label": "Upload or link the long video", "detail": "1080p MP4 or YouTube URL", "kind": "start" },
+          { "id": "analyze", "label": "Transcribe, segment and score", "detail": "candidate moments ranked by virality score", "kind": "step" },
+          { "id": "review", "label": "Review each candidate", "detail": "hook · context · ending", "kind": "decision" },
+          { "id": "edit", "label": "Edit the keeper", "detail": "transcript fixes · trim · captions · reframe", "kind": "step" },
+          { "id": "export", "label": "Export or schedule", "detail": "1080x1920 MP4 · SRT · platform titles", "kind": "end" },
+          { "id": "discard", "label": "Discard or re-slice", "detail": "no standalone context", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "upload", "to": "analyze" },
+          { "from": "analyze", "to": "review", "label": "ranked clips ready" },
+          { "from": "review", "to": "edit", "label": "strong hook + standalone" },
+          { "from": "review", "to": "discard", "label": "weak context" },
+          { "from": "edit", "to": "export" }
+        ]
+      }
+    },
+    {
+      "id": "settings-and-prompts",
+      "heading": "Settings and Prompt Tactics That Change Output",
+      "paragraphs": [
+        "Clip length is the first lever. Under 30 seconds suits punchlines and quick tips; 45-60 seconds suits stories and explanations. Shorts platforms reward completion, so a tight 35-second clip usually beats a padded 60-second one. Caption style matters more than most templates suggest: one to three words per line, high contrast, and a font that survives a phone screen. Match the template to the channel once and stop fiddling with it.",
+        "Most OpusClip plans expose a prompt-driven mode where you describe the moment you want -- 'the part where he explains why most cold emails fail' -- and the tool hunts for it across the transcript. This is consistently better than accepting generic highlights when you know your source. Be specific about topic, speaker and tone, and run several narrow prompts instead of one broad one.",
+        "Layout and reframing settings deserve a quick pass too. Auto-reframe works well for a single talking head and less well for slides or split-screen demos; for those, switch to a layout that keeps the visual and the speaker visible. If the clip includes on-screen text from the original recording, check that the vertical crop does not cut it in half."
+      ],
+      "callout": "If a clip is good but starts two seconds late, trim it rather than regenerating. Renders are cheap; your review attention is not."
+    },
+    {
+      "id": "walkthrough",
+      "heading": "A Real Walkthrough: 45-Minute Podcast to Four Shorts",
+      "paragraphs": [
+        "Take a 45-minute two-person podcast uploaded as a 1080p MP4. Set language to English, aspect ratio to 9:16, pick a clean caption template and leave auto-reframe on. Analysis returns 11 candidates between 25 and 70 seconds, scored roughly 60-90.",
+        "Six candidates open mid-thought and get discarded. Of the five that stand alone, two have transcript errors on guest names, fixed by editing the text directly. One 38-second clip about a pricing mistake is strong but starts with a filler line, so it gets trimmed to 31 seconds. The final set is four clips between 28 and 52 seconds.",
+        "The whole pass takes about an hour, and only one of the four usually outperforms the rest by a wide margin. That is normal. The goal is not four winners; it is enough shots on goal that one can win, with a workflow cheap enough to repeat every week."
+      ],
+      "table": {
+        "headers": ["Stage", "Time", "Output"],
+        "rows": [
+          ["Upload and configure", "5 min", "Project with language, ratio and template set"],
+          ["Analysis", "10 min", "11 ranked candidates with transcripts"],
+          ["Review", "25 min", "4 keepers, 2 transcript fixes, 1 trim"],
+          ["Edit and caption", "20 min", "4 polished vertical clips"],
+          ["Export and schedule", "5 min", "4 MP4s, 4 SRTs, platform titles"]
+        ]
+      }
+    },
+    {
+      "id": "pricing-and-limits",
+      "heading": "Pricing, Limits and Who Should Skip It",
+      "paragraphs": [
+        "OpusClip prices around processing minutes and features rather than seats alone: a free tier for testing, paid plans with more minutes and no watermark, and team options for shared brand templates and scheduling. Exact allowances change, so check the pricing page before committing a weekly show to it. A useful estimate is that one 45-minute episode consumes roughly 45 minutes of processing before any re-renders or retries.",
+        "Skip it if your source is mostly music, if you need frame-accurate editing, or if your content is highly visual and context-dependent. Skip it too if you post once a month -- manual editing in CapCut will be cheaper and more precise. It pays off when you have a backlog of long recordings and a steady publishing cadence."
+      ],
+      "table": {
+        "headers": ["Tool", "Best for", "Watch out for"],
+        "rows": [
+          ["OpusClip", "Long-to-short repurposing at volume", "Over-trusting the virality score"],
+          ["Submagic", "Caption-first polish on clips you already cut", "Does not fix a badly chosen moment"],
+          ["CapCut or Descript", "Frame-accurate manual edits and complex layouts", "Slower, more skill-dependent"],
+          ["Klap or similar clippers", "A second opinion on highlight selection", "Different heuristics, same source limits"]
+        ]
+      }
+    },
+    {
+      "id": "mistakes",
+      "heading": "Mistakes and Quality Checks",
+      "paragraphs": [
+        "The most common mistake is treating the score as a promise. It is a relative ranking trained on broad patterns; it does not know your audience, your niche or your joke. Use it to order your review queue, not to decide what to publish.",
+        "The second mistake is template sameness. Ten clips with the same caption style, same hook format and same pacing feel like spam. Vary the opening, the length and the caption emphasis, then keep what performs.",
+        "The third is skipping the transcript pass. Names, numbers and product terms are exactly where automatic transcription fails, and exactly what viewers notice. Read the captions once before exporting; it takes two minutes and saves a re-upload."
+      ],
+      "bullets": [
+        "Watch every clip muted first: does it read visually?",
+        "Check the first 1.5 seconds for a reason to stay.",
+        "Fix names, numbers and product terms in the transcript.",
+        "Verify the speaker is centered and not cropped.",
+        "Export SRT files alongside burned-in captions.",
+        "Space posts out; do not dump five near-identical clips on one day."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is OpusClip free?",
+      "answer": "There is a free tier for testing, usually with limited processing minutes and a watermark. Paid plans add minutes, remove the watermark and unlock scheduling and team features. Check the official pricing page for current allowances."
+    },
+    {
+      "question": "What video formats does OpusClip accept?",
+      "answer": "MP4 and MOV uploads are the safe choices, and you can also paste a YouTube link. Keep the source at 1080p or better; vertical exports are 1080x1920 regardless of the input aspect ratio."
+    },
+    {
+      "question": "Does OpusClip add captions automatically?",
+      "answer": "Yes. Clips come with animated captions generated from the transcript, and you can edit the text and choose the caption style. Exporting a separate SRT alongside the burned-in captions is worth doing on paid plans."
+    },
+    {
+      "question": "Can OpusClip post directly to TikTok, Reels or Shorts?",
+      "answer": "OpusClip supports publishing and scheduling to major short-form platforms when you connect the accounts and your plan includes it. Integrations change, so confirm the current list in your workspace."
+    },
+    {
+      "question": "What is a good virality score?",
+      "answer": "Treat it as a relative signal. Compare candidates within your own batch rather than against an absolute threshold, and remember that a high score is a guess about broad appeal, not a guarantee for your specific audience."
+    }
+  ],
+  "references": [
+    { "title": "OpusClip", "url": "https://www.opus.pro/", "publisher": "OpusClip" },
+    { "title": "OpusClip Help Center", "url": "https://help.opus.pro/", "publisher": "OpusClip" },
+    { "title": "OpusClip Pricing", "url": "https://www.opus.pro/pricing", "publisher": "OpusClip" }
+  ],
+  "relatedLinks": [
+    { "label": "More AI Tool Guides", "href": "/blog" },
+    { "label": "Compare SaaS Tool Pricing", "href": "/saas-tools" }
+  ]
+}

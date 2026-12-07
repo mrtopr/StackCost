@@ -1,0 +1,166 @@
+{
+  "id": "guide-ai-product-photography",
+  "slug": "ai-product-photography",
+  "title": "AI Product Photography Without Losing Accuracy",
+  "excerpt": "A production workflow for AI product images that stay honest: shoot a clean hero plate, mask precisely, generate scenes around the product, composite for contact shadows and edges, and keep claims and packaging accurate.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-11-24T09:00:00.000Z",
+  "updatedAt": "2026-11-24T09:00:00.000Z",
+  "readingTimeMin": 10,
+  "coverImage": "/images/blog/guide-ai-product-photography.svg",
+  "coverAlt": "A product bottle on a studio set with a generated background behind it",
+  "keywords": [
+    "AI product photography",
+    "product photo workflow",
+    "Photoroom",
+    "Adobe Firefly product",
+    "ecommerce product images"
+  ],
+  "highlights": [
+    "Let AI build the world, not the product: generate backgrounds and lighting around a real, accurately photographed hero plate.",
+    "The product shot is the source of truth: even light, high resolution, multiple angles and a precise mask decide the final quality.",
+    "Contact shadows, edge treatment and color matching are what separate a believable composite from a sticker on a background.",
+    "Never alter the product's appearance, packaging text or claims in post; regulators and customers both notice.",
+    "Batch one template at a time: same camera height, same shadow direction, same grade, so a catalog looks like a set rather than a collage."
+  ],
+  "bodyParagraphs": [
+    "AI product photography has a split personality. As a scene generator it is extraordinary: it can place a bottle on marble at golden hour, in a bathroom, on a picnic blanket, with plausible light and reflections, for pennies. As a product renderer it is unreliable: labels warp, logos mutate, colors shift and the thing you are selling stops being the thing you are selling.",
+    "The workflow that works is therefore hybrid. You photograph the product accurately once, cut it out carefully, generate the world around it, and composite the real product back in with matching light and shadow. This guide covers that pipeline end to end, including the legal and quality checks that keep a catalog honest."
+  ],
+  "sections": [
+    {
+      "id": "what-ai-does",
+      "heading": "Where AI Helps and Where It Lies",
+      "paragraphs": [
+        "AI is excellent at backgrounds, surfaces, atmosphere, lifestyle context, lighting moods and variations. It is mediocre at preserving exact product geometry, and bad at packaging text, fine print, transparent materials and reflective surfaces with the product's own color. If the image must show the actual product, the product itself should come from a camera.",
+        "The practical split: generate or select the environment, composite the real product, and use AI for cleanup rather than substitution. For a mood image or an ad concept, a fully generated product may be fine as long as it is not presented as the real item. For an ecommerce listing, it is not."
+      ]
+    },
+    {
+      "id": "hero-plate",
+      "heading": "Shoot the Hero Plate Right",
+      "paragraphs": [
+        "The hero plate is the product on a neutral background, evenly lit, in focus, at the highest resolution you can manage. Use a tripod, a clean seamless backdrop, diffuse light from both sides and a slightly darker background than the product so edges separate. Shoot at least front, three-quarter, side and top if the product will appear from different angles; a composite that rotates the product in post always looks wrong.",
+        "Lighting deserves a specific note. For most products, a large diffuse source on one side, a white card on the other and a controlled strip on the background is enough. Avoid mixing daylight and tungsten; the color cast is hard to match later. Shoot one frame with the product's own shadow visible on the sweep so you have a reference for direction and softness when you rebuild the shadow in the composite.",
+        "Bracket exposures and shoot a version with a gray card so you can color-correct accurately. For glass, liquids and glossy packaging, shoot a plate with the intended background light as well, because transparency and reflections are much easier to capture than to fake. Tether to a laptop and check focus at 100 percent; a soft hero plate poisons every image downstream."
+      ],
+      "bullets": [
+        "Tripod, even light, neutral sweep, no colored bounce.",
+        "High resolution and tethered focus check at 100 percent.",
+        "Multiple angles, plus a gray card frame.",
+        "Separate plates for glass, liquid and reflective packaging.",
+        "Keep raw files; every mask and scene is derived from them."
+      ]
+    },
+    {
+      "id": "workflow",
+      "heading": "The Accuracy Workflow",
+      "paragraphs": [
+        "The pipeline below is deliberately conservative: the product is real in every frame, and AI is confined to the scene and the cleanup. The legal check is a real gate, not a formality, because retouching that changes what the product does is a regulatory problem, not an aesthetic one.",
+        "Generate scenes at the product's camera height and perspective. If the hero plate was shot at eye level with a 50mm lens, the marble countertop must be at the same height or the product will look pasted on. Ask for a scene with an empty area reserved for the product, and generate several variants per template."
+      ],
+      "diagram": {
+        "title": "AI product photography pipeline",
+        "caption": "The product never passes through the generator. AI builds the scene and helps with cleanup; the real pixels stay real.",
+        "nodes": [
+          { "id": "shoot", "label": "Shoot hero plate", "detail": "neutral · even · high resolution", "kind": "start" },
+          { "id": "mask", "label": "Mask and cut out", "detail": "clean edges · hair detail · transparency", "kind": "step" },
+          { "id": "scene", "label": "Generate background scenes", "detail": "matching height · lens · light direction", "kind": "step" },
+          { "id": "composite", "label": "Composite product", "detail": "contact shadow · reflection · edge color", "kind": "step" },
+          { "id": "grade", "label": "Match color and grain", "detail": "white balance · shadow density", "kind": "step" },
+          { "id": "legal", "label": "Accuracy and claims check", "detail": "label · size · color · fine print", "kind": "decision" },
+          { "id": "export", "label": "Export sizes and publish", "detail": "web · marketplace · ad variants", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "shoot", "to": "mask" },
+          { "from": "mask", "to": "scene" },
+          { "from": "scene", "to": "composite" },
+          { "from": "composite", "to": "grade" },
+          { "from": "grade", "to": "legal" },
+          { "from": "legal", "to": "export", "label": "accurate" },
+          { "from": "legal", "to": "composite", "label": "product altered" }
+        ]
+      }
+    },
+    {
+      "id": "scene-generation",
+      "heading": "Generating Scenes: Light, Surface, Perspective",
+      "paragraphs": [
+        "Prompt scenes the way a photographer describes a set: camera height, lens, light source and direction, surface material, depth of field, color palette, mood. Specify an empty hero area, for example a wide shot of a marble bathroom counter at eye level, soft window light from the left, shallow depth of field, empty space in the center foreground. Vague prompts produce busy scenes that fight the product."
+      ],
+      "code": {
+        "language": "text",
+        "filename": "scene-prompt-template.txt",
+        "snippet": "SCENE: marble bathroom counter, morning\nCAMERA: eye level, 50mm, shallow depth of field\nLIGHT: soft window light from the left, warm bounce\nCOMPOSITION: empty space center foreground for product\nSTYLE: clean commercial photography, natural color\nAVOID: text, logos, hands, other products, clutter"
+      }
+    },
+    {
+      "id": "compositing",
+      "heading": "Compositing: The Part AI Can't Do For You",
+      "paragraphs": [
+        "A product pasted on a generated background looks fake for three reasons: the shadow, the edges and the color. Start with the contact shadow, the dark soft area where the product meets the surface; draw it by hand from the light direction, blur it, and reduce opacity until it reads. Add a cast shadow only if the scene's light justifies one, and match its angle and softness to the background's existing shadows.",
+        "Fix the edges next. Product cutouts carry a fringe of the original background, which shows as a halo against a new one. Mat the edge, color-decontaminate it by sampling the new background, and apply a slight blur so the product does not look razor-cut. Then match the grade: white balance, black level, contrast and grain. A product shot with no grain on a grainy background reads as a sticker."
+      ]
+    },
+    {
+      "id": "honesty",
+      "heading": "Keeping Claims Honest",
+      "paragraphs": [
+        "Retouching that changes a product's apparent size, color, contents, materials or performance claims can mislead consumers, and advertising regulators in many countries treat that seriously. The safe rule: you may change the world around the product, but not the product. Packaging text, nutrition panels, ingredient lists and logos should come from the real photograph, not from a generative fill.",
+        "If you use AI to generate a scene for an ad, keep the real product in it and disclose nothing extra as long as the product is accurate; if you generate the product itself for a concept, label it internally and never ship it as the actual item. Keep your hero plates and generation logs so you can prove accuracy if a marketplace or a client asks."
+      ],
+      "callout": "If the label is unreadable at final size, fix it in the photograph. Generating it will produce plausible-looking text that says the wrong thing."
+    },
+    {
+      "id": "batch",
+      "heading": "Batch Production and Consistency",
+      "paragraphs": [
+        "For a catalog, build one template per product category: same camera height, same light direction, same surface family, same grade. Generate five backgrounds per template, composite every product into them, and keep the shadow recipe identical. The result looks like a coherent set instead of ten unrelated images.",
+        "Match the aspect ratio to the channel before you generate: 1:1 for marketplaces, 4:5 for feed, 16:9 for site heroes, 9:16 for stories. Build one master composite per shot and export it to each size rather than regenerating the scene per format; regenerating changes the light and the product's edge, and the set drifts.",
+        "Keep a template library instead of starting from scratch: one empty countertop, one outdoor surface, one hand-held context, one flat lay, each with saved prompts, camera height and a sample composite. When a new product arrives, duplicating a template takes minutes and the catalog stays coherent. Version the templates too; a subtle change in shadow opacity across a hundred images is very hard to fix later."
+      ],
+      "table": {
+        "headers": ["Tool type", "Best for", "Watch out for"],
+        "rows": [
+          ["Adobe Firefly", "Commercial-safe scene generation, in-app editing", "Still needs a real product plate"],
+          ["Photoroom", "Fast cutouts, backgrounds, marketplace sizes", "Edge quality on fine detail, text preservation"],
+          ["Flair", "Layered product scenes and branded sets", "Subscription cost, template sameness"],
+          ["Midjourney", "Mood and concept scenes with striking light", "Product accuracy, license terms for commercial use"],
+          ["Blender", "Precise 3D sets, shadows and reflections", "Learning curve, overkill for simple flat lays"]
+        ]
+      }
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I sell products with AI-generated photos?",
+      "answer": "Yes if the product shown is accurate. Use a real hero plate and let AI generate only the scene around it. Marketplaces increasingly require the actual product, and misleading images can violate advertising rules and get listings removed."
+    },
+    {
+      "question": "How do I keep the product from changing between images?",
+      "answer": "The product is a photograph, not a generation. Mask it once, reuse the same cutout across scenes, and apply one shadow and grade recipe. Only the background should differ between variants."
+    },
+    {
+      "question": "Is AI product photography cheaper than a studio shoot?",
+      "answer": "Usually much cheaper for scene variety and lifestyle variants, but not free: you still need a clean hero plate, masking, compositing and color matching. For a single flagship image, a good studio shoot plus light AI cleanup may be the better value."
+    },
+    {
+      "question": "What resolution should I generate at?",
+      "answer": "Generate backgrounds at least as large as your final output, and composite the product at its native resolution. Upscale the background rather than the composite, and export per platform: square, 4:5 and 16:9 from the same master."
+    }
+  ],
+  "references": [
+    { "title": "Adobe Firefly", "url": "https://www.adobe.com/products/firefly.html", "publisher": "Adobe" },
+    { "title": "Photoroom", "url": "https://www.photoroom.com/", "publisher": "Photoroom" },
+    { "title": "Flair", "url": "https://flair.ai/", "publisher": "Flair" },
+    { "title": "Midjourney", "url": "https://www.midjourney.com/", "publisher": "Midjourney" },
+    { "title": "Blender", "url": "https://www.blender.org/", "publisher": "Blender Foundation" },
+    { "title": "Federal Trade Commission", "url": "https://www.ftc.gov/", "publisher": "FTC" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

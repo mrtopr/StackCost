@@ -1,0 +1,159 @@
+{
+  "id": "guide-ai-podcast-production",
+  "slug": "ai-podcast-production",
+  "title": "AI Podcast Production: From Recording to Clips",
+  "excerpt": "A complete AI-assisted podcast workflow: record clean remote audio, enhance without artifacts, edit by transcript, generate show notes and titles, cut vertical clips that hook, and publish with a checklist.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-11-23T09:00:00.000Z",
+  "updatedAt": "2026-11-23T09:00:00.000Z",
+  "readingTimeMin": 10,
+  "coverImage": "/images/blog/guide-ai-podcast-production.svg",
+  "coverAlt": "A microphone feeding a waveform that branches into a podcast episode and short clips",
+  "keywords": [
+    "AI podcast production",
+    "podcast editing workflow",
+    "Descript podcast editing",
+    "podcast clips",
+    "Opus Clip"
+  ],
+  "highlights": [
+    "AI cleanup is a multiplier, not a rescue: a noisy room becomes a confidently denoised artifact, while a quiet room becomes broadcast-clean.",
+    "Record locally on each participant's machine at 48 kHz, then sync; remote call audio is a backup, never the master.",
+    "Edit by transcript for content, then by waveform for timing; text editing is fast but blind to breath and overlap.",
+    "Clips are a separate product from the episode: vertical, captioned, and hooked in the first two seconds.",
+    "Publish once the loudness is right: about -16 LUFS for stereo podcast, -19 for mono, true peak under -1 dBTP."
+  ],
+  "bodyParagraphs": [
+    "Podcast production has always been 20 percent recording and 80 percent listening, fixing and packaging. AI tools now eat most of that 80 percent: transcript editing, noise removal, show notes, titles, social clips, even the vertical reframing. But the episode still sounds as good as the room you recorded it in and the editorial judgment you apply afterward.",
+    "This guide lays out an end-to-end workflow for a two-person interview show, from remote capture to a published episode plus five clips. It names the specific jobs each tool does well, where the artifacts creep in, and the quality checks that keep an AI-assisted podcast from sounding automated."
+  ],
+  "sections": [
+    {
+      "id": "pipeline",
+      "heading": "The Modern Podcast Pipeline",
+      "paragraphs": [
+        "Think in stages with clear handoffs: capture, cleanup, edit, packaging, clips, publish. AI belongs in every stage but should own none of them. Capture needs human ears and a quiet room; cleanup can be largely automatic; edit needs taste; packaging needs fact-checking; clips need a hook; publish needs a checklist.",
+        "The diagram below is the workflow I use for a sixty-minute interview. The two back edges are where most of the time goes: a clip that does not hook sends you back to selection, and a transcript error sends you back to the raw audio."
+      ],
+      "diagram": {
+        "title": "AI-assisted podcast pipeline",
+        "caption": "Record local audio first. Every later stage inherits the quality of the capture, and no enhancer can recover words masked by room noise.",
+        "nodes": [
+          { "id": "record", "label": "Record remote interview", "detail": "local tracks · 48 kHz WAV", "kind": "start" },
+          { "id": "clean", "label": "Clean and level", "detail": "de-noise · de-hum · light compression", "kind": "step" },
+          { "id": "transcribe", "label": "Transcribe and edit text", "detail": "fix names · remove filler · tighten", "kind": "step" },
+          { "id": "package", "label": "Package", "detail": "show notes · title · summary", "kind": "step" },
+          { "id": "clips", "label": "Select and cut clips", "detail": "vertical · captions · hook", "kind": "step" },
+          { "id": "review", "label": "Editorial review", "detail": "facts · names · context", "kind": "decision" },
+          { "id": "publish", "label": "Publish and distribute", "detail": "RSS · chapters · transcript", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "record", "to": "clean" },
+          { "from": "clean", "to": "transcribe" },
+          { "from": "transcribe", "to": "package" },
+          { "from": "package", "to": "clips" },
+          { "from": "clips", "to": "review" },
+          { "from": "review", "to": "publish", "label": "approved" },
+          { "from": "review", "to": "clips", "label": "weak hook" },
+          { "from": "review", "to": "transcribe", "label": "misquoted" }
+        ]
+      }
+    },
+    {
+      "id": "record",
+      "heading": "Record Clean, or AI Will Make It Worse",
+      "paragraphs": [
+        "The single best upgrade is a quiet room and a decent dynamic mic, not a more expensive enhancer. Soft furnishings, a closet of clothes or a few moving blankets beat most acoustic panels for a home setup. Speak six to ten inches from the mic, slightly off-axis, and set gain so peaks land around minus 12 dBFS. Monitor with headphones that do not leak.",
+        "For remote interviews, the rule is simple: every participant records locally. Call audio is compressed, drops syllables and varies with network weather, while local tracks stay clean even if the connection stutters. Use headphones on both ends to kill echo, ask guests to close noisy apps, and record a backup of the call itself so a failed local file does not lose the conversation. The backup sounds worse, but it exists."
+      ],
+      "bullets": [
+        "Record a backup track on each participant's machine: Riverside or a local recorder, 48 kHz, 24-bit WAV.",
+        "Do a thirty-second sound check, listen back, and fix the hum now.",
+        "Mute notifications and put phones in another room; a buzz is expensive to remove.",
+        "Clap once at the start so tracks can be synced visually and audibly.",
+        "Keep the raw files forever; every AI cleanup is destructive in some way."
+      ]
+    },
+    {
+      "id": "cleanup",
+      "heading": "Cleanup Without Over-Processing",
+      "paragraphs": [
+        "Enhancement tools such as Adobe Podcast or Descript's studio sound can make a laptop-mic recording sound startlingly good. They can also turn sibilance into lisping and room noise into underwater warble. Apply the enhancer once, at a moderate setting, and A/B against the raw track on headphones. If the processed version sounds more tired after five minutes, you have overdone it.",
+        "Do the simple fixes before the fancy ones: high-pass at 80 Hz, notch a hum at its fundamental and harmonics, remove long silences, then de-noise. Keep breaths at low level instead of deleting them, and never gate so hard that words lose their tails. Loudness comes last, after the edit, not before it."
+      ]
+    },
+    {
+      "id": "edit-by-text",
+      "heading": "Editing by Text",
+      "paragraphs": [
+        "Transcript editing changed the job. In Descript or a similar tool, you delete words and the audio follows, which makes removing filler, false starts and tangents almost instant. Use it for the big passes: cut a rambling intro, tighten an answer, remove an aside that goes nowhere. Then switch to the waveform for the details: breath trimming, crossfades, fixing an overlap, adding a beat of silence after a big point.",
+        "Be careful with meaning. Deleting a single word can change a quote from a claim into a different claim, and text editors hide the intonation that made it clear. After any aggressive edit, listen to the surrounding thirty seconds at full speed. For interviews, keep the guest's full argument even if it is long; cut your own questions before you cut their answers."
+      ],
+      "callout": "Text editing is fast and blind. Do the content pass in text, the timing pass in the waveform, and the final fact pass with human ears."
+    },
+    {
+      "id": "packaging",
+      "heading": "Show Notes, Titles and Search With an LLM",
+      "paragraphs": [
+        "Run the transcript through a language model with a strict brief: pull out the three strongest claims, list every name and resource mentioned, write a two-sentence summary, and propose ten titles in different voices. Then verify every name, link and claim against the audio. LLMs summarize confidently and invent specifics, especially numbers, so treat the output as a draft from a smart intern who did not listen to the episode.",
+        "Chapters are worth the extra pass: ask the model to propose timestamps from the transcript, then snap them to the actual audio and name them in plain language. A well-chaptered episode is easier to clip, easier to search and easier to skim.",
+        "Titles deserve a similar split between human and machine. Ask the model for twenty options across styles (curiosity, direct benefit, guest name, contrarian), then choose one that is accurate and not clickbait. The cover text is part of the title too: keep it to three to five words, check it at thumbnail size, and make sure it does not promise something the episode does not deliver."
+      ]
+    },
+    {
+      "id": "clips",
+      "heading": "The Clip Engine",
+      "paragraphs": [
+        "Clips are not excerpts; they are their own format. A good vertical clip starts mid-thought with the hook visible in the first two seconds, has burned-in captions, and ends on a payoff or a loop. Tools like Opus Clip can find candidate moments and reframe to vertical automatically, but their scoring optimizes for generic engagement. Pick by hand from the transcript, then use the tool for the crop and captions.",
+        "Aim for five clips per episode with different jobs: one contrarian take, one practical tip, one funny moment, one emotional beat, one quote that stands alone. If a clip needs the previous thirty seconds to make sense, it is not a clip.",
+        "Captions deserve their own pass on clips. Auto-captions on a vertical video are read at a glance, so errors are more visible, not less. Correct names, keep one to three words per line, and place them away from the platform's UI. Also check the first frame: a clip that opens on a mid-sentence face with no context will be scrolled past before the hook arrives."
+      ]
+    },
+    {
+      "id": "checks",
+      "heading": "Quality Checks and Mistakes",
+      "paragraphs": [
+        "Before publishing, listen to the whole episode once on phone speakers. Check: no clipping, consistent loudness between segments, no audible noise floor jumps, names pronounced correctly, intro and outro clean, chapters accurate, transcript exported. Then check the packaging: title, description, links, guest bio, and the clips' captions for typos.",
+        "The most common mistakes are over-denoising, cutting a guest into saying something they did not, publishing clips that start before the point, and letting an AI title exaggerate the content. All four are avoidable with one human review pass."
+      ],
+      "bullets": [
+        "Loudness around -16 LUFS stereo (-19 mono), true peak under -1 dBTP.",
+        "No clip longer than 90 seconds unless it is genuinely gripping.",
+        "Captions checked for names, numbers and jargon.",
+        "Every AI-generated claim verified against the audio.",
+        "Chapter timestamps snapped to the final edit, not the rough cut."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can AI edit my whole podcast for me?",
+      "answer": "Not to a publishable standard. AI can transcribe, remove filler, denoise, suggest clips and draft notes, but the editorial decisions, the fact check and the final listen still need a human. Expect AI to remove most of the grunt work, not the judgment."
+    },
+    {
+      "question": "Is remote recording good enough for a podcast?",
+      "answer": "Yes if each participant records locally and you get the high-quality tracks. Call audio is compressed and unreliable. Use a service that records each side locally, ask everyone to wear headphones, and keep a backup track."
+    },
+    {
+      "question": "What loudness should a podcast target?",
+      "answer": "Roughly -16 LUFS integrated for stereo and -19 LUFS for mono speech, with true peak below -1 dBTP. Most podcast platforms normalize, so consistency matters more than hitting an exact number."
+    },
+    {
+      "question": "How many clips should I make per episode?",
+      "answer": "Five is a good default: a contrarian take, a practical tip, a funny moment, an emotional beat and a standalone quote. Quality beats quantity; a clip that needs context will not perform."
+    }
+  ],
+  "references": [
+    { "title": "Descript", "url": "https://www.descript.com/", "publisher": "Descript" },
+    { "title": "Riverside", "url": "https://riverside.fm/", "publisher": "Riverside" },
+    { "title": "Adobe Podcast", "url": "https://podcast.adobe.com/", "publisher": "Adobe" },
+    { "title": "Opus Clip", "url": "https://www.opus.pro/", "publisher": "Opus Clip" },
+    { "title": "Spotify for Podcasters", "url": "https://podcasters.spotify.com/", "publisher": "Spotify" }
+  ],
+  "relatedLinks": [
+    { "label": "More AI Tool Guides", "href": "/blog" },
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" }
+  ]
+}

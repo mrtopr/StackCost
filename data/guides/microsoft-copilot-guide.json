@@ -1,0 +1,169 @@
+{
+  "id": "guide-microsoft-copilot-guide",
+  "slug": "microsoft-copilot-guide",
+  "title": "How to Use Microsoft Copilot at Work",
+  "excerpt": "A practical guide to Microsoft 365 Copilot: what it sees through Microsoft Graph, which app surface to use for which task, grounding prompts in real files and meetings, agents and the oversharing risk.",
+  "category": "Tech Guide",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-09-26T09:00:00.000Z",
+  "updatedAt": "2026-09-26T09:00:00.000Z",
+  "readingTimeMin": 9,
+  "coverImage": "/images/blog/guide-microsoft-copilot-guide.svg",
+  "coverAlt": "A meeting flowing through Teams, Outlook, Word and Excel with a human review gate",
+  "keywords": [
+    "Microsoft Copilot tutorial",
+    "how to use Copilot at work",
+    "Microsoft 365 Copilot",
+    "Copilot Teams meeting recap",
+    "Copilot Office apps"
+  ],
+  "highlights": [
+    "Microsoft 365 Copilot is grounded in your organization's content through Microsoft Graph, and it can only surface what your account already has permission to see.",
+    "That permission model makes oversharing the main enterprise risk: a SharePoint site open to the whole company becomes readable to Copilot for the whole company.",
+    "The most valuable workflows are unglamorous: meeting recaps, email triage, Excel analysis, first-draft documents and finding the right file among thousands.",
+    "Grounding beats phrasing: mention the exact file, meeting, thread or date range, and tell Copilot which sources it may use.",
+    "Agents built in Copilot Studio or the agent builder need the same least-privilege review as any internal app, because they inherit and can widen access to data."
+  ],
+  "bodyParagraphs": [
+    "Microsoft Copilot is not one product. At work it usually means Microsoft 365 Copilot, the assistant embedded in Word, Excel, PowerPoint, Outlook, Teams, OneNote and the Microsoft 365 chat, plus Copilot Pages and agents built with Copilot Studio. What ties the family together is Microsoft Graph: the layer that knows your mail, files, meetings, chats and org chart, subject to your permissions.",
+    "That makes Copilot excellent at questions about your own work and weak at questions where the source is outside your tenant. It also makes governance part of usage: the same permission model that lets Copilot find a contract can expose one that should have been locked down. This guide covers the workflow, the prompting habits and the risks worth escalating."
+  ],
+  "sections": [
+    {
+      "id": "mental-model",
+      "heading": "The Mental Model: An Assistant Inside Your Tenant",
+      "paragraphs": [
+        "Copilot answers from three places: the content you point it at, your organization's Microsoft 365 data that you can access, and the public web when web grounding is enabled. The first is under your control, the second depends on permissions and indexing, and the third needs the same skepticism as any search result.",
+        "It behaves like a colleague who has read everything you have access to but remembers nothing between sessions unless the app saves it. Specific requests work; mind-reading does not. If you ask 'summarize the Q3 budget', it may find three plausible files. If you ask 'summarize Budget-Q3-FY26.xlsx in the Finance team site', it has one target.",
+        "The app surfaces matter too. In Word, Copilot sees the document. In Teams, it sees the meeting or chat. In the chat surface, you must name your sources. Pick the surface that already has the context, then use the chat for cross-app questions."
+      ]
+    },
+    {
+      "id": "setup",
+      "heading": "Setup: License, Apps and Admin Controls",
+      "paragraphs": [
+        "Microsoft 365 Copilot requires a license assigned by your organization, and the apps you already use must be on supported versions. Sign in with your work account, update the desktop apps, and check which surfaces your tenant has enabled: Copilot chat, Teams meeting recap, Outlook drafting, Pages and agents may roll out on different schedules.",
+        "Ask your admin what is turned on and what is retained. Prompts and responses can be governed by retention, audit and eDiscovery policies, meeting transcription requires organizer or participant action and often consent, and connectors or agents may have their own data-access approvals. None of that is optional detail if you handle customer data.",
+        "Finally, know where the work data boundary is. Copilot for work uses your tenant content, while the consumer Copilot app is a different product with different terms. Do not paste company material into the consumer app because the interface looks familiar."
+      ],
+      "bullets": [
+        "Confirm you have a Microsoft 365 Copilot license, not just the free chat app.",
+        "Update Word, Excel, Outlook and Teams to the current channel.",
+        "Check whether web grounding and third-party connectors are enabled.",
+        "Agree team norms for meeting transcription and recording.",
+        "Ask how long prompts and outputs are retained."
+      ]
+    },
+    {
+      "id": "workflow",
+      "heading": "The Core Workflow: Ground, Generate, Verify, File",
+      "paragraphs": [
+        "Every good Copilot task follows the same four steps. Ground the prompt in the right source. Generate a specific artifact. Verify the facts that matter. File the result where the next person can find it. Skipping the grounding produces generic text; skipping verification produces confident errors at scale.",
+        "Take a customer meeting. In Teams, open the recap after the call and ask for decisions, owners, risks and open questions. Pull the action items into an email draft in Outlook, then ask Copilot to turn them into a tracker in Excel. Each step uses a different surface, and each output is small enough to check.",
+        "For written work, the pattern is the same. In Word, select the section rather than the whole document and ask for a rewrite with a named audience and reading level. Keep a diff mindset: accept sentence by sentence, not with one click. Copilot is a drafting accelerator, not an editor with accountability."
+      ],
+      "diagram": {
+        "title": "Meeting to follow-up",
+        "caption": "Each hop uses the app that already holds the context. The verification gate is the one step you should never automate away.",
+        "nodes": [
+          { "id": "where", "label": "Where does the work live?", "detail": "meeting · email · doc · sheet", "kind": "start" },
+          { "id": "surface", "label": "Open the matching surface", "detail": "Teams · Outlook · Word · Excel · chat", "kind": "step" },
+          { "id": "ground", "label": "Ground the prompt", "detail": "@file · thread · meeting · date range", "kind": "step" },
+          { "id": "generate", "label": "Generate the artifact", "detail": "recap · draft · table · slides", "kind": "step" },
+          { "id": "check", "label": "Are names, numbers and dates right?", "detail": "open the source yourself", "kind": "decision" },
+          { "id": "edit", "label": "Edit in the app", "detail": "tone · omissions · precision", "kind": "step" },
+          { "id": "file", "label": "Send or save with a home", "detail": "Outlook · SharePoint · Pages", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "where", "to": "surface" },
+          { "from": "surface", "to": "ground" },
+          { "from": "ground", "to": "generate" },
+          { "from": "generate", "to": "check" },
+          { "from": "check", "to": "edit", "label": "fix what is wrong" },
+          { "from": "edit", "to": "check", "label": "re-verify" },
+          { "from": "check", "to": "file", "label": "checks pass" }
+        ]
+      }
+    },
+    {
+      "id": "prompting",
+      "heading": "Prompting Copilot: Grounding Beats Phrasing",
+      "paragraphs": [
+        "A strong work prompt names the source, the task, the audience and the format: 'Using the attached vendor agreement and our security policy from the Compliance site, list the clauses that conflict, as a table with clause, requirement and page reference. Flag anything you are unsure about.' That is checkable. 'Review this contract' is not.",
+        "Use the @-mention picker to point at files, people and meetings whenever it is available. Ranges are also powerful: 'emails from the last two weeks about Project Atlas' narrows the corpus without requiring exact filenames. If the answer misses, the usual fix is a tighter source, not a longer instruction.",
+        "Finally, ask for the shape of the output you will actually use: a table for a tracker, a 120-word email for a customer, speaker notes for a deck. Copilot is much better at filling a defined container than at choosing the right one for you."
+      ],
+      "code": {
+        "language": "text",
+        "filename": "prompt-template.txt",
+        "snippet": "Source: <@file, meeting, thread or date range>\nTask: <one verb and one outcome>\nAudience: <who reads it>\nConstraints: <length, tone, what to exclude>\nFormat: <table, bullets, email, slide outline>\nUncertainty: mark anything you cannot verify as [CHECK]"
+      }
+    },
+    {
+      "id": "app-playbook",
+      "heading": "App-by-App Playbook",
+      "paragraphs": [
+        "In Outlook, use Copilot to summarize long threads, draft replies in your voice and turn a thread into tasks. Always re-read the names and commitments in a generated reply; email errors are social, not just factual.",
+        "In Teams, meeting recap and action-item extraction are the killer features, especially for people who joined late or missed the call. Confirm that transcription was enabled and that participants expect it, then ask for decisions versus discussion so the recap does not inflate agreement.",
+        "In Excel, Copilot is good at explaining columns, suggesting formulas and building pivot tables, and bad at being trusted with the numbers. Ask it to show the formula, apply it to a copy of the sheet, and reconcile a few totals by hand. In Word and PowerPoint, use it for outlines and first drafts, then edit for accuracy and voice. Copilot Pages is useful for turning a chat answer into a document you can share and keep editing."
+      ]
+    },
+    {
+      "id": "agents",
+      "heading": "Agents and Copilot Studio: Convenience With a Permission Model",
+      "paragraphs": [
+        "Agents are Copilot with a job description: instructions, knowledge sources and sometimes actions. Microsoft ships prebuilt agents, teams can build their own with the agent builder, and developers can go further in Copilot Studio. A good agent answers a narrow, repeated question, such as 'what is our policy on X' or 'who owns this service'.",
+        "The risk is inherited access. An agent that indexes a SharePoint site can answer with any content on it that the asking user can see, and if the site is too open, the agent makes that openness easier to exploit. Treat agent knowledge sources like app permissions: least privilege, a named owner, periodic review.",
+        "Before you deploy one to a team, test it with someone who should not see certain files. If they get an answer they should not have, the problem is upstream in SharePoint permissions, and no prompt can fix it."
+      ]
+    },
+    {
+      "id": "governance",
+      "heading": "Privacy, Oversharing and Who Should Not Use It",
+      "paragraphs": [
+        "The most important Copilot fact for administrators is that it does not create new access; it makes existing access easier to use. Years of permissive SharePoint sharing become a search engine for secrets. A permission review before rollout is worth more than any prompt training.",
+        "Sensitivity labels, DLP policies and audit logs are the controls that matter, and they are your admin's job, not the model's. If you are unsure whether a document can be sent to a customer, ask a human, not Copilot.",
+        "Skip Microsoft 365 Copilot if your team has not cleaned up file permissions, if your content is mostly outside Microsoft 365, or if the workflow is too irregular to benefit from templates. A good chat assistant plus disciplined search may serve you better for a fraction of the cost."
+      ],
+      "table": {
+        "headers": ["Tool", "Strongest at", "Pick it when"],
+        "rows": [
+          ["Microsoft Copilot", "Grounding in Microsoft 365 mail, files, meetings and Office apps", "Your organization lives in Outlook, Teams and SharePoint"],
+          ["ChatGPT", "General analysis, files, data work, breadth of modes", "You need a flexible assistant outside a single vendor ecosystem"],
+          ["Gemini", "Google Workspace context, multimodal and long-context work", "Your work lives in Gmail, Docs and Drive"],
+          ["Claude", "Long documents, careful writing, code artifacts", "You are reading a huge contract or working a codebase"]
+        ]
+      }
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is Microsoft Copilot free?",
+      "answer": "The consumer Copilot app has free and paid tiers. Microsoft 365 Copilot for work is a licensed add-on, and pricing has changed several times, including pay-as-you-go options. Ask your administrator or check Microsoft's site for the current model."
+    },
+    {
+      "question": "Can Copilot read all my company's files?",
+      "answer": "It can surface content your account is permitted to access through Microsoft Graph. It does not bypass permissions, which is why oversharing in SharePoint is the risk to fix before heavy use."
+    },
+    {
+      "question": "Does Copilot make things up?",
+      "answer": "Yes, like any generative model. Grounding in real files reduces but does not eliminate errors, especially with numbers and dates. Verify anything that will be sent, published or used for a decision."
+    },
+    {
+      "question": "What is Copilot Pages?",
+      "answer": "Pages turns a Copilot answer into a shareable, editable document inside Microsoft 365. It is useful when a chat answer becomes a deliverable that a team needs to revise together."
+    }
+  ],
+  "references": [
+    { "title": "Microsoft Copilot", "url": "https://copilot.microsoft.com/", "publisher": "Microsoft" },
+    { "title": "Microsoft Learn", "url": "https://learn.microsoft.com/", "publisher": "Microsoft" },
+    { "title": "Microsoft Support", "url": "https://support.microsoft.com/", "publisher": "Microsoft" },
+    { "title": "Microsoft 365", "url": "https://www.microsoft.com/microsoft-365", "publisher": "Microsoft" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "SaaS Cost Calculators", "href": "/calculators" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

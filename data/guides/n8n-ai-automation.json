@@ -1,0 +1,174 @@
+{
+  "id": "guide-n8n-ai-automation",
+  "slug": "n8n-ai-automation",
+  "title": "How to Use n8n for AI Automation",
+  "excerpt": "A practical guide to AI automation in n8n: the node and item model, self-hosting with Docker, AI Agent workflows, a support-triage build with human approval, error handling and cost control.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-10-06T09:00:00.000Z",
+  "updatedAt": "2026-10-06T09:00:00.000Z",
+  "readingTimeMin": 11,
+  "coverImage": "/images/blog/guide-n8n-ai-automation.svg",
+  "coverAlt": "n8n workflow graph with a webhook trigger flowing into an AI agent, tools and a response",
+  "keywords": [
+    "n8n AI automation",
+    "n8n AI agent",
+    "n8n tutorial",
+    "self-hosted n8n",
+    "n8n workflow automation"
+  ],
+  "highlights": [
+    "n8n is a node graph, and data moves as items: a node that outputs 10 items runs the next node 10 times, which explains most surprising workflow behavior.",
+    "Self-hosting is one Docker command plus a volume, but set N8N_ENCRYPTION_KEY explicitly or credentials become undecryptable when the container is recreated.",
+    "Use the AI Agent node when the model must choose tools across turns, and a Basic LLM Chain with a JSON parser when you just need one deterministic extraction.",
+    "Insert a Wait node with a form-resume webhook before any customer-visible action so a human approves drafts instead of cleaning up mistakes.",
+    "Cap cost at three places: trim inputs, set max output tokens, and log prompt and completion tokens per execution so a weekly query shows which workflow is expensive."
+  ],
+  "bodyParagraphs": [
+    "n8n is a source-available workflow automation platform built around a visual node graph. You connect triggers to actions, pass structured items between them, and drop into JavaScript or Python when the graph is not enough. That combination is why it has become a common home for AI automation: a model call is just one node in a workflow that can also read a database, call an API, wait for a human and log the result.",
+    "This guide is a practical path from a blank canvas to a production-shaped workflow. It covers the mental model, cloud versus self-hosted setup, the AI nodes and how they compose, a worked support-triage example with human approval, error handling and cost control, and the cases where n8n is the wrong tool."
+  ],
+  "sections": [
+    {
+      "id": "mental-model",
+      "heading": "The Mental Model: Nodes, Items and Expressions",
+      "paragraphs": [
+        "An n8n workflow is a directed graph of nodes. A trigger node starts an execution (webhook, schedule, email, chat message), action nodes transform data or call services, and the connections decide what runs next. Data travels as items: each item is a JSON object, and most nodes run once per item, so a node that returns ten items feeds ten executions of the next node. Understanding that fan-out explains most surprising results.",
+        "Expressions are how you wire data between nodes. `{{ $json.email }}` reads a field from the current item, `{{ $node['HTTP Request'].json.id }}` reaches into another node, and `{{ $now }}` gives the current timestamp. Expressions work in almost any parameter field, and the editor resolves them before you run the workflow.",
+        "n8n is fair-code rather than fully open source: the core is under the Sustainable Use License, which permits internal business use but restricts reselling it as a service. For a team automating its own work the distinction rarely matters; for a product that embeds automation, read the license before you build on it."
+      ],
+      "bullets": [
+        "Trigger nodes start runs: webhook, schedule, IMAP, chat, form, manual.",
+        "Action nodes do work: HTTP Request, database, file, email, AI, Code.",
+        "Nodes can branch with If and Switch, merge with Merge, and loop with Split In Batches.",
+        "Every execution is stored with its input and output data unless you trim it."
+      ]
+    },
+    {
+      "id": "setup",
+      "heading": "Setup: Cloud Trial or Self-Hosted Docker",
+      "paragraphs": [
+        "The fastest start is n8n Cloud: create an account, open a workspace, and you are building within minutes. Use it while you learn the editor. Move to self-hosting when you need unlimited executions, custom environment variables, or access to services inside your network.",
+        "Self-hosting is a single Docker command plus a volume so workflows and credentials survive restarts. Open http://localhost:5678, create the owner account, and set `N8N_ENCRYPTION_KEY` explicitly in production: without it, credentials encrypted by one container cannot be read by the next.",
+        "Before connecting anything real, put n8n behind HTTPS, keep the encryption key in a secret manager, and create one credential per service with the narrowest scope that works. The default SQLite database is fine for a solo instance; teams should use Postgres from day one."
+      ],
+      "code": {
+        "language": "bash",
+        "filename": "self-host.sh",
+        "snippet": "docker volume create n8n_data\n\ndocker run -it --rm --name n8n \\\n  -p 5678:5678 \\\n  -e N8N_ENCRYPTION_KEY=\"$(openssl rand -hex 32)\" \\\n  -v n8n_data:/home/node/.n8n \\\n  docker.n8n.io/n8nio/n8n"
+      }
+    },
+    {
+      "id": "first-ai-workflow",
+      "heading": "Build the First AI Workflow",
+      "paragraphs": [
+        "Start with a Chat Trigger or Webhook Trigger, add an Edit Fields node to normalize input, then add an AI Agent node. The agent has a chat model sub-node, optional memory, and tool sub-nodes. Connect a model credential, write a system message, and you have an assistant that can also call an HTTP Request tool against your own API.",
+        "Test with pinned data. Run the trigger once with a sample payload, then edit the output JSON by hand so downstream nodes have something to chew on without hitting the real service again. This habit turns a flaky integration into a deterministic test and is the single biggest time saver in n8n.",
+        "When the run looks right, add a Respond to Webhook node or a chat response and activate the workflow. Inactive workflows still run from the editor; activation makes them respond to their triggers in the background."
+      ],
+      "diagram": {
+        "title": "A minimal n8n AI workflow",
+        "caption": "The loop between the agent and its tools is normal: the agent decides, calls a tool, reads the result and decides again. The final branch is what the user sees, so it deserves an explicit validation step.",
+        "nodes": [
+          { "id": "trigger", "label": "Webhook or chat trigger", "detail": "incoming message", "kind": "start" },
+          { "id": "normalize", "label": "Normalize input", "detail": "Edit Fields · trim · defaults", "kind": "step" },
+          { "id": "agent", "label": "AI Agent", "detail": "system prompt · model · memory", "kind": "step" },
+          { "id": "decide", "label": "Tool call needed?", "detail": "model's own choice", "kind": "decision" },
+          { "id": "tool", "label": "Run tool", "detail": "HTTP · database · code", "kind": "step" },
+          { "id": "compose", "label": "Compose answer", "detail": "format · validate", "kind": "step" },
+          { "id": "log", "label": "Log tokens and latency", "detail": "cost table", "kind": "step" },
+          { "id": "respond", "label": "Respond", "detail": "chat or webhook response", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "trigger", "to": "normalize" },
+          { "from": "normalize", "to": "agent" },
+          { "from": "agent", "to": "decide" },
+          { "from": "decide", "to": "tool", "label": "yes" },
+          { "from": "tool", "to": "agent", "label": "tool result" },
+          { "from": "decide", "to": "compose", "label": "no" },
+          { "from": "compose", "to": "log" },
+          { "from": "log", "to": "respond" }
+        ]
+      }
+    },
+    {
+      "id": "ai-nodes",
+      "heading": "The AI Nodes and How They Compose",
+      "paragraphs": [
+        "The AI family is not one node but a set of connected sub-nodes: a chat model (attached to an Agent or Basic LLM Chain), memory (window buffer, Postgres chat memory, Redis), tools (HTTP Request, Code, Calculator, vector store retriever, another workflow), and optionally a vector store for retrieval-augmented answers. The agent receives whatever you attach, so workflow quality is mostly the quality of its tools and system prompt, not the size of the model.",
+        "Use a Basic LLM Chain when you want one deterministic prompt-transformation step, and the AI Agent when the model needs to choose tools across multiple turns. For structured extraction, prefer a chain with a JSON output parser over an agent: fewer degrees of freedom, lower cost, easier validation.",
+        "Keep tools narrow and self-describing. One tool named search that can hit any endpoint is worse than three named search_docs, get_order and refund_order, each with a clear description, because the model selects tools by name and description. If a tool can change state, say so in its description and require an approval step."
+      ]
+    },
+    {
+      "id": "worked-example",
+      "heading": "Worked Example: Support Triage with Human Approval",
+      "paragraphs": [
+        "Goal: when a support email arrives, classify it, draft a reply for simple questions, and route anything about refunds or account access to a human. Trigger on IMAP or Gmail, normalize subject and body, then run an AI Agent that returns JSON with category, urgency and needs_human. A Switch node routes by category. Billing questions fetch the latest invoice from your API and draft a reply. A Wait node with a resume-on-form webhook holds the draft until an agent approves or edits it. Finally the email sends and the run is logged to a table.",
+        "The output contract matters more than the prompt prose. Ask for a fixed JSON shape, validate it with an If node or a small Code node, and add a fallback branch for unparseable output. In production a few percent of model responses will violate the shape for boring reasons such as truncation, markdown fences or an extra sentence; a repair step that re-asks with the validation error is cheaper than a human handling every miss.",
+        "Human approval is not a nice-to-have for customer-visible actions. The Wait node makes it cheap to insert, and the approval form gives the reviewer the original email, the draft and the model's confidence in one place."
+      ]
+    },
+    {
+      "id": "errors-and-cost",
+      "heading": "Error Handling, Retries and Cost Control",
+      "paragraphs": [
+        "Every production workflow needs three layers of protection: retries on transient failures, an error workflow that catches failed executions, and idempotency so a retried run does not send the same email twice. In the workflow settings, point Error Workflow at a separate workflow that posts to Slack or opens a ticket with the execution URL and the failing node.",
+        "AI steps add two failure modes: rate limits and cost. Put a Wait node between batched model calls, enable Retry On Fail with two or three attempts and backoff on HTTP and model nodes, and cap spend by trimming input and setting max output tokens in the model options. Log prompt tokens, completion tokens and latency per execution; a weekly query by workflow will show which automation is quietly expensive.",
+        "Use sub-workflows for reusable AI steps such as classify, extract or summarize, so each can be tested and versioned independently. Pin the model name: providers deprecate models, and an automation that silently switches models can change behavior overnight."
+      ],
+      "bullets": [
+        "Set an Error Workflow on every production workflow.",
+        "Enable Retry On Fail with backoff for HTTP and model calls.",
+        "Limit execution data retention; executions contain customer data.",
+        "Pin model versions and re-run your test cases after upgrades.",
+        "Keep a cost log: workflow, tokens, latency, timestamp."
+      ]
+    },
+    {
+      "id": "when-not-to-use",
+      "heading": "When n8n Is the Wrong Tool",
+      "paragraphs": [
+        "n8n is excellent when the workflow is event-driven, spans many services, and benefits from a visual audit trail. It is the wrong choice when you need sub-second latency, when the core logic is a complex algorithm rather than a pipeline, or when users need a rich custom interface rather than a form.",
+        "The honest test is maintenance. A workflow you can read in the editor is easy to hand over; a 60-node canvas held together by expressions is not. For anything that will live for years, keep the AI step small, move business logic into a tested service, and let n8n handle orchestration."
+      ],
+      "table": {
+        "headers": ["Option", "Best for", "Watch out for"],
+        "rows": [
+          ["n8n", "Self-hosting, AI agents, complex branching, code nodes", "You operate it: upgrades, backups, encryption key"],
+          ["Make.com", "Visual scenarios, many SaaS connectors, team sharing", "Operations-based pricing; deep logic gets messy"],
+          ["Zapier", "Fastest path for simple two-app automations", "Cost at volume; less control over data flow"],
+          ["Custom code", "Latency, scale, bespoke logic, full testability", "You build retries, UI and integrations yourself"]
+        ]
+      }
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is n8n free?",
+      "answer": "You can self-host the community edition for free for internal use under the Sustainable Use License, and n8n Cloud is a paid subscription with tiers. Reselling n8n as a service is restricted, so check the license if automation is part of your product."
+    },
+    {
+      "question": "Can n8n AI agents use my own database?",
+      "answer": "Yes. Attach Postgres, MySQL, Supabase or a vector store node as a tool, or expose a read-only HTTP endpoint and let the agent call it. Give the credential the narrowest permissions possible, because the model decides which tool to call."
+    },
+    {
+      "question": "Do I need to know JavaScript to use n8n?",
+      "answer": "No for basic workflows, but a little JavaScript goes a long way: expressions are JavaScript-like, and the Code node is the cleanest way to validate model output or reshape items. Start with nodes and add code only where a node cannot express the logic."
+    },
+    {
+      "question": "Can I run n8n with a local model instead of an API?",
+      "answer": "Yes. The chat model sub-node supports Ollama and other local providers, so you can keep prompts and data on your own hardware. Expect a quality drop compared with frontier APIs for complex tool use, and test your actual workflow before committing."
+    }
+  ],
+  "references": [
+    { "title": "n8n Documentation", "url": "https://docs.n8n.io/", "publisher": "n8n" },
+    { "title": "n8n", "url": "https://n8n.io/", "publisher": "n8n" },
+    { "title": "Docker Documentation", "url": "https://docs.docker.com/", "publisher": "Docker" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

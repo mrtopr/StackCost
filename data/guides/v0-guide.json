@@ -1,0 +1,179 @@
+{
+  "id": "guide-v0-guide",
+  "slug": "v0-guide",
+  "title": "How to Use v0: Generative UI to Production Components",
+  "excerpt": "Go from a prompt or screenshot to production-ready React with v0: write design-intent prompts, iterate on versions, keep your design system, and ship the code.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-09-05T09:00:00.000Z",
+  "updatedAt": "2026-09-05T09:00:00.000Z",
+  "readingTimeMin": 8,
+  "coverImage": "/images/blog/guide-v0-guide.svg",
+  "coverAlt": "v0 generative UI cover: prompt, generate, review versions, export component",
+  "keywords": [
+    "v0",
+    "v0 Vercel tutorial",
+    "generative UI",
+    "shadcn components",
+    "AI React component generator"
+  ],
+  "highlights": [
+    "v0 outputs React, Next.js, Tailwind and shadcn/ui code, so the fastest path to production is treating it as a component generator with a review step, not a website builder.",
+    "A screenshot plus a short design brief beats a paragraph of adjectives; v0 is much better at matching a concrete layout than at inventing a tasteful one.",
+    "Iterate with targeted messages and version history instead of regenerating the whole screen, or you will lose the good parts along with the bad.",
+    "The code is the deliverable: read the accessibility, state handling and responsive behavior before copying it into your repository.",
+    "Credits and rate limits are tied to your Vercel plan, and full-stack generations consume far more than a single component."
+  ],
+  "bodyParagraphs": [
+    "v0 is Vercel's generative UI tool: you describe an interface, attach a screenshot or a Figma frame, and it returns working React code styled with Tailwind and shadcn/ui. It started as a component playground and grew into a place where you can generate multi-page Next.js apps, wire data, and deploy the result to Vercel. For front-end work, it is one of the fastest idea-to-code loops available.",
+    "The trap is treating the output as finished because it looks finished. Generated UI tends to be visually plausible and semantically thin: missing labels, optimistic state handling, and layouts that break at the first long string. This guide covers the mental model, a clean setup, prompt patterns that produce maintainable components, a versioning workflow, full-stack extensions, export, pricing and the mistakes that cost the most rework."
+  ],
+  "sections": [
+    {
+      "id": "mental-model",
+      "heading": "The Mental Model: A Design-to-Code Compiler",
+      "paragraphs": [
+        "v0 is best understood as a compiler from design intent to a React implementation. Its output is a codebase fragment: components, imports, styles and sometimes server routes. The chat is the interface, but the artifact is code, and code has properties beyond appearance, such as accessibility, typing, state ownership and bundle size.",
+        "That framing tells you how to review. First look at the rendered result, then read the code. Ask: is this a controlled or uncontrolled component, where does state live, are the props typed, does it handle empty and error states, and does it use the project's existing primitives? A component that looks right and behaves wrong is a liability, and v0 will happily produce one if the prompt only describes pixels."
+      ],
+      "diagram": {
+        "title": "The v0 component pipeline",
+        "caption": "The export gate is where most teams get value: generated code should enter the repository through review, not through copy-paste.",
+        "nodes": [
+          { "id": "intent", "label": "Describe the UI or attach a reference", "detail": "screenshot · copy · constraints", "kind": "start" },
+          { "id": "generate", "label": "v0 generates a version", "detail": "React · Tailwind · shadcn/ui", "kind": "step" },
+          { "id": "inspect", "label": "Inspect render and code", "detail": "states · a11y · responsiveness", "kind": "decision" },
+          { "id": "refine", "label": "Refine with a targeted message", "detail": "one concern per version", "kind": "step" },
+          { "id": "integrate", "label": "Wire data and project primitives", "detail": "props · server routes · env", "kind": "step" },
+          { "id": "export", "label": "Export into the repo via review", "detail": "diff · tests · storybook", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "intent", "to": "generate" },
+          { "from": "generate", "to": "inspect" },
+          { "from": "inspect", "to": "refine", "label": "not right" },
+          { "from": "refine", "to": "generate" },
+          { "from": "inspect", "to": "integrate", "label": "good" },
+          { "from": "integrate", "to": "export" }
+        ]
+      }
+    },
+    {
+      "id": "setup",
+      "heading": "Setup: Account, Project and Design Context",
+      "paragraphs": [
+        "Sign in at v0.app with your Vercel account and create a new chat or project. Decide up front whether you are generating a single component, a page, or a full app; the prompt and the review criteria differ. If your team already has a design system, attach examples of your components or paste the relevant conventions so v0 reaches for your patterns instead of generic shadcn defaults.",
+        "Keep a project folder for the components you want to keep. The chat history is not a component library. When a generation is good, export it immediately, add it to your repository, and write the test or story that proves it works. A short design brief in a shared doc, with colors, spacing, type scale and tone, pays for itself across dozens of generations."
+      ],
+      "bullets": [
+        "Use a real screenshot for layout-heavy requests.",
+        "Paste your existing component API when you want consistency.",
+        "Name the target framework and version in the first message.",
+        "Export good generations immediately; chats are not version control.",
+        "Keep a design brief with tokens and tone."
+      ]
+    },
+    {
+      "id": "prompting",
+      "heading": "Prompting: Describe Behavior, Not Just Pixels",
+      "paragraphs": [
+        "The strongest prompts combine a visual reference with behavioral requirements. Say what the component is for, who uses it, what data it receives, which states it must handle and what must not happen. \"A pricing table with three tiers, a monthly annual toggle, a highlighted recommended tier, disabled buttons for unavailable plans, and a skeleton while loading\" gives v0 something to be correct against.",
+        "Use concrete content. Real labels, realistic long strings and edge-case values expose layout bugs early; lorem ipsum hides them. If the component will be localized, say so and include a long German word. If it will sit in a narrow sidebar, ask for a 320px-wide variant. Specificity is cheaper than iteration."
+      ],
+      "code": {
+        "language": "text",
+        "filename": "v0-prompt.txt",
+        "snippet": "Build a billing summary card in React + Tailwind + shadcn/ui.\nProps: planName, price, currency, renewsAt, usagePercent, onManage.\nStates: loading skeleton, error with retry, overage warning above 90%.\nConstraints: accessible labels, keyboard focus, 320px minimum width,\nno hardcoded colors outside the theme tokens.\nContent: use a long plan name and a 5-digit price to test overflow."
+      }
+    },
+    {
+      "id": "iterating",
+      "heading": "Iterating with Versions Instead of Regret",
+      "paragraphs": [
+        "Every generation is a version, and versions are the core of a sane workflow. When a result is close, send a targeted follow-up: \"keep the layout, change the table to sortable columns and add an empty state\". Regenerating from scratch because one detail is wrong throws away everything that worked. If a version is better in some ways and worse in others, copy the good parts into your repo before continuing.",
+        "Read the diff between versions when v0 shows it. It is a compact way to see whether the model changed the thing you asked for or quietly rewrote the state management. When you get lost, start a fresh chat with the current best code pasted in as context. Long chats accumulate contradictory instructions, and a clean context often beats another correction."
+      ],
+      "callout": "Name the invariant in every refinement: 'keep the layout', 'keep the props', 'only change the empty state'. Without an invariant, the model is free to redesign."
+    },
+    {
+      "id": "full-stack",
+      "heading": "From Component to Full-Stack App",
+      "paragraphs": [
+        "v0 can generate Next.js pages with server actions, API routes and data fetching, and it can connect to Vercel's data services and other providers. That is useful for a demo, but each layer adds a place for generated assumptions to hide. If you add a database, read the schema and the queries. If you add auth, check that the session is verified on the server and that pages are protected by more than a redirect in a client component.",
+        "Environment variables are the other sharp edge. Anything exposed to the client bundle is public, and generated code sometimes reaches for a key in a client component because it is convenient. Move secrets to server-only scopes, validate input at the boundary, and test the unauthorized path. A generated CRUD app with an open mutation endpoint is a very fast way to lose data."
+      ],
+      "table": {
+        "headers": ["Output type", "Good for", "Review focus"],
+        "rows": [
+          ["Component", "Design systems, dashboards, forms", "Props, states, accessibility"],
+          ["Page", "Marketing and settings screens", "Responsive layout, copy, SEO"],
+          ["Full-stack app", "Demos and internal tools", "Auth, data access, secrets"]
+        ]
+      }
+    },
+    {
+      "id": "export-and-deploy",
+      "heading": "Export, Integrate, Deploy",
+      "paragraphs": [
+        "v0 gives you the code directly; how you take it depends on your setup. For a component, copy the file into your repository, fix the imports, replace the generated primitives with your own if you have them, and add tests. For a full app, deploy to Vercel from the project, configure the environment variables, and check the preview URL. The v0 Platform API exists if you want to generate UI programmatically, which is useful for internal tools but overkill for most teams.",
+        "Integration is where the generated code becomes yours. Match the project's naming, remove unused imports, replace placeholder data with a typed interface, and add the loading and error states your backend actually produces. If you skip this step, you end up with a beautiful component that is impossible to maintain because it assumes a perfect API."
+      ]
+    },
+    {
+      "id": "pricing-and-limits",
+      "heading": "Credits, Limits and Who Should Skip It",
+      "paragraphs": [
+        "v0 is tied to Vercel plans with credit-based usage and different limits for free, premium and team tiers. Component generations are cheap; full-page or full-stack generations with many messages are not. The practical cost control is the same as everywhere else: short, specific prompts and targeted refinements instead of repeated full regenerations. Check the current pricing page before budgeting.",
+        "Skip v0 if you need a backend in another ecosystem, a design that does not fit the React and Tailwind world, or a workflow where generated code cannot be reviewed by a developer. It is excellent for design exploration, dashboards, marketing pages and internal tools. It is not a substitute for a design system owner or an accessibility review."
+      ]
+    },
+    {
+      "id": "mistakes",
+      "heading": "The Mistakes That Cost the Most Rework",
+      "paragraphs": [
+        "The most common mistake is shipping a component that only handles the happy path. The second is accepting div soup with onClick handlers where a button belongs, which breaks keyboard users and screen readers. The third is letting the chat become the source of truth: no exported code, no tests, no story, just a long thread that nobody can reproduce.",
+        "Treat every generation as a pull request from a fast but careless contributor. Read it, run it, test it at the edges, and then merge it. That habit is the difference between generative UI that accelerates a team and generative UI that quietly adds debt."
+      ],
+      "bullets": [
+        "No loading, empty or error states.",
+        "Clickable divs instead of semantic buttons.",
+        "Hardcoded colors that ignore theme tokens.",
+        "Copying code without fixing imports or types.",
+        "Regenerating instead of refining, losing good work.",
+        "Full-stack generations merged without an auth review."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is v0?",
+      "answer": "v0 is Vercel's generative UI tool. It turns prompts, screenshots and design references into React code styled with Tailwind and shadcn/ui, and can generate full Next.js pages and apps."
+    },
+    {
+      "question": "Is v0 free?",
+      "answer": "There is a free tier with limited credits, and paid plans tied to Vercel. Usage is credit-based, so check the official pricing page for the current allowance."
+    },
+    {
+      "question": "What stack does v0 generate?",
+      "answer": "React and Next.js with Tailwind CSS and shadcn/ui components by default. You can ask for variations, but the output is optimized for the Vercel ecosystem."
+    },
+    {
+      "question": "Can v0 build a full app?",
+      "answer": "Yes, including pages, API routes and data integrations. Treat the generated backend as a draft that needs auth, validation and secret-handling review."
+    },
+    {
+      "question": "Can I use v0 output in my own project?",
+      "answer": "Yes. The code is yours to copy and adapt. You will usually need to fix imports, align it with your design system and add the states your real backend produces."
+    }
+  ],
+  "references": [
+    { "title": "v0", "url": "https://v0.app/", "publisher": "Vercel" },
+    { "title": "Vercel Documentation", "url": "https://vercel.com/docs", "publisher": "Vercel" },
+    { "title": "shadcn/ui Documentation", "url": "https://ui.shadcn.com/docs", "publisher": "shadcn" },
+    { "title": "Tailwind CSS Documentation", "url": "https://tailwindcss.com/docs", "publisher": "Tailwind Labs" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

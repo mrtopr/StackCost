@@ -1,0 +1,174 @@
+{
+  "id": "guide-gemini-guide",
+  "slug": "gemini-guide",
+  "title": "How to Use Gemini Across Google Apps",
+  "excerpt": "A practical tour of Gemini in Workspace and the Gemini app: which surface to use for what, how to scope access to Gmail and Drive, prompting tactics for long and multimodal inputs, Gems and privacy controls.",
+  "category": "Tech Guide",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-09-22T09:00:00.000Z",
+  "updatedAt": "2026-09-22T09:00:00.000Z",
+  "readingTimeMin": 9,
+  "coverImage": "/images/blog/guide-gemini-guide.svg",
+  "coverAlt": "Gemini flowing between Gmail, Docs, Drive, Sheets and Meet, with a verification checkpoint",
+  "keywords": [
+    "Gemini tutorial",
+    "Gemini in Google Workspace",
+    "Google Gemini tips",
+    "Gemini Gems",
+    "Gemini Deep Research"
+  ],
+  "highlights": [
+    "There is one Gemini and several surfaces: the standalone app, side panels in Gmail, Docs, Drive, Sheets, Slides and Meet, and developer access through the Gemini API.",
+    "Context is the product: Gemini can only use the mail, files and calendar events your account can already reach, so the first setup decision is which extensions and apps you connect.",
+    "In Workspace, the winning workflow is to draft where the source lives and then move the result into Docs or a draft email rather than copying text between windows.",
+    "Long context rewards structure: ask for a document map with page numbers before asking questions, or you will get confident summaries of the wrong section.",
+    "Admin controls, activity settings and enterprise terms decide what is retained or used for improvement, so confirm them before putting customer data in a prompt."
+  ],
+  "bodyParagraphs": [
+    "Gemini is Google's assistant family, and the version most people actually use is not a single website. It appears as a standalone app at gemini.google.com, as a side panel inside Gmail, Docs, Drive, Sheets, Slides and Meet, and as an API for developers. The underlying models are the same; the context each surface can see is not.",
+    "That difference is the whole game. A Gemini in Gmail can summarize the thread in front of you, while the standalone app needs an extension to read your mail at all. This guide maps the surfaces, shows how to scope access, and walks through a realistic Workspace workflow with the prompting habits that keep Gemini useful instead of merely fast."
+  ],
+  "sections": [
+    {
+      "id": "surfaces",
+      "heading": "One Assistant, Several Surfaces",
+      "paragraphs": [
+        "Think of Gemini as three layers. The model layer answers questions and generates text, images and code. The product layer decides what the model can see: an email thread, a Drive folder, an uploaded PDF, a meeting transcript. The permission layer decides what you are allowed to connect in the first place.",
+        "The standalone app is the generalist: chat, file uploads, image and video generation, Deep Research, Gems and saved conversations. The Workspace side panels are specialists: they already know which document or thread you have open, which removes the most common cause of bad answers, missing context. Meet adds live meeting notes, and Drive adds questions across files.",
+        "Pick the surface by asking where the source material lives. If the answer is 'in this email' or 'in this doc', stay in the app. If it is 'somewhere in my Drive' or 'across the web', use the Gemini app or Drive, where broader search and research tools are available."
+      ]
+    },
+    {
+      "id": "setup",
+      "heading": "Setup: Connect Only What You Need",
+      "paragraphs": [
+        "Sign in with your Google account and decide which Gemini you are using: a personal Google account, a Workspace account managed by your organization, or a developer project through the Gemini API. Workspace accounts inherit admin settings, and those settings can disable features you see in tutorials, so do not assume a missing button is a bug.",
+        "In the Gemini app, open the extensions and connected-apps settings and enable only the services the task needs: Gmail, Drive, Calendar and so on. More connections mean more convenience and a wider blast radius if a prompt goes wrong. Disconnect what you are not using.",
+        "Find the activity and data controls before you share anything sensitive. Google exposes settings for Gemini Apps Activity and for how Workspace content is handled, and organizations add retention and eDiscovery policies on top. If you cannot explain where a pasted document goes, do not paste it."
+      ],
+      "bullets": [
+        "Personal account: check Gemini Apps Activity and training controls.",
+        "Workspace account: ask your admin which Gemini features are enabled and what is retained.",
+        "Developer project: keep API keys in environment variables, never in client-side code.",
+        "Shared devices: sign out or use a separate browser profile."
+      ]
+    },
+    {
+      "id": "workflow",
+      "heading": "The Core Workflow: Draft Where the Source Lives",
+      "paragraphs": [
+        "A reliable Gemini workflow is short: identify the source, open the surface that can see it, ask for a structured first pass, verify the specifics, then move the result into its final home. Most wasted time comes from skipping the third step and rewriting a vague answer instead of asking a sharper question.",
+        "For example, when a long email thread needs a reply, open the thread in Gmail, ask for a summary with decisions, open questions and who owns what, then ask for a reply draft in your voice with a specific ask. You review names and dates, edit the tone, and send. The model did the reading; you did the judgment.",
+        "The same pattern works in Docs for a messy meeting note, in Sheets for a column of feedback, and in Meet for a transcript. The output is only as good as the source you point at, so attach the real document rather than describing it from memory."
+      ],
+      "diagram": {
+        "title": "Choosing a Gemini surface",
+        "caption": "Start from where the source lives. Moving between surfaces is normal; copying context by hand is the step to avoid.",
+        "nodes": [
+          { "id": "task", "label": "Name the task and its source", "detail": "email · doc · sheet · meeting · web", "kind": "start" },
+          { "id": "where", "label": "Is the source inside a Workspace app?", "detail": "Gmail · Docs · Drive · Sheets · Meet", "kind": "decision" },
+          { "id": "inapp", "label": "Work in the app side panel", "detail": "summarize · draft · rewrite · organize", "kind": "step" },
+          { "id": "shape", "label": "Is it a quick answer or a long deliverable?", "detail": "complexity · length · sources", "kind": "decision" },
+          { "id": "app", "label": "Use the Gemini app", "detail": "Deep Research · files · Gems · media", "kind": "step" },
+          { "id": "drive", "label": "Ask across Drive files", "detail": "locate · compare · extract", "kind": "step" },
+          { "id": "review", "label": "Verify names, dates and numbers", "detail": "open the cited source", "kind": "decision" },
+          { "id": "ship", "label": "Move the result to Docs or a draft", "detail": "edit voice · send", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "task", "to": "where" },
+          { "from": "where", "to": "inapp", "label": "yes" },
+          { "from": "where", "to": "shape", "label": "no" },
+          { "from": "shape", "to": "app", "label": "long" },
+          { "from": "shape", "to": "drive", "label": "across files" },
+          { "from": "inapp", "to": "review" },
+          { "from": "app", "to": "review" },
+          { "from": "drive", "to": "review" },
+          { "from": "review", "to": "ship", "label": "checks pass" },
+          { "from": "review", "to": "app", "label": "needs more sources" }
+        ]
+      }
+    },
+    {
+      "id": "prompting",
+      "heading": "Prompting Gemini: Multimodal Input, Long Context and Gems",
+      "paragraphs": [
+        "Gemini accepts text, images, audio, video and PDFs, so use the richest source you have. A screenshot of a dashboard is often a better prompt than a paragraph describing it; a scanned contract as a PDF beats retyped clauses. Ask for what you want extracted from the medium, not just a summary of it.",
+        "For long inputs, work in two passes. First: 'map this document: sections, page ranges, key claims and open questions'. Second: 'using only pages 12 to 18, answer X and quote the supporting sentence with its page number'. This structure keeps you in control of which part of a 200-page file the model is actually reasoning over.",
+        "Gems are saved assistants with their own instructions and optional knowledge. They are useful for repeated formats, such as a meeting-notes template, a tone-of-voice editor or a research brief with fixed sections. Build a Gem after you have run the task manually several times and know which instructions actually changed the output."
+      ],
+      "callout": "If Gemini cites a page or a file, open it. Long-context models are good at finding needles, but they can also quote a needle from the wrong haystack."
+    },
+    {
+      "id": "walkthrough",
+      "heading": "Walkthrough: From Meeting to Follow-Up Without Copy-Paste",
+      "paragraphs": [
+        "Suppose a 45-minute product review ends with a transcript in Meet and three action items buried in a Drive doc. Start in Meet: ask for a recap with decisions, owners and deadlines, and flag anything that was discussed but not decided. Then open the planning doc in Docs and ask Gemini to reconcile the transcript recap against it: what changed, what is missing, what contradicts the last version.",
+        "Next, open Sheets and paste the action items into a table with columns for owner, due date and status. Ask Gemini to normalize names and dates and to flag rows with no owner. Finally, return to Gmail: ask for a follow-up email with the decisions, the table as plain text and a clear list of what each person owes by when. You edit, check every date, and send.",
+        "The whole loop takes a few minutes and produces an audit trail: transcript, reconciled doc, action table, sent email. That is a much better use of Gemini than asking it to 'write a meeting summary' in isolation, because each step has a real source and a checkable output."
+      ]
+    },
+    {
+      "id": "limits",
+      "heading": "Limits, Privacy and the Workspace Reality",
+      "paragraphs": [
+        "Gemini cannot see what you cannot see, which sounds obvious until you expect it to read a shared folder you never opened. Permissions are inherited: in Workspace, the assistant operates with your access, and sharing a doc with the wrong people is still your mistake, not the model's.",
+        "Rate limits and feature availability vary by plan, region and account type. Some capabilities appear in one surface but not another, and free tiers change often. When something is missing, check support.google.com/gemini before assuming your prompt is wrong.",
+        "For code and data-heavy work, prefer the API with your own logging and cost controls; for everyday office work, the side panels are enough. And keep a human review step for anything that goes to a customer, a regulator or a public channel."
+      ],
+      "table": {
+        "headers": ["Tool", "Strongest at", "Pick it when"],
+        "rows": [
+          ["Gemini", "Google Workspace context, multimodal input, long documents", "Your mail, files and meetings already live in Google's ecosystem"],
+          ["ChatGPT", "Broad general assistant, data analysis, image generation", "You need one tool across mixed text, data and file tasks"],
+          ["Microsoft Copilot", "Grounded answers over Microsoft 365 content", "Your organization runs on Outlook, Teams and SharePoint"],
+          ["Claude", "Long-document reading, careful writing, code artifacts", "You are analyzing contracts, specs or a codebase closely"]
+        ]
+      }
+    },
+    {
+      "id": "mistakes",
+      "heading": "Mistakes That Make Gemini Feel Useless",
+      "paragraphs": [
+        "Most complaints about Gemini trace back to a context problem: the wrong surface, an unconnected app, or a prompt that never named the document. Fix the context before you blame the model."
+      ],
+      "bullets": [
+        "Asking the standalone app about an email without connecting Gmail.",
+        "Summarizing a 150-page PDF in one pass and trusting the middle sections.",
+        "Letting Gemini draft in someone else's voice because you never provided samples.",
+        "Pasting customer data without checking activity settings and admin policy.",
+        "Using a Gem with stale knowledge files instead of updating the source.",
+        "Sending a generated email without checking names, dates and commitments."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is Gemini the same everywhere it appears?",
+      "answer": "The models are shared, but the surfaces differ. The Gemini app can use extensions and research tools, Workspace side panels focus on the document or thread you have open, and the API is raw access for developers. Features and limits vary by plan and region."
+    },
+    {
+      "question": "Can Gemini read my Gmail and Drive?",
+      "answer": "Only through the apps and extensions you or your admin connect, and only within your own permissions. Disconnect services you do not need, and remember that organizational retention policies may still apply."
+    },
+    {
+      "question": "What are Gems?",
+      "answer": "Gems are saved Gemini assistants with their own instructions and optional reference files. Use them for repeated formats or personas, such as meeting-notes templates or tone editors, and refresh their knowledge files when the source changes."
+    },
+    {
+      "question": "Is Gemini good for coding?",
+      "answer": "It is competent at explaining, reviewing and generating code, and Google also ships dedicated coding tools and IDE integrations. For serious repository work, use a coding-specific surface with tests and version control rather than pasting snippets into a chat."
+    }
+  ],
+  "references": [
+    { "title": "Gemini", "url": "https://gemini.google.com/", "publisher": "Google" },
+    { "title": "Gemini Help Center", "url": "https://support.google.com/gemini/", "publisher": "Google" },
+    { "title": "Google Workspace", "url": "https://workspace.google.com/", "publisher": "Google" },
+    { "title": "Gemini API Documentation", "url": "https://ai.google.dev/", "publisher": "Google" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "AI Cost Calculators", "href": "/calculators" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

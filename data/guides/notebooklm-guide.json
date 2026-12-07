@@ -1,0 +1,199 @@
+{
+  "id": "guide-notebooklm-guide",
+  "slug": "notebooklm-guide",
+  "title": "How to Use NotebookLM for Source-Grounded Learning",
+  "excerpt": "A practical guide to NotebookLM: curate sources that stay trustworthy, ask questions that remain grounded, use Audio Overviews and mind maps for review, and build a learning loop you retain.",
+  "category": "Tech Guide",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-08-21T09:00:00.000Z",
+  "updatedAt": "2026-08-21T09:00:00.000Z",
+  "readingTimeMin": 9,
+  "coverImage": "/images/blog/guide-notebooklm-guide.svg",
+  "coverAlt": "NotebookLM learning loop cover: collect sources, ask, verify citations, explain, test",
+  "keywords": [
+    "NotebookLM",
+    "NotebookLM tutorial",
+    "source-grounded AI",
+    "AI study tools",
+    "Audio Overview",
+    "grounded learning"
+  ],
+  "highlights": [
+    "NotebookLM only knows what you put in the notebook, so source curation is the real skill: five clean, authoritative sources beat fifty scraped pages.",
+    "Every answer carries inline citations, and you should click them before you trust a claim, because a citation can support the sentence or merely sit near it.",
+    "The most durable learning loop is read, ask, explain back, test, and it works far better than passive listening to an Audio Overview.",
+    "Audio Overviews, mind maps and briefing docs are compression tools generated from your sources, so they inherit both the quality and the gaps of what you uploaded.",
+    "Keep one notebook per course or project and prune conflicting sources, or the assistant will confidently average incompatible claims."
+  ],
+  "bodyParagraphs": [
+    "NotebookLM is Google's source-grounded research and learning tool, built on Gemini. Instead of answering from the open web, it works inside a notebook you fill with material: PDFs, Google Docs and Slides, web pages, YouTube transcripts, pasted text and audio files. Responses are meant to trace back to those sources with inline citations you can click. That one design choice changes how you use it. You are not chatting with a model that knows everything; you are interrogating a library you assembled, and the quality of that library sets the ceiling.",
+    "It is aimed at students, developers reading documentation, analysts working through reports, and anyone who learns by asking questions of a pile of material. Recent releases added Audio and Video Overviews, mind maps and study artifacts, which make the product feel more like a learning studio than a document Q&A box. The fundamentals have not changed: curate sources, ask grounded questions, verify citations, and test yourself. This guide covers that loop end to end, with the habits that keep it honest."
+  ],
+  "sections": [
+    {
+      "id": "mental-model",
+      "heading": "The Mental Model: A Notebook, Not a Chatbot",
+      "paragraphs": [
+        "The unit of work in NotebookLM is the notebook. A notebook holds a set of sources, the notes you save, and the conversation you build around them. Answers are generated with reference to those sources, and the interface surfaces citations that point back to the passages that informed a response. Think of it as a librarian who has read exactly the shelf you handed over, and nothing else. That is the promise and also the limitation.",
+        "Because the sources are the context, conflicts among them matter more than they would in a general chatbot. If you upload two versions of an API spec, an old slide deck and a new one, the model may blend them into a confident middle ground that matches neither. Keep one notebook per course, client or project, name it clearly, and remove superseded documents rather than hoping the assistant will infer which one wins. Source hygiene is not housekeeping here; it is the main determinant of answer quality."
+      ]
+    },
+    {
+      "id": "setup",
+      "heading": "Setup: Curate Sources Before You Ask Anything",
+      "paragraphs": [
+        "Create a notebook and add sources in priority order: the primary material first, commentary second, and anything you are unsure about last, or not at all. Primary material means official docs, the actual paper, the lecture slides, the contract, the release notes. Uploading a summary of a summary invites telephone-game errors that citations will make look authoritative.",
+        "For each source, ask whether it is current, authoritative and relevant. Delete duplicates and outdated versions. If a source is noisy, such as a long web page with navigation clutter, prefer pasting the relevant text over uploading the whole page. When a document is paywalled or messy, paste clean text instead. Finally, add one orienting source, like a syllabus, a README or a project brief, so the notebook has a map of what the material is supposed to cover."
+      ],
+      "bullets": [
+        "One notebook per topic; do not mix a client project with a course.",
+        "Prefer official docs, papers and slides over blog summaries.",
+        "Remove superseded versions instead of uploading both.",
+        "Paste clean text when a web page is full of navigation noise.",
+        "Add a syllabus or brief as the orienting document.",
+        "Keep the source list small enough that you can name each file from memory."
+      ]
+    },
+    {
+      "id": "learning-loop",
+      "heading": "The Learning Loop: Read, Ask, Explain, Test",
+      "paragraphs": [
+        "The mistake most people make is treating the notebook as an answer machine. A better pattern is a loop: read a source, ask a question, check the citation, explain the answer back in your own words, then generate a test and see what you missed. The explanation step is where learning actually happens, and the test step is what tells you whether it did.",
+        "Keep the loop short enough to repeat. A single session on one paper might run three cycles: clarify the abstract, unpack the method, then quiz yourself on the claims. If you cannot explain a concept without looking, you have found a gap worth another source or another question. The notebook is a partner in that diagnosis, not a replacement for it."
+      ],
+      "diagram": {
+        "title": "The source-grounded learning loop",
+        "caption": "Each pass either confirms understanding or sends you back to the source list. The back edge is where the learning happens.",
+        "nodes": [
+          { "id": "collect", "label": "Collect clean sources", "detail": "primary docs, papers, slides", "kind": "start" },
+          { "id": "ask", "label": "Ask a scoped question", "detail": "name the source or concept", "kind": "step" },
+          { "id": "verify", "label": "Check the inline citations", "detail": "does the passage support the claim?", "kind": "decision" },
+          { "id": "explain", "label": "Explain it back in your own words", "detail": "without looking at the answer", "kind": "step" },
+          { "id": "test", "label": "Generate a quiz or FAQ", "detail": "from the same sources", "kind": "step" },
+          { "id": "gaps", "label": "Any missed questions?", "kind": "decision" },
+          { "id": "refine", "label": "Add or replace a source", "detail": "or ask a sharper question", "kind": "step" },
+          { "id": "done", "label": "Concept retained", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "collect", "to": "ask" },
+          { "from": "ask", "to": "verify" },
+          { "from": "verify", "to": "explain", "label": "citation holds" },
+          { "from": "verify", "to": "refine", "label": "weak or missing support" },
+          { "from": "explain", "to": "test" },
+          { "from": "test", "to": "gaps" },
+          { "from": "gaps", "to": "refine", "label": "yes" },
+          { "from": "gaps", "to": "done", "label": "no" },
+          { "from": "refine", "to": "ask" }
+        ]
+      }
+    },
+    {
+      "id": "prompting",
+      "heading": "Prompting Tactics That Keep Answers Grounded",
+      "paragraphs": [
+        "Scope your questions to a source or a concept. \"According to the lecture slides, what are the three assumptions of the model?\" is far more useful than \"explain the model\", because it forces the answer to anchor somewhere specific. When you want synthesis, say so explicitly: \"Compare how the paper and the release notes describe caching, and cite both.\"",
+        "Ask for uncertainty. A good prompt is \"What do these sources not cover about deployment?\" or \"Which claims here are supported by only one source?\" These questions surface gaps instead of hiding them. Follow up with \"show me the passage\" whenever an answer feels too smooth. Finally, avoid leading questions. If you ask \"isn't this approach faster?\", you will get agreement, not analysis."
+      ],
+      "bullets": [
+        "Name the source or section you want the answer drawn from.",
+        "Request comparisons explicitly when you want synthesis across documents.",
+        "Ask what the sources do not cover, not just what they say.",
+        "Follow up with \"which passage supports that?\" on any surprising claim.",
+        "Ask for a two-level explanation: one paragraph for a newcomer, one for an expert.",
+        "Turn good answers into saved notes before they scroll away."
+      ]
+    },
+    {
+      "id": "walkthrough",
+      "heading": "Walkthrough: Learning a New Framework in a Weekend",
+      "paragraphs": [
+        "Suppose you need to learn a new data pipeline framework. Inputs: the official getting-started pages, the release notes for the current version, one tutorial repository with a working example, and your team's internal README. Create a notebook named after the framework and version, upload those four sources, and delete anything that describes an older major version.",
+        "First pass: ask \"What problem does this framework solve, and what are its core abstractions?\" Read the answer, click every citation, and write a five-sentence summary in your own words. Second pass: ask \"Walk through the tutorial repository in execution order and explain each stage.\" Then open the repository and check the explanation against the code. Third pass: generate a study guide and a quiz from the same sources, take the quiz cold, and add a source for anything you miss. Finally, generate an Audio Overview and listen to it on a walk as review, not as your first exposure."
+      ],
+      "table": {
+        "headers": ["Artifact", "Best use", "What to check"],
+        "rows": [
+          ["Briefing doc", "Orientation before deep reading", "Whether it cites the newest source"],
+          ["Study guide", "Structured review", "Missing concepts you know you need"],
+          ["FAQ", "Anticipating confusion", "Answers that dodge the hard question"],
+          ["Mind map", "Seeing structure and gaps", "Branches with no supporting source"],
+          ["Audio Overview", "Review while commuting", "Confident filler not in your sources"]
+        ]
+      }
+    },
+    {
+      "id": "audio-and-artifacts",
+      "heading": "Audio Overviews, Mind Maps and Study Artifacts",
+      "paragraphs": [
+        "Audio Overviews turn your sources into a conversational summary between two synthetic hosts. They are genuinely useful for review and for hearing how ideas connect, but they are a compression of your material, and compression loses detail. Listen after you have read, not instead of reading. When something sounds surprising, go back to the source and check whether the hosts said it or invented it.",
+        "Mind maps are better for structure than for facts: they show how the notebook's material clusters and where a branch is thin. Briefing docs, study guides and FAQs are drafts, not finished notes. Generate them, then edit aggressively. The editing is the learning. If you keep the generated text untouched, you have collected a summary, not built understanding."
+      ]
+    },
+    {
+      "id": "limits",
+      "heading": "Limits, Pricing and Who Should Not Use It",
+      "paragraphs": [
+        "NotebookLM has a free tier and higher limits through Google's AI subscription plans. Notebook counts, sources per notebook and usage of features like Audio Overviews vary by plan and change often, so check the official site before standardizing a workflow on a specific allowance. The practical question is how many sources you can keep in one notebook and how much audio you can generate per day.",
+        "It is a poor fit for real-time questions, tasks that need the open web, or anything where the answer must come from a live system. It is also not a substitute for practice: it can explain a proof, but it cannot make you able to produce one. Skip it if your material is confidential and you have not read the terms that govern how Google handles uploaded content. For a personal reading queue or a course, it is one of the highest-leverage study tools available."
+      ],
+      "table": {
+        "headers": ["Option", "Best for", "Trade-off"],
+        "rows": [
+          ["NotebookLM", "Grounded Q&A over your own sources", "Limited to what you upload"],
+          ["General chatbot", "Open-ended explanation and brainstorming", "Weaker provenance, more drift"],
+          ["Obsidian + AI plugins", "Long-term local notes", "Setup and maintenance cost"],
+          ["Anki", "Spaced repetition of facts", "You must author the cards"]
+        ]
+      }
+    },
+    {
+      "id": "mistakes",
+      "heading": "Common Mistakes and Quality Checks",
+      "paragraphs": [
+        "The first mistake is source hoarding: dumping everything you can find and expecting the tool to sort it out. The second is citation theater, treating the presence of a link as proof rather than checking the passage. The third is passive use, listening to an overview or reading a generated study guide without ever explaining anything back. Each one feels productive while producing very little retention.",
+        "Before you close a notebook, do a quick audit. Can you name the five most important sources? Have you clicked at least one citation per major claim? Can you explain the core idea without the tool? Did you mark the questions you still cannot answer? If the answer to any of those is no, the notebook is not finished, no matter how many artifacts it has generated."
+      ],
+      "bullets": [
+        "Too many sources, especially conflicting versions.",
+        "Trusting a citation without reading the passage.",
+        "Using Audio Overviews as first exposure.",
+        "Asking yes/no or leading questions.",
+        "Never writing a summary in your own words.",
+        "Uploading confidential material before checking the terms.",
+        "Confusing a generated study guide with actual recall."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is NotebookLM free?",
+      "answer": "There is a free tier, and higher limits come with Google's AI subscription plans. Notebook, source and feature limits change, so check the official site for the current allowance."
+    },
+    {
+      "question": "Can NotebookLM answer questions outside my sources?",
+      "answer": "It is designed to stay grounded in the notebook, but models can still generalize or blend ideas. Treat any unsupported sentence as suspect and click through to the cited passage."
+    },
+    {
+      "question": "What can I upload?",
+      "answer": "Commonly PDFs, text and markdown, Google Docs and Slides, web URLs, YouTube links, pasted text and audio files. Formats and size limits evolve, so check the help center before relying on one."
+    },
+    {
+      "question": "Are Audio Overviews a replacement for reading?",
+      "answer": "No. They are a review aid generated from your sources. Use them after you have read the material, and verify anything surprising against the original."
+    },
+    {
+      "question": "Is my uploaded content private?",
+      "answer": "NotebookLM is a Google product, so uploaded content is governed by Google's terms and the plan you use. Read the current privacy terms before uploading confidential documents."
+    }
+  ],
+  "references": [
+    { "title": "NotebookLM", "url": "https://notebooklm.google/", "publisher": "Google" },
+    { "title": "Google Labs", "url": "https://labs.google/", "publisher": "Google" },
+    { "title": "Google Workspace Blog", "url": "https://workspace.google.com/blog/", "publisher": "Google" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" fill="none">
+  <rect width="1200" height="520" fill="#f7f3eb"/>
+  <g stroke="#e5dccb" stroke-width="1">
+    <path d="M0 65h1200M0 130h1200M0 195h1200M0 260h1200M0 325h1200M0 390h1200M0 455h1200"/>
+    <path d="M100 0v520M200 0v520M300 0v520M400 0v520M500 0v520M600 0v520M700 0v520M800 0v520M900 0v520M1000 0v520M1100 0v520"/>
+  </g>
+  <rect x="48" y="36" width="195" height="34" rx="17" fill="#e6f2ea" stroke="#14532d" stroke-opacity="0.25"/>
+  <text x="145" y="58" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700" fill="#14532d">CLOUD &amp; DEVOPS</text>
+  <text x="48" y="106" font-family="Georgia, serif" font-size="30" font-weight="700" fill="#181715">OpenTelemetry Observability Pipeline for Node.js &amp; Next.js</text>
+  <text x="48" y="132" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" fill="#5c574d">Unified TraceID Correlation · @vercel/otel &amp; NodeSDK · OTLP Collector Export</text>
+
+  <!-- App Runtime -->
+  <rect x="48" y="176" width="330" height="290" rx="16" fill="#fffdf8" stroke="#14532d" stroke-width="2"/>
+  <text x="213" y="210" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700" fill="#14532d">Application Instrumentation</text>
+  <rect x="72" y="232" width="282" height="58" rx="10" fill="#e6f2ea" stroke="#14532d"/>
+  <text x="213" y="257" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#14532d">instrumentation.ts / tracing.js</text>
+  <text x="213" y="276" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#37352f">Preloaded before HTTP / DB imports</text>
+
+  <rect x="72" y="308" width="282" height="58" rx="10" fill="#faf6ee" stroke="#cfc6b4"/>
+  <text x="213" y="333" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700" fill="#181715">Auto-Instrumented Spans</text>
+  <text x="213" y="352" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#5c574d">HTTP · RSC · pg · Redis · fetch</text>
+
+  <rect x="72" y="384" width="282" height="58" rx="10" fill="#fef9ec" stroke="#b45309"/>
+  <text x="213" y="409" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700" fill="#92400e">Context Propagation</text>
+  <text x="213" y="428" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#78350f">traceparent W3C Header + TraceID</text>
+
+  <!-- Signals -->
+  <line x1="378" y1="250" x2="452" y2="218" stroke="#14532d" stroke-width="2"/>
+  <line x1="378" y1="322" x2="452" y2="322" stroke="#b45309" stroke-width="2"/>
+  <line x1="378" y1="396" x2="452" y2="426" stroke="#0f766e" stroke-width="2"/>
+
+  <rect x="458" y="176" width="320" height="84" rx="14" fill="#fffdf8" stroke="#14532d" stroke-width="2"/>
+  <text x="480" y="210" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="700" fill="#14532d">1. Distributed Traces</text>
+  <text x="480" y="234" font-family="ui-monospace, monospace" font-size="11" fill="#4a463f">OTLP /v1/traces · Latency waterfalls</text>
+
+  <rect x="458" y="280" width="320" height="84" rx="14" fill="#fffdf8" stroke="#b45309" stroke-width="2"/>
+  <text x="480" y="314" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="700" fill="#b45309">2. Runtime &amp; Business Metrics</text>
+  <text x="480" y="338" font-family="ui-monospace, monospace" font-size="11" fill="#4a463f">OTLP /v1/metrics · p95, error rate, tokens</text>
+
+  <rect x="458" y="384" width="320" height="84" rx="14" fill="#fffdf8" stroke="#0f766e" stroke-width="2"/>
+  <text x="480" y="418" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="700" fill="#0f766e">3. Correlated Logs</text>
+  <text x="480" y="442" font-family="ui-monospace, monospace" font-size="11" fill="#4a463f">TraceID + SpanID injected into JSON logs</text>
+
+  <!-- Collector -->
+  <line x1="778" y1="322" x2="848" y2="322" stroke="#14532d" stroke-width="2.5"/>
+  <polygon points="848,322 836,316 836,328" fill="#14532d"/>
+
+  <rect x="854" y="176" width="296" height="290" rx="16" fill="#fffdf8" stroke="#cfc6b4" stroke-width="2"/>
+  <text x="1002" y="210" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700" fill="#181715">OTel Collector &amp; Backends</text>
+  <rect x="878" y="232" width="248" height="60" rx="10" fill="#e6f2ea" stroke="#14532d"/>
+  <text x="1002" y="258" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700" fill="#14532d">Batching &amp; Tail Sampling</text>
+  <text x="1002" y="277" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#37352f">Keep 100% errors, 5% baseline</text>
+
+  <rect x="878" y="310" width="248" height="132" rx="10" fill="#faf6ee" stroke="#cfc6b4"/>
+  <text x="900" y="338" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700" fill="#181715">Vendor-Neutral Export:</text>
+  <text x="900" y="364" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#37352f">• Grafana Tempo / Prometheus</text>
+  <text x="900" y="388" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#37352f">• Jaeger / ClickHouse / SigNoz</text>
+  <text x="900" y="412" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#37352f">• Datadog / Honeycomb / Sentry</text>
+</svg>

@@ -1,0 +1,186 @@
+{
+  "id": "guide-lovable-guide",
+  "slug": "lovable-guide",
+  "title": "How to Use Lovable to Build Products Without Boilerplate",
+  "excerpt": "Build a real product in Lovable: scope the app, mix chat with visual edits, wire auth and data safely, and publish after a security pass instead of trusting the demo.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-09-04T09:00:00.000Z",
+  "updatedAt": "2026-09-04T09:00:00.000Z",
+  "readingTimeMin": 8,
+  "coverImage": "/images/blog/guide-lovable-guide.svg",
+  "coverAlt": "Lovable build loop cover: describe, generate, edit visually, secure, publish",
+  "keywords": [
+    "Lovable",
+    "Lovable tutorial",
+    "vibe coding",
+    "Lovable Supabase",
+    "Lovable security"
+  ],
+  "highlights": [
+    "Lovable generates a React and TypeScript front end plus a backend, so the fastest path is a sharp product brief, not a longer chat.",
+    "Visual edits are for layout and copy; structural changes like data models and auth belong in chat with an explicit scope.",
+    "Every Lovable app that stores user data needs a row-level-security review before launch, because a hidden button is not an authorization check.",
+    "Connect GitHub on day one: generated products are still products, and you want diffs, reviews and an escape hatch.",
+    "Credits disappear fastest when you re-prompt the whole app instead of asking for one targeted change at a time."
+  ],
+  "bodyParagraphs": [
+    "Lovable is an AI product builder: you describe an app in chat, and it generates a working web product with a React and TypeScript front end, a component library, and an optional backend for authentication, database and storage. The pitch is that non-engineers can ship software without touching boilerplate, and the pitch is largely true for the first version. The second version is where discipline matters.",
+    "This guide covers the workflow that produces something you can actually launch: a scoped brief, a good first generation, targeted visual edits, a data model you understand, authorization you have tested, and a publish step with a security review. It also covers credits, limits and the cases where Lovable is the wrong tool. The goal is not to avoid code; it is to avoid accidental complexity."
+  ],
+  "sections": [
+    {
+      "id": "mental-model",
+      "heading": "The Mental Model: A Product Generator with a Chat Interface",
+      "paragraphs": [
+        "Lovable sits between a website builder and a coding agent. It owns the whole stack view: pages, components, styles, auth, database tables and deployment. You communicate through chat, through direct visual edits, and through attachments such as screenshots or knowledge files. Each message may touch many files, which is why specificity is the difference between a small change and a redesign.",
+        "Think of it as a product team in a box: a designer who follows instructions, an engineer who moves fast, and a project manager who never pushes back on scope. You supply the pushback. Decide what the product is before you ask for it, and keep a written list of what is deliberately out of scope."
+      ],
+      "diagram": {
+        "title": "The Lovable product loop",
+        "caption": "The security gate is not optional. Generated backends are real backends, and the loop should not reach publish until authorization has been tested with a second account.",
+        "nodes": [
+          { "id": "brief", "label": "Write the product brief", "detail": "users · jobs · screens · out of scope", "kind": "start" },
+          { "id": "generate", "label": "Generate the first version", "detail": "pages · components · data", "kind": "step" },
+          { "id": "refine", "label": "Refine with chat or visual edits", "detail": "one change per message", "kind": "step" },
+          { "id": "data", "label": "Model data and auth", "detail": "tables · roles · policies", "kind": "step" },
+          { "id": "secure", "label": "Test authorization and secrets", "detail": "second account · RLS · server checks", "kind": "decision" },
+          { "id": "publish", "label": "Publish to a domain", "detail": "env vars · custom domain", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "brief", "to": "generate" },
+          { "from": "generate", "to": "refine" },
+          { "from": "refine", "to": "data" },
+          { "from": "data", "to": "secure" },
+          { "from": "secure", "to": "refine", "label": "issues found" },
+          { "from": "secure", "to": "publish", "label": "passes" }
+        ]
+      }
+    },
+    {
+      "id": "setup",
+      "heading": "Setup: Account, Project, GitHub",
+      "paragraphs": [
+        "Create an account at lovable.dev, start a new project, and describe the product in the first message. Connect GitHub early if the integration is available on your plan; a repository gives you version history, code review and the ability to take the project elsewhere. If you already have a Supabase project, decide whether to connect it or use Lovable's built-in backend, because migrating later means moving data and auth users.",
+        "Set up your environment deliberately: custom domain when you are ready to share, environment variables for third-party APIs, and a test account that is not an admin. Keep a scratch project for experiments so your real product does not accumulate abandoned features. The first ten minutes of setup save hours of cleanup."
+      ],
+      "bullets": [
+        "Create a GitHub repository connection before the first big change.",
+        "Decide on the backend: built-in cloud or your own Supabase project.",
+        "Create two test accounts: one admin, one regular user.",
+        "Write the out-of-scope list and keep it visible.",
+        "Use a separate project for design experiments."
+      ]
+    },
+    {
+      "id": "first-build",
+      "heading": "The First Build: Brief Before Boilerplate",
+      "paragraphs": [
+        "A strong first message defines the user, the core job, the pages, the data each page shows and the one workflow that must work end to end. Mention the tone and the target device. If you have a reference screenshot, attach it. Lovable is good at matching a visual direction and bad at guessing which of five possible products you meant.",
+        "Then resist adding features for a while. Open the generated app, click through every page, and write down what is wrong. Group the problems: layout issues can be fixed visually, data issues need a schema conversation, and behavior issues need a precise chat request with the current behavior and the expected behavior. One message per concern keeps the diff reviewable."
+      ],
+      "code": {
+        "language": "text",
+        "filename": "lovable-brief.txt",
+        "snippet": "Product: a booking page for a small yoga studio.\nUsers: students book classes; the owner sees the roster.\nPages: class list, class detail with booking form, owner roster.\nData: classes (title, time, capacity), bookings (name, email, class).\nRules: never overbook; owner page requires login.\nOut of scope: payments, email reminders, mobile app.\nDone when: a booking appears in the roster and capacity is enforced."
+      }
+    },
+    {
+      "id": "visual-edits",
+      "heading": "Visual Edits, Chat and Knowledge Files",
+      "paragraphs": [
+        "Visual editing is Lovable's most pleasant feature: select an element, describe the change, and see it applied without writing a prompt essay. Use it for spacing, copy, colors, image swaps and small layout tweaks. Use chat for anything structural: adding a page, changing a data relationship, introducing a component pattern. Mixing the two is fine as long as you know which one you are doing and why.",
+        "Knowledge files are underrated. A short document describing your brand voice, terminology, component conventions and forbidden patterns gives every future generation the same context. Keep it current; stale knowledge is worse than none because the model follows it confidently. If the product has a glossary, put it there."
+      ],
+      "callout": "After ten small edits, ask Lovable to summarize what changed. If the summary does not match your intent, you have accumulated drift and should fix it before adding another feature."
+    },
+    {
+      "id": "data-auth-security",
+      "heading": "Data, Auth and the Security Review",
+      "paragraphs": [
+        "This is the section that separates a demo from a product. Generated backends often ship with row-level security policies that are permissive by default, or with authorization enforced only in the UI. Read every policy. Test with a second, non-admin account: can it read another user's rows by changing an ID in the URL? Can it insert a row for someone else? Can it call an admin action directly? If the answer is yes to any of those, the app is not ready.",
+        "Secrets follow the same rule as any web app: server-side keys stay server-side, and anything shipped to the browser is public. Validate input on the server, rate-limit public forms, and decide what personal data you actually need. If you handle payments or health data, get a professional review; a generated app is a starting point, not a compliance certificate."
+      ],
+      "bullets": [
+        "Read each database policy and test it with a second account.",
+        "Check that admin routes verify the role on the server.",
+        "Never expose a service-role key in client code.",
+        "Add server-side validation for every public form.",
+        "Delete data you do not need and export what you must keep."
+      ]
+    },
+    {
+      "id": "publish",
+      "heading": "Publish, Export and Own the Result",
+      "paragraphs": [
+        "Publishing in Lovable puts the app on a hosted domain, and a paid plan is typically needed for a custom domain. Before you publish, do a launch pass: favicon and title, meta description, empty states, error states, mobile layout, and a 404 page. Then test the live URL, not the editor preview, because environment variables and domains behave differently in production.",
+        "Keep the GitHub connection in sync. If you ever need to leave Lovable, the repository is your exit. Ask for a README with setup instructions while the project is fresh, and document the data model and the policies in plain language. The product should be understandable by someone who did not watch it being generated."
+      ],
+      "table": {
+        "headers": ["Task", "Editor preview", "Published app"],
+        "rows": [
+          ["Env vars and API keys", "Often mocked", "Must be configured in hosting"],
+          ["Auth redirects", "Usually works", "Check domain allowlist"],
+          ["SEO and sharing", "Ignored", "Title, description, OG image"],
+          ["Performance", "Local and fast", "Real network and cold starts"]
+        ]
+      }
+    },
+    {
+      "id": "pricing-and-limits",
+      "heading": "Credits, Plans and Who Should Skip It",
+      "paragraphs": [
+        "Lovable uses a credit system: each generation or edit consumes credits, with free daily allowances and paid tiers that add more. Big rewrites and long conversations are expensive; targeted edits are cheap. If you are burning credits fast, the cause is usually an unclear prompt that forces the model to re-plan the whole app. Check the current pricing page for exact allowances because they change.",
+        "Skip Lovable if you need a backend language other than what it supports, a complex data pipeline, offline operation or strict regulatory controls out of the box. It is also a bad fit if you refuse to read code or test authorization. It is a great fit for internal tools, landing pages with a database, MVPs and product experiments where speed matters more than architectural purity."
+      ]
+    },
+    {
+      "id": "mistakes",
+      "heading": "The Mistakes That Turn a Product into a Demo",
+      "paragraphs": [
+        "The biggest one is shipping without testing permissions as a normal user. The second is letting the app grow by accretion: every prompt adds a feature and nothing is ever removed, until the UI has three navigation systems and the database has duplicate tables. The third is treating the generated code as untouchable; if you can read React, fix the small thing yourself instead of spending credits negotiating.",
+        "Finally, do not skip the boring launch work. Terms, privacy policy, contact email, backups and a way to delete accounts are not glamorous, but they are what users and regulators expect. Lovable gets you to a product fast; the last mile is still yours."
+      ],
+      "bullets": [
+        "No second-account authorization test.",
+        "Feature accretion with no cleanup pass.",
+        "Publishing with test keys or open policies.",
+        "Never exporting to GitHub.",
+        "Ignoring mobile until launch day."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is Lovable free?",
+      "answer": "Lovable has a free tier with a daily credit allowance and paid plans with more credits and features. Check the official pricing page for the current limits."
+    },
+    {
+      "question": "Can Lovable build a full-stack app?",
+      "answer": "Yes. It can generate a front end plus a backend with authentication, database and storage, or connect to your own Supabase project. Production readiness still depends on reviewing policies and secrets."
+    },
+    {
+      "question": "Do I need to know how to code to use Lovable?",
+      "answer": "No for a first version, but reading basic React and SQL pays off quickly. The highest-risk areas, authorization and data modeling, are much easier to verify if you can read the generated code."
+    },
+    {
+      "question": "Is Lovable secure?",
+      "answer": "It can be, but generated defaults are not a security guarantee. Review row-level security policies, test with multiple accounts, keep service keys server-side, and get expert review for sensitive data."
+    },
+    {
+      "question": "Can I export my Lovable project?",
+      "answer": "Yes. Connecting GitHub gives you the generated code, and from there you can host it anywhere. Export early so you are never locked in."
+    }
+  ],
+  "references": [
+    { "title": "Lovable Documentation", "url": "https://docs.lovable.dev/", "publisher": "Lovable" },
+    { "title": "Lovable", "url": "https://lovable.dev/", "publisher": "Lovable" },
+    { "title": "Lovable Pricing", "url": "https://lovable.dev/pricing", "publisher": "Lovable" },
+    { "title": "Supabase Documentation", "url": "https://supabase.com/docs", "publisher": "Supabase" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

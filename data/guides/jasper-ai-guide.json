@@ -1,0 +1,177 @@
+{
+  "id": "guide-jasper-ai-guide",
+  "slug": "jasper-ai-guide",
+  "title": "How to Use Jasper AI for Branded Content",
+  "excerpt": "A practical guide to Jasper AI for branded content: encoding your voice and product facts, briefing for channels, reviewing for brand and accuracy, and repurposing one idea without sounding like a template.",
+  "category": "Tech Guide",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-08-25T09:00:00.000Z",
+  "updatedAt": "2026-08-25T09:00:00.000Z",
+  "readingTimeMin": 9,
+  "coverImage": "/images/blog/guide-jasper-ai-guide.svg",
+  "coverAlt": "Jasper branded content pipeline cover: brief, voice, draft, review, repurpose",
+  "keywords": [
+    "Jasper AI",
+    "Jasper AI tutorial",
+    "branded content",
+    "brand voice",
+    "AI marketing content",
+    "content repurposing"
+  ],
+  "highlights": [
+    "Jasper is a marketing content platform, not a general research assistant: its value comes from brand context and repeatable campaign workflows.",
+    "Brand Voice is only as good as its examples, so feed it real published pieces and explicitly list phrases you never want to see.",
+    "A Jasper draft should pass two separate gates, brand fit and factual accuracy, and the second one is where teams get lazy.",
+    "Templates are for structure, not judgment: reuse the skeleton of a format and rewrite the argument in your own words.",
+    "One well-briefed source piece can become an email, a social thread and a landing-page section, but each channel needs its own edit, not just a length change."
+  ],
+  "bodyParagraphs": [
+    "Jasper is an AI content platform built around marketing work: drafting, brand voice, campaign assets, templates and team collaboration. It matters less as a model and more as a system for keeping many pieces of content consistent with one brand. If you write alone and publish occasionally, a general chatbot is probably enough. If several people produce content across channels and everything must sound like the same company, the surrounding workflow is the point.",
+    "This guide focuses on branded content: how to encode a voice, brief a piece so the model has something to work with, review drafts for both brand fit and factual accuracy, and repurpose one idea across channels without producing obvious template filler. It assumes you already have a product to write about and at least a rough style guide, even if it lives in a founder's head."
+  ],
+  "sections": [
+    {
+      "id": "what-it-is",
+      "heading": "What Jasper Is For, and What It Is Not",
+      "paragraphs": [
+        "Jasper is strongest at structured content production: blog posts, emails, ad variants, landing-page copy, social posts and product descriptions that need to match a defined brand. It provides templates for those formats, a chat interface for longer work and mechanisms for feeding in brand voice and product knowledge. The platform has evolved quickly, so the exact names of features change; the durable idea is context plus reusable formats plus team review.",
+        "It is not a research tool. It does not know your market, your customers or your latest product decision unless you tell it. It is also not an editor with taste. It will produce fluent paragraphs that confidently invent a feature, misstate a price or drift into generic marketing filler. Treat every output as a first draft from an enthusiastic junior writer who has read your style guide but not your source of truth."
+      ]
+    },
+    {
+      "id": "setup",
+      "heading": "Setup: Brand Voice and Knowledge Base",
+      "paragraphs": [
+        "Start with the voice. Collect five to ten pieces you are proud of: a launch post, a support article, a founder note, maybe a sales email that worked. Upload or paste them as examples and describe the voice in concrete terms: \"direct, dry, short sentences; no exclamation marks; technical terms allowed; we never call customers 'users'\". Vague adjectives like 'friendly' and 'innovative' teach nothing. Specific prohibitions do a lot of work.",
+        "Next, build the knowledge base. Include the product's actual capabilities, pricing rules, ICP descriptions, competitor positioning, common objections and a list of claims that require legal review. Keep it current; a stale fact sheet is worse than none because the model will state old numbers with confidence. Add a short style guide covering capitalization, product names, formatting and banned phrases. If the platform supports team roles, decide who can edit brand assets and who can only use them."
+      ],
+      "bullets": [
+        "Five to ten real published examples beat a paragraph of adjectives.",
+        "Write the prohibitions explicitly: no hype words, no fake urgency.",
+        "Keep a single source of truth for product facts and prices.",
+        "List regulated claims that must always be reviewed.",
+        "Decide who owns the brand voice and who can change it."
+      ]
+    },
+    {
+      "id": "workflow",
+      "heading": "The Branded Content Workflow",
+      "paragraphs": [
+        "A reliable pipeline is brief, draft, brand review, fact review, human edit, then repurpose. The two review gates are deliberately separate. Brand review asks whether it sounds like us and fits the channel. Fact review asks whether every claim is true and approved. Mixing them means a piece that sounds perfect can ship with a wrong number because nobody was specifically looking for one.",
+        "The human edit is not a formality. It is where you add the observation, the example or the opinion that makes the piece worth reading. Jasper can produce the scaffolding of an article in a minute; the paragraph that only you could write is what justifies publishing it. Budget your time accordingly: fast first draft, slow final pass."
+      ],
+      "diagram": {
+        "title": "From brief to multi-channel branded content",
+        "caption": "The two decision gates are separate on purpose. Brand fit and factual accuracy fail in different ways and need different reviewers.",
+        "nodes": [
+          { "id": "brief", "label": "Write the brief", "detail": "audience, channel, goal, constraints", "kind": "start" },
+          { "id": "context", "label": "Load brand voice and knowledge", "detail": "examples, facts, banned claims", "kind": "step" },
+          { "id": "draft", "label": "Generate the draft", "kind": "step" },
+          { "id": "brand", "label": "Brand fit review", "kind": "decision" },
+          { "id": "facts", "label": "Fact and claim review", "kind": "decision" },
+          { "id": "edit", "label": "Human edit", "detail": "add the insight only you have", "kind": "step" },
+          { "id": "publish", "label": "Publish the source piece", "kind": "end" },
+          { "id": "repurpose", "label": "Repurpose per channel", "detail": "new edit, not just new length", "kind": "step" }
+        ],
+        "edges": [
+          { "from": "brief", "to": "context" },
+          { "from": "context", "to": "draft" },
+          { "from": "draft", "to": "brand" },
+          { "from": "brand", "to": "draft", "label": "off-voice" },
+          { "from": "brand", "to": "facts", "label": "on brand" },
+          { "from": "facts", "to": "draft", "label": "wrong or unapproved claim" },
+          { "from": "facts", "to": "edit", "label": "accurate" },
+          { "from": "edit", "to": "publish" },
+          { "from": "publish", "to": "repurpose" }
+        ]
+      }
+    },
+    {
+      "id": "prompting",
+      "heading": "Prompting for On-Brand Drafts",
+      "paragraphs": [
+        "A useful brief has six parts: audience, channel, goal, angle, constraints and examples. For example: \"Audience: technical founders evaluating data tools. Channel: 900-word blog post. Goal: explain when a warehouse is overkill. Angle: start with the cost of premature complexity. Constraints: no competitor names, include one concrete number, we never use the word 'revolutionary'. Examples: match the tone of the attached post.\" That is a different request from \"write a blog post about data tools.\"",
+        "Ask for variants on purpose. Generate three openings, three headlines, three calls to action, and choose. When a draft is close but not right, edit the draft and ask for a targeted revision: \"keep the structure, make the second paragraph more concrete, cut the last sentence.\" Targeted revisions preserve what works; full regenerations throw it away. Finally, request a self-check: \"list every factual claim in this draft and mark which ones came from the knowledge base.\" That list is your fact-review checklist."
+      ]
+    },
+    {
+      "id": "walkthrough",
+      "heading": "Walkthrough: One Brief, Three Channels",
+      "paragraphs": [
+        "Imagine you are launching a feature that exports reports as CSV and PDF. The brief: audience is operations managers, the goal is activation, the angle is 'stop rebuilding the same report every Monday'. Draft the source blog post first, with the brand voice loaded and the knowledge base containing the actual export limits and plan availability. Run the brand gate, then the fact gate, then add a short paragraph about a specific customer workflow you know well.",
+        "From the published source, create derivatives. For the email, ask for a 120-word version with one concrete before/after and a single CTA. For the social thread, ask for five posts: a hook, a problem, a demo, a limitation and a link. For the landing page, ask for three benefit blocks and one FAQ. Each derivative gets its own edit: channel rhythm differs, and a blog paragraph pasted into an email reads like a blog paragraph. The measure of success is that a reader on each channel gets a complete thought, not a truncated one."
+      ],
+      "table": {
+        "headers": ["Channel", "What to change", "Common failure"],
+        "rows": [
+          ["Blog", "Keep the full argument and evidence", "Generic advice with no example"],
+          ["Email", "One idea, one CTA, shorter sentences", "Pasting the intro verbatim"],
+          ["Social thread", "One claim per post, strong opening", "Corporate tone, no specifics"],
+          ["Landing page", "Benefits before features", "Claims the product cannot support"],
+          ["Sales follow-up", "Reference the actual conversation", "Invented objections or numbers"]
+        ]
+      }
+    },
+    {
+      "id": "limits",
+      "heading": "Pricing, Limits and Who Should Skip It",
+      "paragraphs": [
+        "Jasper is sold as team plans with usage limits rather than a pure per-seat seat model, and the details change often. Check the official site for current tiers and what counts against your allowance. The real cost calculation includes the editor time you still need and the setup time for brand assets. If you publish two posts a month, that overhead may never pay back. If you publish daily across channels with a small team, it usually does.",
+        "Skip Jasper if you need deep research, if your content is highly personal essays, or if nobody on the team will own brand voice and fact review. Those are the conditions under which AI content systems produce volume without quality. Use it if consistency across many pieces is the actual problem you are solving."
+      ],
+      "table": {
+        "headers": ["Option", "Best for", "Trade-off"],
+        "rows": [
+          ["Jasper", "Multi-channel brand consistency at volume", "Setup and subscription cost"],
+          ["General chatbot", "One-off drafting and exploration", "Manual brand context every time"],
+          ["Copy.ai", "GTM workflows and sales sequences", "Less brand-asset management"],
+          ["Human writer + editor", "Nuance, reporting, opinion", "Slower and more expensive per piece"]
+        ]
+      }
+    },
+    {
+      "id": "mistakes",
+      "heading": "Mistakes and Quality Checks",
+      "paragraphs": [
+        "The classic mistake is publishing the first draft because it reads well. Fluency is not accuracy. The second is voice drift: after a few weeks, everything sounds like Jasper's default because the brand examples were never updated and nobody audited the output. The third is template dependence, where every post has the same five-section shape and the same polite transitions. Readers notice patterns even when they cannot name them.",
+        "Institute a light audit. Once a month, compare recent output against your best human-written piece. Count the invented claims, the banned phrases and the paragraphs that could have been written about any company. Feed the findings back into the brand voice and knowledge base. The system improves only if someone closes that loop."
+      ],
+      "bullets": [
+        "Shipping a fluent draft without fact review.",
+        "Letting brand voice examples go stale.",
+        "Using the same template for every channel.",
+        "Allowing invented product claims or prices.",
+        "Writing briefs that specify topic but not angle or audience.",
+        "Publishing without a human insight only you could add."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is Jasper AI best used for?",
+      "answer": "Branded marketing content at volume: blog posts, emails, ads, social posts and landing pages that need to stay consistent with a defined voice across a team."
+    },
+    {
+      "question": "How does Brand Voice work?",
+      "answer": "You supply examples of your writing and describe your tone and prohibitions. Output quality depends heavily on the examples being representative and current, so refresh them as your style evolves."
+    },
+    {
+      "question": "Can Jasper replace a content writer?",
+      "answer": "It replaces part of the drafting, not the judgment. You still need someone to choose the angle, verify facts, add original insight and edit for the channel."
+    },
+    {
+      "question": "Is Jasper worth it for a solo creator?",
+      "answer": "Maybe, but a general chatbot with your style guide pasted in is often enough at low volume. Jasper's advantage grows with team size and the number of channels you manage."
+    }
+  ],
+  "references": [
+    { "title": "Jasper", "url": "https://www.jasper.ai/", "publisher": "Jasper" },
+    { "title": "Jasper Help Center", "url": "https://help.jasper.ai/", "publisher": "Jasper" },
+    { "title": "Jasper Blog", "url": "https://www.jasper.ai/blog", "publisher": "Jasper" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

@@ -1,0 +1,182 @@
+{
+  "id": "guide-capcut-ai-guide",
+  "slug": "capcut-ai-guide",
+  "title": "How to Use CapCut AI for Social Video Editing",
+  "excerpt": "A fast, repeatable CapCut workflow for short-form video: project settings that prevent rework, auto captions you can trust, sparing effects, sound cleanup and export settings for each platform.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-08-07T09:00:00.000Z",
+  "updatedAt": "2026-08-07T09:00:00.000Z",
+  "readingTimeMin": 8,
+  "coverImage": "/images/blog/guide-capcut-ai-guide.svg",
+  "coverAlt": "CapCut AI guide cover showing a vertical video timeline with captions and effect layers",
+  "keywords": [
+    "CapCut AI tutorial",
+    "auto captions",
+    "short-form video editing",
+    "CapCut export settings",
+    "social video workflow"
+  ],
+  "highlights": [
+    "Set the project to the destination format first - 9:16 at 1080x1920, 30fps for most social - so no later step needs a re-crop.",
+    "Auto captions are the highest-value AI feature in CapCut, but they are a draft: proofread names, numbers and jargon, then style once and reuse.",
+    "The best short-form videos are cut first and decorated second; effects and templates should serve the cut, not replace it.",
+    "Check the license on built-in music and templates before publishing, and read the privacy terms before uploading client or confidential footage."
+  ],
+  "bodyParagraphs": [
+    "CapCut is a short-form video editor with mobile, desktop and web versions, and its AI features are aimed squarely at the TikTok, Reels and Shorts workflow: automatic captions, background cutout, text-to-speech, script-to-video, smart templates and a pile of effects. It is fast, approachable and good enough for most social output.",
+    "The risk is that the speed encourages decoration over editing. This guide is a method for producing a clean, watchable 30-60 second video quickly: correct project settings, a tight cut, captions that help rather than distract, restrained effects, and an export that survives each platform's recompression. Feature names change, so check capcut.com/help for the current UI."
+  ],
+  "sections": [
+    {
+      "id": "mental-model",
+      "heading": "What CapCut AI Is Good At",
+      "paragraphs": [
+        "CapCut is an assembly editor, not a storytelling one. Its AI is strongest at the mechanical parts of short-form video - transcribing speech, cutting silence, removing backgrounds, generating a voiceover, matching a template - and weakest at deciding what the video should say. That division is useful: let it do the labor, keep the judgment.",
+        "The features fall into four groups. Transcription tools generate captions and text-based edits. Visual tools handle cutout, background removal, effects and enhancement. Audio tools do noise reduction, voice enhancement and text-to-speech. Template tools do the whole assembly for you, at the cost of looking like everyone else.",
+        "A good workflow uses the first three and treats templates as a starting point or a deliberate stylistic choice."
+      ]
+    },
+    {
+      "id": "setup",
+      "heading": "Setup: Project Settings That Prevent Rework",
+      "paragraphs": [
+        "Create the project at the final aspect ratio and resolution. For vertical social, 9:16 at 1080x1920; for YouTube, 16:9 at 1920x1080; for a square feed, 1:1 at 1080x1080. Choose the frame rate to match your footage - 30fps for most phone video, 24 for cinematic, 60 only if you have 60fps source and want slow motion headroom.",
+        "Import all your footage before you start cutting, and organize it: A-roll, B-roll, audio, graphics. Rename the good takes. A few minutes of housekeeping saves ten minutes of hunting later.",
+        "Decide the target runtime and write the one-sentence promise of the video. Everything you cut should serve that sentence."
+      ],
+      "bullets": [
+        "Set the canvas to the destination format before importing.",
+        "Match the project frame rate to the source footage.",
+        "Keep a folder for graphics and captions style references.",
+        "Agree on a hook in the first two seconds - it is the only part that decides whether the rest is watched."
+      ]
+    },
+    {
+      "id": "core-workflow",
+      "heading": "The Core Workflow: Cut, Caption, Style, Sound, Export",
+      "paragraphs": [
+        "The order matters. Cut first so captions are generated from the final dialogue, style second so you do not restyle deleted clips, sound third because music changes the pacing, and export last at the platform's recommended settings.",
+        "Resist the urge to add effects during the rough cut. Every effect added early becomes another decision to undo when the pacing changes."
+      ],
+      "diagram": {
+        "title": "CapCut short-form workflow",
+        "caption": "A linear pipeline with one deliberate back edge: review the finished video before exporting.",
+        "nodes": [
+          { "id": "setup", "label": "Set format and import", "detail": "9:16 - 1080x1920 - 30fps", "kind": "start" },
+          { "id": "cut", "label": "Rough cut and tighten", "detail": "hook first - remove dead air", "kind": "step" },
+          { "id": "captions", "label": "Auto captions and proofread", "detail": "names - numbers - jargon", "kind": "step" },
+          { "id": "style", "label": "Style captions and add b-roll", "detail": "one caption style - restraint", "kind": "step" },
+          { "id": "sound", "label": "Music, voice and cleanup", "detail": "duck under speech - licensed audio", "kind": "step" },
+          { "id": "review", "label": "Watch on a phone", "detail": "legibility - pacing - loudness", "kind": "decision" },
+          { "id": "export", "label": "Export and archive", "detail": "1080p H.264 MP4", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "setup", "to": "cut" },
+          { "from": "cut", "to": "captions" },
+          { "from": "captions", "to": "style" },
+          { "from": "style", "to": "sound" },
+          { "from": "sound", "to": "review" },
+          { "from": "review", "to": "cut", "label": "pacing needs work" },
+          { "from": "review", "to": "export", "label": "ready" }
+        ]
+      }
+    },
+    {
+      "id": "captions",
+      "heading": "Auto Captions and the Style System",
+      "paragraphs": [
+        "Auto captions are the single feature that most improves social video. Turn them on, choose the spoken language correctly, then proofread every line. Automatic speech recognition is good with clear audio and shaky with brand names, product names, numbers, acronyms and accents. Fix those before styling - a beautifully animated caption with the wrong product name is worse than no caption.",
+        "Style once, reuse everywhere. Pick a readable font at a size that works on a phone, a high-contrast color or background, and a position that does not cover faces or key action. Two lines maximum, and keep each caption on screen long enough to read. Keyword highlighting can help retention, but if every third word pops, nothing is highlighted.",
+        "Use the built-in caption styles as a starting point, not a personality. The same style across a series builds recognition; a different animated style per video builds noise."
+      ]
+    },
+    {
+      "id": "effects-and-audio",
+      "heading": "Effects, Cutouts and Templates: Use Sparingly",
+      "paragraphs": [
+        "Background cutout works well with a clean, evenly lit subject and poorly with hair, motion blur and busy backgrounds. Fix the source - light the subject, separate them from the background - before blaming the tool. Use cutout for reaction shots, product overlays and picture-in-picture, not as a substitute for a proper green screen when precision matters.",
+        "Effects are seasoning. A transition that serves a cut, a zoom that emphasizes a number, a glitch on a beat: fine. A filter on every clip and a sticker on every sentence reads as noise. Pick two recurring motifs for a series and otherwise leave the footage alone.",
+        "Templates are fastest when you need a known format and slowest when you need something original. If you use one, replace all the placeholder media, rewrite the text and check the license and watermark before exporting.",
+        "For audio, normalize the voice, cut music under speech, and check the mix on phone speakers - that is where most of your audience will hear it."
+      ],
+      "callout": "Watch your own video on a phone, at arm's length, with sound off. If you cannot follow it, the captions or the visual story need work."
+    },
+    {
+      "id": "walkthrough",
+      "heading": "A Walkthrough: A 45-Second Product Video",
+      "paragraphs": [
+        "Goal: a 45-second vertical video for a reusable water bottle. Footage: 8 minutes of A-roll and B-roll shot on a phone.",
+        "Step one: 9:16, 1080x1920, 30fps, import everything. Step two: pull the three best spoken lines - the problem, the product, the reason to buy - and cut them into a 30-second spine with a hook in the first two seconds. Step three: auto-caption, then fix the brand name and the capacity in liters. Step four: one caption style, three B-roll inserts (filling, drinking, packing), no transitions except straight cuts and one speed ramp. Step five: licensed music ducked under the voice, voice enhancement on, noise reduction if the room hums. Step six: review on the phone, export 1080p H.264 MP4 at 30fps, and keep the project file plus a captions text file.",
+        "The result should take under an hour and look like a series, not a one-off."
+      ]
+    },
+    {
+      "id": "pricing-and-privacy",
+      "heading": "Free vs Pro, Privacy and Who Should Use It",
+      "paragraphs": [
+        "CapCut has a free tier and a Pro subscription, with some AI features, effects and exports gated behind Pro. Exact limits change, so check the official pricing page. For most casual creators the free tier is enough; for frequent posting, the Pro feature set may pay for itself in time saved on captions and effects.",
+        "Privacy deserves a real pause. Video editors often receive unreleased products, faces and confidential audio. Read the current terms and privacy policy, keep sensitive projects local when you can, and avoid uploading anything under NDA before confirming you are allowed to. CapCut's data handling has drawn more scrutiny than most indie editors, which is a reason to check rather than a verdict.",
+        "Use CapCut for fast social output, talking-head clips and template-driven content. Use Descript when the transcript is the editing surface, DaVinci Resolve when color and finishing matter, and Premiere when you are in an Adobe pipeline."
+      ],
+      "table": {
+        "headers": ["Editor", "Best for", "Watch out for"],
+        "rows": [
+          ["CapCut", "Fast short-form social video, captions, templates", "Privacy terms, template sameness, license checks"],
+          ["Descript", "Text-based editing of interviews and talking heads", "Subscription limits, less precise timeline control"],
+          ["DaVinci Resolve", "Color, finishing, long-form", "Heavier learning curve, hardware needs"],
+          ["Adobe Premiere Pro", "Professional pipelines and After Effects integration", "Cost, complexity"]
+        ]
+      }
+    },
+    {
+      "id": "mistakes",
+      "heading": "Mistakes That Make Short-Form Look Amateur",
+      "paragraphs": [
+        "The most common is a weak first two seconds: a logo intro, a slow fade or a greeting. The second is caption clutter - too many words, too small, in the wrong place. The third is inconsistent loudness, which makes viewers leave without knowing why. The fourth is exporting at the wrong resolution or frame rate and letting the platform crop it for you.",
+        "Fix the hook, proofread the captions, normalize the audio, and check the export in a phone player before publishing. That is 80% of the polish."
+      ],
+      "bullets": [
+        "Logo intros before the hook.",
+        "Unproofed captions with wrong names and numbers.",
+        "Effects on every cut.",
+        "Unlicensed music or template assets.",
+        "Exporting 4K vertical for a platform that recompresses to 1080p anyway.",
+        "Uploading client footage without reading the privacy terms."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is CapCut free?",
+      "answer": "There is a free tier plus a Pro subscription, and some AI features, effects and exports are Pro-only. Check the official pricing page for the current split."
+    },
+    {
+      "question": "Are CapCut auto captions accurate?",
+      "answer": "They are good with clear audio but make predictable mistakes on names, numbers, jargon and accents. Always proofread before styling."
+    },
+    {
+      "question": "Can I use CapCut videos commercially?",
+      "answer": "Your own footage and many built-in assets can be used commercially, but music, templates and stock assets have their own licenses. Check each one and keep records before publishing for a client."
+    },
+    {
+      "question": "What export settings should I use for social video?",
+      "answer": "For most platforms: 1080x1920 vertical, 30fps, H.264 MP4, 1080p, with audio around -14 LUFS integrated. Export slightly above the target bitrate so recompression has something to work with."
+    },
+    {
+      "question": "Is CapCut safe for client footage?",
+      "answer": "Only if your client agreement and CapCut's current terms allow it. Read the privacy policy, keep confidential footage local where possible, and get permission before uploading anything under NDA."
+    }
+  ],
+  "references": [
+    { "title": "CapCut", "url": "https://www.capcut.com/", "publisher": "CapCut" },
+    { "title": "CapCut Help Center", "url": "https://www.capcut.com/help", "publisher": "CapCut" },
+    { "title": "CapCut AI Video Editor", "url": "https://www.capcut.com/tools/ai-video-editor", "publisher": "CapCut" },
+    { "title": "CapCut Online Video Editor", "url": "https://www.capcut.com/tools/online-video-editor", "publisher": "CapCut" }
+  ],
+  "relatedLinks": [
+    { "label": "SaaS Tool Spending", "href": "/saas-tools" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

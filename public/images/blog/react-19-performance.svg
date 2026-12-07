@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" fill="none">
+  <rect width="1200" height="520" fill="#f7f3eb"/>
+  <g stroke="#e5dccb" stroke-width="1">
+    <path d="M0 65h1200M0 130h1200M0 195h1200M0 260h1200M0 325h1200M0 390h1200M0 455h1200"/>
+    <path d="M100 0v520M200 0v520M300 0v520M400 0v520M500 0v520M600 0v520M700 0v520M800 0v520M900 0v520M1000 0v520M1100 0v520"/>
+  </g>
+  <rect x="48" y="36" width="185" height="34" rx="17" fill="#e6f2ea" stroke="#14532d" stroke-opacity="0.25"/>
+  <text x="140" y="58" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700" fill="#14532d">WEB &amp; SYSTEMS</text>
+  <text x="48" y="106" font-family="Georgia, serif" font-size="30" font-weight="700" fill="#181715">React 19, Compiler Memoization &amp; Concurrent Transitions</text>
+  <text x="48" y="132" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" fill="#5c574d">Leaf Client Boundaries · Build-Time Auto-Memoization · Non-Blocking useTransition · TS 5.8</text>
+
+  <!-- RSC Boundary -->
+  <rect x="48" y="176" width="348" height="290" rx="16" fill="#fffdf8" stroke="#14532d" stroke-width="2"/>
+  <text x="222" y="210" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700" fill="#14532d">1. Server-First Component Tree</text>
+  <rect x="72" y="232" width="300" height="90" rx="12" fill="#e6f2ea" stroke="#14532d"/>
+  <text x="222" y="260" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700" fill="#14532d">Server Components (0 KB Client JS)</text>
+  <text x="222" y="282" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#37352f">Direct DB / API fetch · Heavy markdown</text>
+  <text x="222" y="302" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#37352f">Passed as children slot into wrappers</text>
+  <rect x="112" y="344" width="220" height="62" rx="10" fill="#fef9ec" stroke="#b45309"/>
+  <text x="222" y="370" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#92400e">"use client" Leaf Islands</text>
+  <text x="222" y="390" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#78350f">Minimal interactive controls only</text>
+  <text x="72" y="438" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#14532d">Lowest bundle size + faster TTI</text>
+
+  <!-- React Compiler -->
+  <rect x="426" y="176" width="348" height="290" rx="16" fill="#fffdf8" stroke="#b45309" stroke-width="2"/>
+  <text x="600" y="210" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700" fill="#b45309">2. React Compiler Pipeline</text>
+  <rect x="450" y="232" width="300" height="58" rx="10" fill="#faf6ee" stroke="#cfc6b4"/>
+  <text x="600" y="257" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700" fill="#181715">Pure Component Source</text>
+  <text x="600" y="276" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#5c574d">No manual useMemo / React.memo</text>
+  <line x1="600" y1="290" x2="600" y2="320" stroke="#b45309" stroke-width="2"/>
+  <polygon points="600,320 594,308 606,308" fill="#b45309"/>
+  <rect x="450" y="324" width="300" height="72" rx="10" fill="#fef9ec" stroke="#b45309"/>
+  <text x="600" y="352" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700" fill="#92400e">Build-Time Fine Memoization</text>
+  <text x="600" y="374" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#78350f">Caches JSX &amp; values automatically</text>
+  <text x="450" y="438" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#b45309">Zero stale dependency arrays</text>
+
+  <!-- Concurrency + TS -->
+  <rect x="804" y="176" width="348" height="290" rx="16" fill="#fffdf8" stroke="#0f766e" stroke-width="2"/>
+  <text x="978" y="210" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700" fill="#0f766e">3. Concurrent UI &amp; TypeScript</text>
+  <rect x="828" y="232" width="300" height="58" rx="10" fill="#e6f2ea" stroke="#14532d"/>
+  <text x="978" y="257" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700" fill="#14532d">Urgent Lane: Input Keystrokes</text>
+  <text x="978" y="276" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#37352f">Immediate 60fps feedback</text>
+  <rect x="828" y="308" width="300" height="58" rx="10" fill="#faf6ee" stroke="#0f766e"/>
+  <text x="978" y="333" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700" fill="#0f766e">Transition Lane: startTransition</text>
+  <text x="978" y="352" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#5c574d">Interruptible list &amp; tab renders</text>
+  <text x="828" y="402" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#37352f">• Typed Server Actions + useActionState</text>
+  <text x="828" y="426" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#37352f">• Strict TS 5.8 + React 19 types</text>
+</svg>

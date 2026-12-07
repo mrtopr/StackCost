@@ -1,0 +1,186 @@
+{
+  "id": "guide-sora-guide",
+  "slug": "sora-guide",
+  "title": "How to Use Sora for Story-Driven AI Video",
+  "excerpt": "A story-first workflow for Sora: plan a three-beat arc, write shot prompts that survive generation, keep continuity with references and remix, and cut for sound instead of hoping one prompt makes a movie.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-10-21T09:00:00.000Z",
+  "updatedAt": "2026-10-21T09:00:00.000Z",
+  "readingTimeMin": 12,
+  "coverImage": "/images/blog/guide-sora-guide.svg",
+  "coverAlt": "Sora story-driven video cover showing a three-beat outline flowing into shots, takes and a final cut",
+  "keywords": [
+    "Sora tutorial",
+    "Sora storyboard",
+    "AI video prompting",
+    "text to video",
+    "story-driven AI video"
+  ],
+  "highlights": [
+    "Story-driven Sora work starts with a three-beat outline and a shot list, not one mega-prompt: six to ten short shots cut together usually beat a single long generation.",
+    "Each shot prompt should carry one action, one camera move and one lighting idea, plus an explicit continuity block for wardrobe, location and time of day.",
+    "Generate two to four takes per shot, judge them on blocking and motion, and keep the best two seconds rather than the best-looking whole clip.",
+    "Write sound and dialogue into the shot instead of bolting it on later, then cut picture to the performance you can actually hear.",
+    "Treat every clip as disposable coverage: a shot log with prompt, take number and keep/reject decision is what makes a second edit cheap."
+  ],
+  "bodyParagraphs": [
+    "Sora is OpenAI's video generation model, and what made it interesting was never raw resolution alone. It was the ability to direct a small story in plain language: a subject, an action, a camera, a location, and in later versions sound and spoken dialogue. Used well, Sora is a shot machine, not a movie machine. The movie is still your job.",
+    "This guide is for people who want a repeatable story workflow instead of a folder of lucky clips: how to plan a beat, write prompts that hold continuity, use references and remix controls, and edit for sound. One practical note before we start: OpenAI discontinued the standalone Sora web and app experience in April 2026, and the Sora API followed in September 2026. If you still have access through an integration or archive, the workflow applies directly; if you do not, the same directing discipline transfers to Veo, Runway, Kling, Luma and Pika."
+  ],
+  "sections": [
+    {
+      "id": "mental-model",
+      "heading": "The Mental Model: You Are Directing Coverage",
+      "paragraphs": [
+        "A generated clip is a shot. A story is a sequence of shots whose order creates meaning, and the meaning usually comes from contrast: a wide shot establishes where we are, a medium shot shows what is happening, a close-up shows how someone feels about it, and an insert shows the detail that proves it. If you prompt one shot at a time with that sequence in mind, you are directing. If you prompt a paragraph and hope, you are gambling.",
+        "This framing solves most beginner problems. When a clip fails, you rarely need a better adjective; you need a smaller shot. When the story feels flat, you usually need a reaction shot, not a more spectacular action shot. And when a cut feels wrong, the fix is often the order of the shots rather than the content of any single one."
+      ],
+      "callout": "If a shot needs two actions, two camera moves or two locations, split it into two shots. The model will thank you, and so will your edit."
+    },
+    {
+      "id": "what-sora-does-well",
+      "heading": "What Sora Handles Well (and Where It Frays)",
+      "paragraphs": [
+        "Sora is strongest on cinematic b-roll, stylized worlds, natural-feeling camera motion and short performances with audio. Image-to-video is often more controllable than text-to-video because the frame already fixes composition, wardrobe and light; you are asking the model to animate a known image rather than invent one. Dialogue and sound, where available in your version, are best treated as a strong scratch track rather than a final mix.",
+        "It frays on the things all video models fray on: exact text, hands doing fine work, continuity across cuts, precise choreography and long unbroken takes. A character's jacket changes shade between shots, a product label mutates, a street becomes a different street. Plan for that drift instead of being surprised by it."
+      ],
+      "bullets": [
+        "Strong: mood pieces, establishing shots, inserts, stylized action, simple dialogue scenes, animating a still.",
+        "Weak: readable on-screen text, complex hand interactions, exact product accuracy, multi-character blocking, long continuous action.",
+        "Plan around weakness: more shots, shorter holds, closer framing, and references for anything that must stay identical."
+      ]
+    },
+    {
+      "id": "story-planning",
+      "heading": "Plan the Story Before You Touch the Prompt Box",
+      "paragraphs": [
+        "Write a logline and a three-beat outline first: setup, turn, payoff. The logline is one sentence about who wants what and what stands in the way. The three beats are the smallest structure that still feels like a story, and they tell you what each shot has to accomplish. A twenty-second piece rarely needs more than eight to twelve shots.",
+        "Then write the edit, not just the shot list. For each shot, note its purpose: establish, action, reaction, detail, transition, button. If a shot can be removed without changing what the viewer understands or feels, remove it. This is much cheaper than generating it, discovering it is redundant, and cutting it later."
+      ],
+      "diagram": {
+        "title": "From story idea to finished Sora cut",
+        "caption": "The back edge matters: a rejected take sends you back to the prompt with a specific diagnosis, not a vague feeling that it was bad.",
+        "nodes": [
+          { "id": "logline", "label": "Write the logline", "detail": "who wants what · what blocks them", "kind": "start" },
+          { "id": "beats", "label": "Outline three beats", "detail": "setup · turn · payoff", "kind": "step" },
+          { "id": "shotlist", "label": "Build the shot list", "detail": "purpose · framing · duration", "kind": "step" },
+          { "id": "prompt", "label": "Write one shot prompt", "detail": "action · camera · light · continuity", "kind": "step" },
+          { "id": "takes", "label": "Generate 2-4 takes", "detail": "vary one variable at a time", "kind": "step" },
+          { "id": "judge", "label": "Judge blocking and motion", "detail": "story purpose · artifacts · audio", "kind": "decision" },
+          { "id": "edit", "label": "Assemble and sound", "detail": "trim · order · music · captions", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "logline", "to": "beats" },
+          { "from": "beats", "to": "shotlist" },
+          { "from": "shotlist", "to": "prompt" },
+          { "from": "prompt", "to": "takes" },
+          { "from": "takes", "to": "judge" },
+          { "from": "judge", "to": "edit", "label": "keep" },
+          { "from": "judge", "to": "prompt", "label": "reject with a reason" }
+        ]
+      }
+    },
+    {
+      "id": "shot-prompts",
+      "heading": "Write Shot Prompts That Hold Together",
+      "paragraphs": [
+        "A reliable prompt reads like a line from a screenplay with camera notes attached. Put the subject first, then the action, then the setting, then the camera, then light and style. Add a continuity block for anything that must match the surrounding shots, and put audio instructions in their own sentence. Specific verbs beat adjectives: 'she slides the letter across the table and lets go' gives the model something to animate; 'an emotional moment' does not.",
+        "Keep one dominant action per clip. Models handle a single clear motion far better than a chain of events, and a shot that ends mid-motion is easier to extend or cut on than one that resolves awkwardly. When a take is almost right, change one variable, not five, so you learn what actually caused the improvement."
+      ],
+      "code": {
+        "language": "text",
+        "filename": "sora-shot-prompt.txt",
+        "snippet": "Subject: a 30-year-old ceramicist in a linen apron\nAction: lifts a wet bowl off the wheel, inspects the rim, sets it on a wooden bat\nSetting: sunlit studio, shelves of unfinished pots behind her\nCamera: slow push-in from medium shot to close-up on the bowl\nLight: warm afternoon window light, soft shadows\nStyle: naturalistic documentary, shallow depth of field\nContinuity: same red apron, same clay-dusted hands, same overcast-window light as shot 3\nAudio: quiet room tone, wheel hum, clay squelch, no music"
+      },
+      "callout": "The continuity block is the cheapest consistency tool you have. Repeat invariant traits in every prompt in a scene instead of trusting the model to remember."
+    },
+    {
+      "id": "storyboard-remix",
+      "heading": "Storyboard, Remix and Re-Cut Without Starting Over",
+      "paragraphs": [
+        "Treat the storyboard as a working timeline: one card per shot with its prompt, intended duration and purpose. Reorder cards before you generate, because an edit that works on paper is much easier to fix than an edit that works only after twenty generations. When a shot is close but not right, remix is usually better than a full reroll: change the style, the camera or one detail while keeping the composition that already works.",
+        "Re-cut is for structure, not polish. If the story drags, reorder or drop shots before you regenerate anything; a surprising number of 'bad clips' are fine clips in the wrong place. Loops are useful for backgrounds, transitions and anything that needs to cycle, but a loop that is visibly a loop will read as a gif, so keep them short and hide the seam under motion or sound.",
+        "Keep a shot log as you go: shot number, prompt version, take number, decision and a one-line reason. It sounds bureaucratic for a creative project, and then you come back the next day and cannot remember which take had the good hand."
+      ]
+    },
+    {
+      "id": "sound-and-dialogue",
+      "heading": "Sound and Dialogue Are Part of the Shot",
+      "paragraphs": [
+        "Write dialogue short enough to be performed in one breath, give each shot one speaker, and describe the voice and the room: 'a tired woman in her forties, close mic, quiet kitchen reverb'. Models produce more convincing speech when the line is plain and the context is specific. If the generated audio is not usable, keep it as timing scratch and replace it with a real voiceover or a text-to-speech pass in the edit.",
+        "Audio continuity matters as much as visual continuity. Room tone should not change every cut, music should not restart every shot, and a line that lands in the wrong shot can be slid a few frames in the edit. Cut picture to the rhythm of the performance you can hear, then mute the scratch track and check whether the visuals still carry the story."
+      ]
+    },
+    {
+      "id": "walkthrough",
+      "heading": "A Ten-Shot Project Walkthrough",
+      "paragraphs": [
+        "Here is a concrete brief: a 30-second teaser for a fictional ceramic studio, no dialogue, one line of end text. The logline is 'a potter turns a lump of clay into a bowl while the studio moves from dawn to afternoon'. Three beats: quiet start, focused making, finished object. That gives a shot list of establishing wide, hands on clay, wheel spinning, face concentrating, bowl rising, water dripping, shelf of finished pots, final bowl on the table, and a closing exterior.",
+        "The prompts share a continuity block: same red apron, same window light direction, same clay-dusted hands. I generate three takes for the two hero shots and two takes for the rest, then cut the best two seconds of each. The edit is where the piece becomes a story: the wheel spin is the transition into focus, the face is the reaction, and the finished shelf is the payoff. The end text is added in the editor, not generated, because on-screen typography is still the least reliable part of any video model."
+      ],
+      "table": {
+        "headers": ["Shot", "Purpose", "Prompt core", "Keep rule"],
+        "rows": [
+          ["1", "Establish", "Wide studio at dawn, dust in window light", "Readable space in 2 seconds"],
+          ["2", "Action", "Hands center wet clay on the wheel", "No warped fingers"],
+          ["3", "Detail", "Macro of wheel spinning, water beading", "Clean motion, no text"],
+          ["4", "Reaction", "Medium close-up, potter concentrating", "Face holds for 3 seconds"],
+          ["5", "Action", "Bowl walls rise under her fingers", "Shape changes believably"],
+          ["6", "Transition", "Window light shifts warmer, cut on motion", "Light matches shot 1"],
+          ["7", "Payoff", "Finished pots on a wooden shelf", "Same palette as studio"],
+          ["8", "Button", "Final bowl set down, hand leaves frame", "Ends on stillness"]
+        ]
+      }
+    },
+    {
+      "id": "limits-mistakes",
+      "heading": "Limits, Cost and the Mistakes That Ruin a Story",
+      "paragraphs": [
+        "Video generation is credit-hungry, and the hidden cost is iteration rather than the first clip. A 30-second piece with eight shots and three takes each is twenty-four generations before editing, so budget takes per shot, keep a reject folder and stop regenerating a clip you can trim into shape. Availability and pricing change quickly; check the official product page for your region and plan before you commit a project to one tool.",
+        "Sora, or any successor model, is a poor fit when the output must be exact: a product demo with real UI, a legal disclosure, a talking head with perfect lip sync, or a brand asset with specific typography. Combine generated b-roll with screen capture, motion graphics or live footage for those. The best AI video is usually a hybrid, not a purity test."
+      ],
+      "bullets": [
+        "No shot list: you generate attractive clips that do not cut together.",
+        "Five changes per retry: you cannot tell what fixed the shot.",
+        "Ignoring the first frame: a bad composition will not improve with motion.",
+        "Chasing a perfect clip: trim the good second and move on.",
+        "Skipping sound: a mediocre clip with great audio reads as intentional.",
+        "Forgetting rights: check the terms for uploads, voices and commercial use."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is Sora still available?",
+      "answer": "OpenAI discontinued the standalone Sora web and app experience in April 2026, and the Sora API in September 2026. Access may still exist through integrations, archives or enterprise arrangements, so check the official OpenAI help center for the current status rather than assuming."
+    },
+    {
+      "question": "How long should a Sora clip be?",
+      "answer": "Think in shots, not scenes. A useful clip is usually two to eight seconds, long enough to establish a motion and short enough to cut before the model drifts. Generate longer if you need the performance, then trim."
+    },
+    {
+      "question": "Can Sora keep the same character across shots?",
+      "answer": "Partially. References and repeated continuity descriptions reduce drift, but exact identity across many cuts is still unreliable. Keep the same framing, lighting and wardrobe notes, and plan inserts or cutaways that hide the moments where continuity breaks."
+    },
+    {
+      "question": "Does Sora generate audio and dialogue?",
+      "answer": "Later Sora versions generated sound, ambient audio and spoken dialogue. Treat that audio as a scratch track: it is excellent for timing and often not clean enough for a final mix."
+    },
+    {
+      "question": "What is the best prompt structure for story video?",
+      "answer": "Subject, action, setting, camera, light, style, continuity, audio. One action and one camera move per shot. If you cannot say what the shot is for in one sentence, it is probably two shots."
+    }
+  ],
+  "references": [
+    { "title": "Sora", "url": "https://openai.com/sora/", "publisher": "OpenAI" },
+    { "title": "OpenAI Help Center", "url": "https://help.openai.com/", "publisher": "OpenAI" },
+    { "title": "OpenAI API Documentation", "url": "https://platform.openai.com/docs", "publisher": "OpenAI" },
+    { "title": "OpenAI Usage Policies", "url": "https://openai.com/policies/", "publisher": "OpenAI" }
+  ],
+  "relatedLinks": [
+    { "label": "More AI Tool Guides", "href": "/blog" },
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" }
+  ]
+}

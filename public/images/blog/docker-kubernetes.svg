@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" fill="none">
+  <rect width="1200" height="520" fill="#f7f3eb"/>
+  <g stroke="#e5dccb" stroke-width="1">
+    <path d="M0 65h1200M0 130h1200M0 195h1200M0 260h1200M0 325h1200M0 390h1200M0 455h1200"/>
+    <path d="M100 0v520M200 0v520M300 0v520M400 0v520M500 0v520M600 0v520M700 0v520M800 0v520M900 0v520M1000 0v520M1100 0v520"/>
+  </g>
+  <rect x="48" y="36" width="195" height="34" rx="17" fill="#e6f2ea" stroke="#14532d" stroke-opacity="0.25"/>
+  <text x="145" y="58" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700" fill="#14532d">CLOUD &amp; DEVOPS</text>
+  <text x="48" y="106" font-family="Georgia, serif" font-size="30" font-weight="700" fill="#181715">Hardened Docker Multi-Stage to Kubernetes HPA Pipeline</text>
+  <text x="48" y="132" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" fill="#5c574d">Minimal Runtime Surface · Non-Root SecurityContext · Startup/Liveness/Readiness Probes · Autoscaling</text>
+
+  <!-- Docker Build -->
+  <rect x="48" y="176" width="336" height="290" rx="16" fill="#fffdf8" stroke="#cfc6b4" stroke-width="2"/>
+  <text x="216" y="210" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700" fill="#181715">Docker Multi-Stage Image</text>
+  <rect x="72" y="230" width="288" height="76" rx="10" fill="#faf6ee" stroke="#d6ccb9" stroke-dasharray="5 3"/>
+  <text x="216" y="258" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700" fill="#5c574d">Stage 1: Builder (Discarded)</text>
+  <text x="216" y="280" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#6b665c">SDKs, compilers, devDependencies</text>
+
+  <line x1="216" y1="306" x2="216" y2="338" stroke="#14532d" stroke-width="2"/>
+  <polygon points="216,338 210,326 222,326" fill="#14532d"/>
+
+  <rect x="72" y="344" width="288" height="98" rx="10" fill="#e6f2ea" stroke="#14532d"/>
+  <text x="216" y="372" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700" fill="#14532d">Stage 2: Lean Runtime</text>
+  <text x="216" y="394" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#37352f">USER appuser (non-root UID)</text>
+  <text x="216" y="416" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#37352f">Minimal Alpine/Distroless · Few CVEs</text>
+
+  <line x1="384" y1="322" x2="432" y2="322" stroke="#14532d" stroke-width="2.5"/>
+  <polygon points="432,322 420,316 420,328" fill="#14532d"/>
+
+  <!-- Kubernetes Pod -->
+  <rect x="438" y="176" width="420" height="290" rx="16" fill="#fffdf8" stroke="#14532d" stroke-width="2"/>
+  <text x="648" y="210" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700" fill="#14532d">Kubernetes Pod &amp; Probes</text>
+  <rect x="462" y="230" width="372" height="62" rx="10" fill="#fef9ec" stroke="#b45309"/>
+  <text x="648" y="255" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#92400e">runAsNonRoot: true · readOnlyRootFilesystem: true</text>
+  <text x="648" y="275" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#78350f">capabilities.drop: [ALL] · allowPrivilegeEscalation: false</text>
+
+  <rect x="462" y="308" width="116" height="66" rx="10" fill="#faf6ee" stroke="#cfc6b4"/>
+  <text x="520" y="335" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="700" fill="#181715">Startup</text>
+  <text x="520" y="355" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#5c574d">Slow boot guard</text>
+
+  <rect x="590" y="308" width="116" height="66" rx="10" fill="#faf6ee" stroke="#cfc6b4"/>
+  <text x="648" y="335" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="700" fill="#181715">Liveness</text>
+  <text x="648" y="355" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#5c574d">Restart deadlock</text>
+
+  <rect x="718" y="308" width="116" height="66" rx="10" fill="#e6f2ea" stroke="#14532d"/>
+  <text x="776" y="335" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="700" fill="#14532d">Readiness</text>
+  <text x="776" y="355" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#37352f">Gate traffic</text>
+
+  <rect x="462" y="388" width="372" height="54" rx="10" fill="#faf6ee" stroke="#cfc6b4"/>
+  <text x="648" y="420" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#181715">resources.requests (CPU/Mem) + limits</text>
+
+  <line x1="858" y1="322" x2="904" y2="322" stroke="#b45309" stroke-width="2.5"/>
+  <polygon points="904,322 892,316 892,328" fill="#b45309"/>
+
+  <!-- HPA -->
+  <rect x="910" y="176" width="240" height="290" rx="16" fill="#fffdf8" stroke="#b45309" stroke-width="2"/>
+  <text x="1030" y="210" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700" fill="#b45309">HPA v2 Autoscaler</text>
+  <rect x="932" y="238" width="196" height="58" rx="10" fill="#fef9ec" stroke="#b45309"/>
+  <text x="1030" y="264" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#92400e">Target: 70% CPU</text>
+  <text x="1030" y="282" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#78350f">min: 2 · max: 10 pods</text>
+  <text x="934" y="336" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#37352f">• Fast scale-up on spikes</text>
+  <text x="934" y="364" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#37352f">• 300s cooldown prevents</text>
+  <text x="944" y="382" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#37352f">replica thrashing</text>
+  <text x="934" y="424" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#14532d">Zero-downtime rolling</text>
+</svg>

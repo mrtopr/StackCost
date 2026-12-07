@@ -1,0 +1,188 @@
+{
+  "id": "guide-replit-agent-guide",
+  "slug": "replit-agent-guide",
+  "title": "How to Use Replit Agent to Ship Apps Fast",
+  "excerpt": "Scope a first prompt Replit Agent can finish, approve plans, use checkpoints, wire secrets and data safely, test in preview, and deploy without burning your credits.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-09-02T09:00:00.000Z",
+  "updatedAt": "2026-09-02T09:00:00.000Z",
+  "readingTimeMin": 8,
+  "coverImage": "/images/blog/guide-replit-agent-guide.svg",
+  "coverAlt": "Replit Agent build loop cover: prompt, plan, build, test, deploy",
+  "keywords": [
+    "Replit Agent",
+    "Replit Agent tutorial",
+    "build app with Replit",
+    "Replit deployment",
+    "vibe coding Replit"
+  ],
+  "highlights": [
+    "Replit Agent works best as a junior builder with a clear brief: one user-facing goal, explicit screens, data rules and acceptance checks per run.",
+    "Approve the plan before the build, and create a checkpoint before every large change so a bad run costs a rollback instead of an afternoon.",
+    "Secrets belong in Replit's secrets manager, never in a prompt or a source file, and production keys should never reach a prototype.",
+    "Agent can test its own work, but you still own the acceptance pass: open the preview, exercise the unhappy paths, and read the console.",
+    "Credits burn fastest on vague iteration and long autonomous runs; small, specific follow-ups are both cheaper and more reliable."
+  ],
+  "bodyParagraphs": [
+    "Replit Agent turns a prompt into a working app inside a hosted workspace: it writes files, installs packages, runs commands, fixes its own errors, and can deploy the result. The appeal is obvious. You describe a product, watch it appear, and iterate in the same browser tab where you test it. Replit also handles the boring infrastructure: the runtime, the database, the domain and the deployment target are all part of the same product.",
+    "That convenience hides real engineering decisions, and the agent will happily make them for you. This guide covers how to scope the first prompt, review a plan, checkpoint before risky changes, handle secrets and data, test before deploying, and keep credit usage sane. It is written for founders, product people and developers who want a shipped app rather than a demo that only works on the happy path."
+  ],
+  "sections": [
+    {
+      "id": "mental-model",
+      "heading": "The Mental Model: An Agent in a Hosted Workspace",
+      "paragraphs": [
+        "Replit Agent is not a chatbot that prints code. It operates a workspace: it can read and write files, run shell commands, install dependencies, start the app, inspect logs and, on recent versions, drive a browser to test what it built. The Repl is both the development environment and the deployment target, which is why the loop feels fast and why mistakes can reach production quickly.",
+        "Your role is product owner plus reviewer. The agent is optimistic by construction: it will declare success after a page renders once. You decide what success means, check the evidence, and stop the run when the scope drifts. The most useful mental model is a capable contractor who has never seen your users, your data or your compliance requirements."
+      ],
+      "diagram": {
+        "title": "The Replit Agent shipping loop",
+        "caption": "Each cycle should end with a checkpoint and a tested state. The back edges are deliberate: a failed test reopens the build, and a drifting plan goes back to scoping instead of being patched forever.",
+        "nodes": [
+          { "id": "brief", "label": "Write the first prompt", "detail": "users · screens · data · constraints", "kind": "start" },
+          { "id": "plan", "label": "Agent proposes a plan", "detail": "stack · files · steps", "kind": "step" },
+          { "id": "approve", "label": "Review and trim the plan", "detail": "cut scope · answer questions", "kind": "decision" },
+          { "id": "build", "label": "Agent builds and runs", "detail": "code · packages · database", "kind": "step" },
+          { "id": "test", "label": "Test preview and logs", "detail": "happy path · edge cases · console", "kind": "decision" },
+          { "id": "checkpoint", "label": "Checkpoint the good state", "detail": "rollback point · commit message", "kind": "step" },
+          { "id": "deploy", "label": "Publish to a deployment", "detail": "secrets · domain · scaling", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "brief", "to": "plan" },
+          { "from": "plan", "to": "approve" },
+          { "from": "approve", "to": "build", "label": "approved" },
+          { "from": "approve", "to": "brief", "label": "wrong scope" },
+          { "from": "build", "to": "test" },
+          { "from": "test", "to": "build", "label": "broken" },
+          { "from": "test", "to": "checkpoint", "label": "passes" },
+          { "from": "checkpoint", "to": "deploy" }
+        ]
+      }
+    },
+    {
+      "id": "setup",
+      "heading": "Setup: A Clean Repl Beats a Clever Prompt",
+      "paragraphs": [
+        "Create a new Repl with the Agent template, sign in, and decide up front whether this is a prototype or something real users will touch. That decision controls everything else: prototype means non-production data and a throwaway domain, while a real app means secrets, backups, auth and a deployment plan. Replit's free starter is fine for learning the loop; sustained agent use is a paid feature, so check the current plan and credit allowance before you start.",
+        "Before the first prompt, connect the accounts you already know you need, such as your repository, a payment provider in test mode, or a database. Add secrets through the Secrets pane rather than typing keys into chat. If you have an existing codebase, import it instead of asking the agent to recreate it; greenfield is where the agent shines, and migrations are where it invents things."
+      ],
+      "bullets": [
+        "Use a dedicated Repl per product, not one giant workspace.",
+        "Add `.env` values through Secrets, and keep test keys separate from live ones.",
+        "Connect GitHub early if you want a real code review trail.",
+        "Write down the one workflow the app must nail before prompting.",
+        "Start with a small dataset you can inspect by hand."
+      ]
+    },
+    {
+      "id": "first-build",
+      "heading": "The First Prompt: Write a Product Brief",
+      "paragraphs": [
+        "A good first prompt reads like a one-page brief, not a wish. Name the user, the core job, the screens, the data each screen shows, and the constraints that matter: mobile-first, no login for the first version, must work with 500 rows, use Postgres. Then add acceptance checks in plain language. \"A visitor can submit a support ticket, see it in a list, and an admin can mark it resolved\" is testable. \"Make a ticketing app\" is not.",
+        "The agent will usually respond with a plan and a few questions. Read the plan for scope creep: authentication, dashboards and email notifications have a way of appearing in version one. Cut them. Answer the questions concretely instead of saying \"you decide\", because every silent decision is one you will discover later in the diff."
+      ],
+      "code": {
+        "language": "text",
+        "filename": "first-prompt.txt",
+        "snippet": "Build a support ticket app for a 5-person team.\nUsers: visitor (submit), admin (triage).\nScreens: public form, admin list with filters, ticket detail.\nData: subject, message, email, status, created_at.\nConstraints: Postgres, mobile-friendly, no email sending yet.\nAcceptance: submit creates a row; admin can mark resolved;\nempty and invalid submissions show clear errors."
+      }
+    },
+    {
+      "id": "iterating",
+      "heading": "Iterating with Checkpoints Instead of Regret",
+      "paragraphs": [
+        "Checkpoints are the most important habit in Replit Agent. Before asking for a risky change, create one with a descriptive name. When the agent breaks something two prompts later, you can restore the checkpoint instead of negotiating with it for ten minutes. Checkpoint after every verified improvement, not just at the start, so the good states are dense enough to be useful.",
+        "Keep follow-up prompts small and specific. \"On the ticket detail page, show the created date in the header and disable the resolve button while saving\" is a good request. \"Improve the UI\" is an invitation to rewrite three screens. When the agent starts explaining instead of fixing, stop the run, restore the last good checkpoint, and re-ask with the error message and the file in scope. Long autonomous runs are impressive in demos and expensive in practice."
+      ],
+      "callout": "If a run has touched more than a handful of files for a small request, stop it. Restore the checkpoint and narrow the prompt; cleanup is always more expensive than prevention."
+    },
+    {
+      "id": "data-and-secrets",
+      "heading": "Data, Auth and Secrets: Where Prototypes Become Liabilities",
+      "paragraphs": [
+        "The database is where agent-built apps most often fail quietly. Ask the agent to show you the schema, then read it: are there foreign keys, unique constraints, timestamps, and an index on the columns your list screens filter by? Check that authorization is enforced on the server, not only by hiding a button in the UI. A page that checks a role in React but not in the API route is a breach waiting for a curious user.",
+        "Secrets deserve the same suspicion. Keys belong in Replit's secrets manager, referenced through environment variables, and never echoed into logs or committed to files. Use test-mode payment keys until the deployment checklist is done. If the app handles personal data, decide what you actually need to store; agents default to collecting everything because it makes features easier."
+      ],
+      "bullets": [
+        "Inspect the schema and indexes before adding features.",
+        "Test permission checks with a second account, not just as admin.",
+        "Rotate any key that ever appeared in a prompt or a log.",
+        "Add a delete path for personal data early.",
+        "Back up or export the database before large agent changes."
+      ]
+    },
+    {
+      "id": "deploy",
+      "heading": "Test in Preview, Then Deploy on Purpose",
+      "paragraphs": [
+        "Replit deployments come in a few shapes, typically static, autoscale and reserved VM, and the right one depends on whether your app is a static site, an API with bursts, or a long-running process. For a prototype, static or autoscale is usually enough. Before publishing, walk the app in the preview like a stranger: sign up, log out, submit bad input, refresh a detail page, open it on a phone.",
+        "Then check the deployment settings: environment variables and secrets copied to the deployment, the build command, the database connection string, and a custom domain if you have one. After deploy, do the same walk on the live URL. Most deployment bugs are configuration differences between preview and production, and they are much cheaper to find in the first ten minutes than in the first support ticket."
+      ],
+      "table": {
+        "headers": ["Deployment type", "Good for", "Watch out for"],
+        "rows": [
+          ["Static", "Marketing pages, docs, SPAs", "No server-side logic or secrets"],
+          ["Autoscale", "APIs and apps with spiky traffic", "Cold starts, connection limits"],
+          ["Reserved VM", "Long-running jobs, websockets", "You pay for idle capacity"]
+        ]
+      }
+    },
+    {
+      "id": "cost-and-limits",
+      "heading": "Credits, Effort and Who Should Not Use It",
+      "paragraphs": [
+        "Replit Agent is metered, and every run competes for credits. Costs rise with the size of the context, the number of tool calls and how long the agent runs unattended. The practical controls are short prompts, small scopes, checkpoints before retries, and stopping a confused agent instead of letting it think longer. Check the current plan details before budgeting; credit allowances and effort settings change more often than the product's core workflow.",
+        "Do not use Replit Agent for regulated data without a serious review, for a migration of a large legacy codebase, or for anything where an unattended agent pushing to production is unacceptable. It is excellent for internal tools, prototypes, dashboards and small full-stack apps with a human in the loop. It is a poor substitute for an engineer on call."
+      ]
+    },
+    {
+      "id": "mistakes",
+      "heading": "The Mistakes That Cost the Most",
+      "paragraphs": [
+        "The expensive mistakes are rarely syntax errors. They are missing checkpoints, undefined scope, production secrets in a sandbox, and accepting a green preview as proof. The second tier is subtler: letting the agent add dependencies you did not review, skipping the mobile check, and never exporting the code. A Repl is convenient, but portability is a feature: connect GitHub early so the work is never trapped in one environment.",
+        "Finally, give the agent a brake. When it loops on the same error three times, the next attempt is unlikely to be the one. Read the error yourself, reduce the problem to a minimal reproduction, and prompt with that. You are the senior engineer in this pairing, even if the agent writes faster."
+      ],
+      "bullets": [
+        "No checkpoint before a big refactor.",
+        "Vague prompts that expand into three features at once.",
+        "Live API keys in a prototype.",
+        "Trusting the agent's summary over the preview.",
+        "Never exporting the repository.",
+        "Deploying on the same day the database schema changed."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is Replit Agent free?",
+      "answer": "Replit has a free starter tier, but sustained Agent use is metered by credits and tied to paid plans. Check the current pricing page before starting a project, because allowances change."
+    },
+    {
+      "question": "Can Replit Agent build a full-stack app?",
+      "answer": "Yes. It can write frontend and backend code, provision a database, install packages, run the app and deploy it. You still need to review schema design, authorization and secrets."
+    },
+    {
+      "question": "What happens when I run out of credits?",
+      "answer": "Agent runs stop until you buy more credits or the plan resets. Checkpoints and your code remain, so the practical answer is to scope the remaining work and wait rather than to start a new runaway run."
+    },
+    {
+      "question": "Can I export my Replit project?",
+      "answer": "Yes. You can connect a Git repository and push the code, or download it. Do this early so you are never depending on one platform for source control."
+    },
+    {
+      "question": "Is Replit Agent good for production apps?",
+      "answer": "It can be, for small apps with a human review step. Treat deployment, auth, payments and personal data as areas that need a real engineering pass before real users arrive."
+    }
+  ],
+  "references": [
+    { "title": "Replit Documentation", "url": "https://docs.replit.com/", "publisher": "Replit" },
+    { "title": "Replit", "url": "https://replit.com/", "publisher": "Replit" },
+    { "title": "Replit Pricing", "url": "https://replit.com/pricing", "publisher": "Replit" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

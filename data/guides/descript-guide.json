@@ -1,0 +1,182 @@
+{
+  "id": "guide-descript-guide",
+  "slug": "descript-guide",
+  "title": "How to Use Descript: Edit Video by Editing Text",
+  "excerpt": "A practical Descript workflow for podcasters and talking-head creators: transcribe, correct, cut by deleting words, arrange scenes and layers, clean audio, and export without losing sync.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-08-08T09:00:00.000Z",
+  "updatedAt": "2026-08-08T09:00:00.000Z",
+  "readingTimeMin": 8,
+  "coverImage": "/images/blog/guide-descript-guide.svg",
+  "coverAlt": "Descript guide cover showing a transcript with deleted words and a video timeline staying in sync",
+  "keywords": [
+    "Descript tutorial",
+    "edit video by editing text",
+    "AI transcript editing",
+    "podcast editing workflow",
+    "Studio Sound"
+  ],
+  "highlights": [
+    "In Descript the transcript is the timeline: deleting a word deletes that word from the video, so the first job is always a clean, corrected transcript.",
+    "Correct names, numbers and jargon in the transcript before you edit, or you will cut the wrong words and have to rebuild the sequence.",
+    "Use text search to find every mention of a topic, every repeated phrase and every filler word; this is editing at a speed a timeline cannot match.",
+    "Studio Sound and filler-word removal are fast wins, but over-clean audio and over-cut speech sound robotic - leave breaths and some pauses.",
+    "Scenes and layers make Descript a decent presentation-style editor, but it is not a finishing tool for color or complex compositing."
+  ],
+  "bodyParagraphs": [
+    "Descript's central idea is simple and genuinely different: treat a video or podcast like a document. It transcribes your media, shows you the transcript, and lets you edit by deleting, rearranging and typing text. Remove an um, cut a tangent, reorder two sentences - the audio and video follow the text, with the timeline staying in sync underneath.",
+    "That makes it excellent for interviews, podcasts, webinars, course modules and talking-head YouTube videos, where speech is the substance. It is less suited to fast cuts, complex effects or color work. This guide covers a complete workflow, the tactics that matter, and the mistakes that make text-based editing produce unnatural results. Check help.descript.com for the current UI, since the app changes often."
+  ],
+  "sections": [
+    {
+      "id": "mental-model",
+      "heading": "The Mental Model: Transcript as Timeline",
+      "paragraphs": [
+        "In a normal editor you cut clips on a track. In Descript you cut words in a transcript, and the underlying media is trimmed to match. The transcript is not a caption layer attached to the video - it is the editing surface. Once that clicks, the app stops feeling like a word processor with video attached and starts feeling like a different kind of NLE.",
+        "The model has consequences. Word-level accuracy matters more than clip-level accuracy, so transcript quality becomes edit quality. Speaker labels, punctuation and paragraph breaks are structural tools, not cosmetics. And because text edits are destructive-ish by nature, versioning and review matter.",
+        "Under the hood the project still has scenes and layers - a slide-like composition model - so you can combine screen recordings, camera footage, images and titles. The text view is where you cut; the scene view is where you compose."
+      ]
+    },
+    {
+      "id": "setup",
+      "heading": "Setup: Import, Transcribe and Correct",
+      "paragraphs": [
+        "Create a project, import your media, and choose the transcription language before you start. Descript can handle multiple speakers; label them early if the auto-detection misses. On long recordings, let transcription finish before editing so you are working against the whole transcript, not a partial one.",
+        "Then do the unglamorous pass: correct names, product terms, numbers and acronyms. Search for the words you know it got wrong and fix them all at once. This is not busywork - every later search and cut depends on the transcript being right.",
+        "Finally, duplicate the project as a safety copy before the first big cut. Text editing makes it easy to remove a paragraph you will want back."
+      ],
+      "bullets": [
+        "Set the transcription language correctly before importing.",
+        "Label speakers early, especially in interviews.",
+        "Correct proper nouns, numbers and jargon globally.",
+        "Keep an untouched copy of the original project.",
+        "Agree the deliverable - runtime, captions, aspect ratio - before editing."
+      ]
+    },
+    {
+      "id": "core-workflow",
+      "heading": "The Core Workflow: Correct, Cut, Compose, Clean, Export",
+      "paragraphs": [
+        "The sequence below keeps you out of sync trouble. Correct first, cut second, compose visuals third, clean audio fourth, export last. If you compose before you cut, you will redo the composition every time the speech changes.",
+        "The main loop is the cut-review cycle: delete text, watch the result, restore if the pacing breaks. Text-based cuts are so easy that it is tempting to remove everything - the review step is what keeps the speaker sounding human."
+      ],
+      "diagram": {
+        "title": "Descript text-based editing loop",
+        "caption": "Cut in the transcript, review in playback, restore when the rhythm breaks.",
+        "nodes": [
+          { "id": "import", "label": "Import and transcribe", "detail": "language - speakers", "kind": "start" },
+          { "id": "correct", "label": "Correct the transcript", "detail": "names - numbers - jargon", "kind": "step" },
+          { "id": "cut", "label": "Cut by deleting text", "detail": "filler - tangents - retakes", "kind": "step" },
+          { "id": "review", "label": "Watch and listen", "detail": "pacing - sync - naturalness", "kind": "decision" },
+          { "id": "compose", "label": "Arrange scenes and layers", "detail": "camera - screen - titles", "kind": "step" },
+          { "id": "clean", "label": "Clean audio and add captions", "detail": "Studio Sound - levels - music", "kind": "step" },
+          { "id": "export", "label": "Export and archive", "detail": "video - audio - transcript", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "import", "to": "correct" },
+          { "from": "correct", "to": "cut" },
+          { "from": "cut", "to": "review" },
+          { "from": "review", "to": "cut", "label": "keep tightening" },
+          { "from": "review", "to": "compose", "label": "speech is final" },
+          { "from": "compose", "to": "clean" },
+          { "from": "clean", "to": "export" }
+        ]
+      }
+    },
+    {
+      "id": "editing-tactics",
+      "heading": "Editing Tactics: Filler Words, Pauses and Search",
+      "paragraphs": [
+        "Use the filler-word removal action first, then review. It removes ums and ahs quickly, but it can also flatten the rhythm that makes speech feel natural. Restore a few of them, or leave short pauses, and the result sounds like a person rather than a text-to-speech engine.",
+        "Search is the killer feature. Search for a repeated phrase and cut all but the best instance. Search for a topic you promised and check it is actually covered. Search for the client's product name and make sure every mention is correct and not followed by a correction.",
+        "For structure, move whole paragraphs rather than individual words. Reordering the intro after the body is easy in text and painful in a timeline, which is exactly why Descript is good for essay-style videos. For retakes, keep the last one and delete the earlier attempts - search for the repeated opening words.",
+        "When you cut, cut to the beat of the sentence: remove the false start, keep the complete thought. Over-cutting mid-sentence creates jump cuts that are obvious even through a b-roll layer."
+      ],
+      "callout": "After every batch of cuts, watch thirty seconds at normal speed. Micro-edits that look fine in text can produce a frantic, gasping rhythm."
+    },
+    {
+      "id": "audio-and-visuals",
+      "heading": "Audio That Sounds Professional, Visuals That Stay Simple",
+      "paragraphs": [
+        "Studio Sound is a one-click enhancement that reduces room noise and makes a voice sound closer to a studio recording. It is impressive on mediocre audio and can sound over-processed on already-clean audio - compare before and after, and apply it per clip rather than globally if you have mixed sources.",
+        "Set levels deliberately: speech around -12 to -6 dBFS peaking, music well under the voice, and a final loudness target around -14 LUFS for most video platforms. Listen on phone speakers and on headphones; a mix that only works on studio monitors does not work.",
+        "On the visual side, keep it simple: one camera angle plus screen recording, titles that name each section, and captions exported from the transcript. Descript is not the place for color grading or motion graphics; export an XML or the rendered file into a finishing tool if the project needs that."
+      ]
+    },
+    {
+      "id": "walkthrough",
+      "heading": "A Walkthrough: A 10-Minute Talking-Head Video",
+      "paragraphs": [
+        "Goal: a 10-minute product tutorial for YouTube. Source: 22 minutes of webcam and screen recording.",
+        "Import both sources, transcribe, label the speaker, and correct the product name and two API terms. Remove filler words, then cut the two tangents and the three false starts by deleting text. Search for the phrase again and trim the repeats. Move the intro paragraph to the end of the setup section. Review the whole thing at 1x, restoring two pauses that made a transition feel too abrupt.",
+        "Compose scenes: camera for the intro, screen recording full-frame during the demo, picture-in-picture for the recap. Apply Studio Sound to the camera audio only. Add captions, export 1080p video plus the transcript, and keep the project file. Total time: roughly 45 minutes for 10 finished minutes - and most of it was watching, not cutting, which is the correct ratio."
+      ]
+    },
+    {
+      "id": "pricing-and-who",
+      "heading": "Pricing, Limits and Who Should Use It",
+      "paragraphs": [
+        "Descript has a free tier with a limited monthly transcription allowance and paid plans that add transcription hours, exports, AI actions and collaboration. Exact limits change, so check descript.com/pricing. The practical constraint is transcription minutes - a long podcast can consume a month's allowance quickly.",
+        "Use Descript if speech is the content and you want to edit faster than a timeline allows, if you need transcripts and captions as deliverables, or if you collaborate with someone who prefers reading to scrubbing. Skip it if you need precise motion timing, heavy effects, color grading, or multicam sports-style cuts - a traditional NLE is better there, and you can still generate the transcript in Descript."
+      ],
+      "table": {
+        "headers": ["Tool", "Best for", "Watch out for"],
+        "rows": [
+          ["Descript", "Talking heads, podcasts, courses, transcript-first edits", "Transcription limits, less precise timeline control"],
+          ["CapCut", "Fast social cuts, captions, effects", "Template sameness, privacy terms"],
+          ["Adobe Premiere Pro", "Complex timelines, effects, professional pipelines", "Cost, learning curve"],
+          ["DaVinci Resolve", "Color and finishing", "Heavier hardware, steeper curve"]
+        ]
+      }
+    },
+    {
+      "id": "mistakes",
+      "heading": "Mistakes That Make Text Editing Sound Robotic",
+      "paragraphs": [
+        "The first is editing before correcting the transcript. The second is over-cutting: removing every pause, every breath and every repetition until the speaker sounds like a compressed summary of themselves. The third is trusting Studio Sound on already-good audio. The fourth is forgetting that rearranging text can create continuity errors in visuals - a hand gesture or a screen state may not match the new order.",
+        "Watch the result, not just the transcript. If a cut feels wrong in playback, restore the original and try a smaller edit."
+      ],
+      "bullets": [
+        "Cutting before fixing names and numbers.",
+        "Removing all breaths and pauses.",
+        "Applying Studio Sound to clean audio without comparing.",
+        "Reordering text without checking the visuals for continuity.",
+        "Forgetting to export the transcript and captions along with the video.",
+        "No backup of the original project before a big cut."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is Descript free?",
+      "answer": "There is a free tier with limited transcription time and exports, plus paid plans with more hours and features. Check descript.com/pricing for current limits."
+    },
+    {
+      "question": "Does editing the text really edit the video?",
+      "answer": "Yes. Deleting words in the transcript trims the corresponding audio and video, keeping sync. Reordering paragraphs reorders the media. The transcript is the editing surface."
+    },
+    {
+      "question": "How accurate are Descript transcripts?",
+      "answer": "Good on clear audio and weaker on accents, crosstalk, technical vocabulary and names. Treat the transcript as a draft and correct it before making cuts."
+    },
+    {
+      "question": "Can I use Descript for podcasts?",
+      "answer": "Yes - it is one of its strongest uses. You get multitrack audio, speaker labels, text-based cuts, Studio Sound, and transcript exports for show notes or accessibility."
+    },
+    {
+      "question": "Does Descript support multiple speakers?",
+      "answer": "Yes, with speaker detection and labels. Check and correct the labels early, especially in interviews, because they drive both editing and exported captions."
+    }
+  ],
+  "references": [
+    { "title": "Descript", "url": "https://www.descript.com/", "publisher": "Descript" },
+    { "title": "Descript Help Center", "url": "https://help.descript.com/", "publisher": "Descript" },
+    { "title": "Descript pricing", "url": "https://www.descript.com/pricing", "publisher": "Descript" }
+  ],
+  "relatedLinks": [
+    { "label": "SaaS Tool Spending", "href": "/saas-tools" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

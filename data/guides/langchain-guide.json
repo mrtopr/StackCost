@@ -1,0 +1,160 @@
+{
+  "id": "guide-langchain-guide",
+  "slug": "langchain-guide",
+  "title": "How to Use LangChain and LangGraph",
+  "excerpt": "A practical guide to LangChain and LangGraph: chains with LCEL, tools, stateful graphs, checkpointing, human-in-the-loop, streaming, LangSmith tracing, and when plain SDK code is the better choice.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-10-10T09:00:00.000Z",
+  "updatedAt": "2026-10-10T09:00:00.000Z",
+  "readingTimeMin": 11,
+  "coverImage": "/images/blog/guide-langchain-guide.svg",
+  "coverAlt": "LangChain chain feeding into a LangGraph state machine with a tool loop and a checkpoint store",
+  "keywords": [
+    "LangChain tutorial",
+    "LangGraph tutorial",
+    "LangChain agents",
+    "LangGraph checkpointing",
+    "LangSmith tracing"
+  ],
+  "highlights": [
+    "LangChain is the integration layer (models, prompts, parsers, retrievers); LangGraph is the orchestration layer (state, nodes, edges, checkpoints). Most production apps want LangGraph for control flow.",
+    "LCEL's pipe operator composes runnables with built-in streaming, batching and async: `chain = prompt | model | parser` is still the fastest way to express one linear step.",
+    "LangGraph state is a typed dictionary merged by reducers: use `add_messages` for conversation state or your messages will be overwritten instead of appended.",
+    "A checkpointer plus a thread ID gives you durable conversations, time travel and `interrupt()`-based human approval with almost no extra code.",
+    "Do not adopt LangChain for a single model call: the plain provider SDK plus your own retry and validation is smaller, faster to debug and easier to upgrade."
+  ],
+  "bodyParagraphs": [
+    "LangChain and LangGraph are two layers of the same ecosystem. LangChain gives you standard interfaces for chat models, prompts, output parsers, retrievers, embeddings and tools, plus integrations for most providers. LangGraph gives you a state machine for orchestrating those pieces: typed state, nodes that read and write it, edges that decide what runs next, and a checkpointer that persists every step.",
+    "The split matters because it tells you what to learn first. If your app is one prompt and one parser, you barely need either library. If it is an agent with tools, retries, human approval and a conversation that must survive a restart, LangGraph's model is the part that pays for itself. This guide builds up from a chain to a persisted graph, then covers tracing and the cases where you should skip the framework."
+  ],
+  "sections": [
+    {
+      "id": "which-layer",
+      "heading": "LangChain and LangGraph: Which Layer Does What",
+      "paragraphs": [
+        "LangChain is a set of abstractions and integrations. A chat model object works the same whether it wraps OpenAI, Anthropic, Google or a local server; a prompt template renders messages; a parser turns text into structured output; a retriever wraps a vector store. That portability is the real value: swapping providers or adding a reranker is a small diff instead of a rewrite.",
+        "LangGraph is for control flow. Its core object is a graph of nodes over a shared state schema. Each node is a function that receives state and returns a partial update; edges connect nodes, and conditional edges choose a path based on state. That is enough to express a ReAct agent, a multi-step pipeline, a supervisor with sub-agents, or a workflow with an approval gate.",
+        "A useful rule: use LangChain for the parts that touch models and data, use LangGraph for the parts that decide what happens next. You can use LangGraph with almost no LangChain beyond the model and message types, which is often the cleanest setup."
+      ]
+    },
+    {
+      "id": "setup",
+      "heading": "Setup: Python, Packages and Keys",
+      "paragraphs": [
+        "Install the current packages rather than the old monolithic one. `langchain`, `langgraph`, the provider package such as `langchain-openai`, and `langsmith` for tracing cover most projects. Pin versions in a lockfile; these libraries move quickly and minor releases occasionally rename things.",
+        "Keep API keys in the environment, not in notebooks. A `.env` file loaded with python-dotenv is fine for local work; a secret manager is the minimum for anything deployed. For LangSmith set `LANGSMITH_TRACING=true` and `LANGSMITH_API_KEY`, and optionally `LANGSMITH_PROJECT` so experiments do not mix."
+      ],
+      "code": {
+        "language": "bash",
+        "filename": "setup.sh",
+        "snippet": "python -m venv .venv\nsource .venv/bin/activate\npip install -U langchain langgraph langchain-openai langsmith python-dotenv\n\nexport OPENAI_API_KEY=...\nexport LANGSMITH_TRACING=true\nexport LANGSMITH_API_KEY=..."
+      }
+    },
+    {
+      "id": "first-chain",
+      "heading": "A Chain in Ten Lines",
+      "paragraphs": [
+        "The pipe operator, often called LCEL, composes runnables. A prompt template, a chat model and a parser become one object that supports invoke, batch, stream and async variants for free. That uniformity is the most useful thing LangChain still offers.",
+        "Build the smallest chain that does something real: summarize a support ticket into a fixed JSON shape. Validate the output with a Pydantic parser so a malformed response fails loudly at the boundary instead of three steps later."
+      ],
+      "code": {
+        "language": "python",
+        "filename": "chain.py",
+        "snippet": "from langchain_core.prompts import ChatPromptTemplate\nfrom langchain_core.output_parsers import JsonOutputParser\nfrom langchain_openai import ChatOpenAI\n\nprompt = ChatPromptTemplate.from_messages([\n    (\"system\", \"Summarize the ticket. Return JSON with keys: severity, product, ask.\"),\n    (\"user\", \"{ticket}\"),\n])\nmodel = ChatOpenAI(model=\"gpt-4o-mini\", temperature=0)\nchain = prompt | model | JsonOutputParser()\n\nprint(chain.invoke({\"ticket\": \"Checkout fails with a 500 after I apply a coupon.\"}))"
+      }
+    },
+    {
+      "id": "from-chain-to-graph",
+      "heading": "From Chain to Graph: State, Nodes and Edges",
+      "paragraphs": [
+        "A chain is linear; a graph can loop, branch and pause. Define state as a TypedDict with reducers. For a chat agent, `messages: Annotated[list, add_messages]` appends new messages instead of replacing the list, which is the detail almost everyone gets wrong on the first attempt.",
+        "Nodes are plain functions that return partial state. The model node calls the model with the message history; the tool node executes requested tool calls and returns tool messages. A conditional edge inspects the last message and routes to tools if there are tool calls, otherwise to an end node. That loop is a complete agent in about thirty lines.",
+        "Compile the graph before running it. Compilation validates the structure, and the compiled object exposes invoke, stream and the async equivalents. Keep each node small enough to test in isolation with a fake state dictionary; that is much easier than debugging a whole graph through a chat transcript."
+      ],
+      "diagram": {
+        "title": "A minimal LangGraph agent",
+        "caption": "The conditional edge is the whole trick: the graph loops through tools until the model stops requesting them, then exits. A max-step guard belongs on the loop in production.",
+        "nodes": [
+          { "id": "start", "label": "User message", "detail": "state: messages", "kind": "start" },
+          { "id": "model", "label": "Model node", "detail": "bind tools · read history", "kind": "step" },
+          { "id": "check", "label": "Tool calls?", "detail": "inspect last message", "kind": "decision" },
+          { "id": "tools", "label": "Tool node", "detail": "execute · append results", "kind": "step" },
+          { "id": "answer", "label": "Final answer", "detail": "no tool calls", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "start", "to": "model" },
+          { "from": "model", "to": "check" },
+          { "from": "check", "to": "tools", "label": "yes" },
+          { "from": "tools", "to": "model", "label": "results" },
+          { "from": "check", "to": "answer", "label": "no" }
+        ]
+      }
+    },
+    {
+      "id": "persistence-and-hitl",
+      "heading": "Persistence, Human-in-the-Loop and Streaming",
+      "paragraphs": [
+        "Add a checkpointer (in-memory for tests, SQLite or Postgres for real apps) and pass a thread ID with every invocation. Each step is saved, so a conversation resumes exactly where it stopped, you can replay or fork a run, and a crash does not lose the state. This one feature replaces a lot of custom session code.",
+        "Human approval comes from `interrupt()` inside a node: the graph pauses, returns the pending value, and resumes when you invoke it again with a command carrying the human's decision. Use it before irreversible actions such as sending an email, issuing a refund or writing to production. The checkpointer makes the pause durable rather than in-memory.",
+        "Streaming has several modes. Token streaming is for the chat UI; `stream_mode=\"updates\"` shows node-by-node progress, which is what you want for a long agent run. Expose the progress events to the front end so users can see which tool is running instead of staring at a spinner."
+      ]
+    },
+    {
+      "id": "tracing",
+      "heading": "Tracing with LangSmith",
+      "paragraphs": [
+        "A graph that loops is hard to debug from print statements. LangSmith records every run as a tree: the graph, each node, each model call, each tool call, with inputs, outputs, latency and token counts. When an agent gives a bad answer, open the trace and find the first step that went wrong rather than the last.",
+        "Tracing also makes evaluation possible. Collect real traces, label a sample as correct or incorrect, and turn them into a regression set. You can compare two prompt versions over the same dataset and see per-example diffs instead of an aggregate score.",
+        "If you do not want a hosted tracer, the same structure is achievable with OpenTelemetry and any span viewer, but you will build more plumbing. For a small team, LangSmith's trace view is usually worth the dependency; keep prompts and outputs out of traces if they contain regulated data.",
+        "Cost visibility is part of tracing. Token counts per node add up quickly when a graph resends a growing message history on every loop; a per-run total and a per-node breakdown show whether the prompt or the loop count is the culprit. Set a budget alert on the project and trim history with a message summarizer before reaching for a bigger context window. In most agents the cheapest fix is fewer, better messages, not a larger model. Keep the traces you use for evaluation, redact the ones you keep for debugging, and set a retention policy so prompt logs do not become an accidental data store."
+      ]
+    },
+    {
+      "id": "when-not-to-use",
+      "heading": "When Not to Use LangChain",
+      "paragraphs": [
+        "The framework earns its keep when you need many integrations, a stateful agent or tracing. It costs you when you only need one API call: the plain provider SDK is smaller, has fewer abstractions between you and the error message, and upgrades less often. A 20-line script with your own retry and validation is easier to own than a 200-line framework setup.",
+        "The middle ground is common: use LangGraph for orchestration, the provider SDK directly inside nodes, and LangChain only for the pieces you genuinely reuse, such as a retriever or a parser. That keeps the state machine benefits without adopting every abstraction.",
+        "Whatever you choose, put a step limit on every loop, log token usage per node, and write tests that run the graph with a fake model. Agents fail in emergent ways; the guardrails are what make them operable."
+      ],
+      "table": {
+        "headers": ["Approach", "Best for", "Watch out for"],
+        "rows": [
+          ["Provider SDK only", "One or two calls, tight latency, minimal deps", "You rebuild retries, streaming and tool loops"],
+          ["LangChain chains", "Provider portability, prompts, parsers, retrieval", "Abstraction churn across versions"],
+          ["LangGraph", "Agents, approval gates, durable state, branching", "You must design state and reducers carefully"],
+          ["Hosted agent platforms", "Managed runtime and UI, less infra", "Less control and vendor lock-in"]
+        ]
+      }
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Should I use LangChain or LangGraph?",
+      "answer": "Use LangGraph when your app needs loops, branching, persistence or human approval, which is most agents. Use LangChain's integrations underneath for models, parsers and retrievers. For a single linear prompt, a plain SDK call is simpler than either."
+    },
+    {
+      "question": "Is LangGraph production-ready?",
+      "answer": "It is widely used in production with Postgres and SQLite checkpointers, streaming and human-in-the-loop. You still own operational concerns such as concurrency, rate limits, state growth and prompt/version management."
+    },
+    {
+      "question": "Do I need LangSmith?",
+      "answer": "No, but you need some tracing. LangSmith is the lowest-effort option in this ecosystem; OpenTelemetry or your own structured logs also work. Debugging a looping agent without traces is the expensive alternative."
+    },
+    {
+      "question": "How do I stop an agent loop from running forever?",
+      "answer": "Pass a recursion or step limit when invoking the graph, count iterations in state, and add a conditional edge that exits when the limit is reached. Treat the limit as a monitored failure, not a silent stop."
+    }
+  ],
+  "references": [
+    { "title": "LangChain Documentation", "url": "https://docs.langchain.com/", "publisher": "LangChain" },
+    { "title": "LangGraph Documentation", "url": "https://langchain-ai.github.io/langgraph/", "publisher": "LangChain" },
+    { "title": "LangSmith Documentation", "url": "https://docs.smith.langchain.com/", "publisher": "LangChain" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

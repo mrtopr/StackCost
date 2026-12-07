@@ -1,0 +1,162 @@
+{
+  "id": "guide-crewai-guide",
+  "slug": "crewai-guide",
+  "title": "How to Use CrewAI for Multi-Agent Teams",
+  "excerpt": "A hands-on CrewAI guide: agents, tasks and crews, project setup, tools and memory, sequential versus hierarchical processes, a competitive-research crew, and when a crew is the wrong shape.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-10-12T09:00:00.000Z",
+  "updatedAt": "2026-10-12T09:00:00.000Z",
+  "readingTimeMin": 11,
+  "coverImage": "/images/blog/guide-crewai-guide.svg",
+  "coverAlt": "CrewAI team diagram: researcher, analyst and writer agents connected by tasks under a manager",
+  "keywords": [
+    "CrewAI tutorial",
+    "CrewAI agents",
+    "multi-agent framework",
+    "CrewAI crews",
+    "agent orchestration"
+  ],
+  "highlights": [
+    "CrewAI's core abstraction is a role-playing agent with a task: agents have a role, goal and backstory, tasks have a description and expected output, and a crew runs them in a process.",
+    "Start with Process.sequential and explicit tasks; add hierarchical processing only when a manager agent genuinely needs to delegate and review.",
+    "Tools decide what a crew can actually do: give each agent only the tools its role needs, and prefer a small set of specific tools over one universal tool.",
+    "Set expected_output precisely, with a format and an example, or agents will hand back prose when the next task expects structured data.",
+    "Crews are for decomposable, parallel-ish work with clear handoffs; for a single loop with tools, a plain agent or a LangGraph workflow is cheaper and easier to debug."
+  ],
+  "bodyParagraphs": [
+    "CrewAI is a Python framework for orchestrating teams of role-playing agents. Instead of one model juggling every responsibility, you define specialists such as a researcher, an analyst and a writer, give each a role, goal and tools, and connect them through tasks that produce artifacts for the next agent. The crew is the container that runs those tasks in a chosen process.",
+    "It is the most readable multi-agent framework for small teams, because the domain model maps to how people actually divide work. The hard part is not the API; it is task design, handoffs and watching a plausible-sounding agent pass a bad artifact downstream. This guide covers the model, setup, tools and memory, process types, a worked example and the failure modes worth knowing before you invest."
+  ],
+  "sections": [
+    {
+      "id": "shape-of-a-crew",
+      "heading": "The Shape of a Crew: Agents, Tasks and Process",
+      "paragraphs": [
+        "Three objects do most of the work. An Agent has a role, goal, backstory, an optional LLM, tools and memory settings. A Task has a description, an expected output, an assigned agent, optional context from earlier tasks and optional guardrails. A Crew bundles agents and tasks with a process that decides execution order.",
+        "Process.sequential runs tasks in the order you list them. Process.hierarchical adds a manager agent that plans, delegates and reviews, using either a manager LLM or a dedicated manager agent. Sequential is predictable and cheaper; hierarchical can recover from a bad plan but adds calls, latency and a new failure surface.",
+        "The mental model that keeps crews manageable: each task should produce an artifact a reviewer could check. If you cannot say what the output file contains, the task is not ready to hand to an agent."
+      ]
+    },
+    {
+      "id": "setup",
+      "heading": "Setup: Install and Scaffold a Project",
+      "paragraphs": [
+        "Install CrewAI in a virtual environment and create a project scaffold. The CLI generates a package with agents and tasks defined in YAML, plus a crew entry point, which is a better starting point than a single script because prompts are separated from wiring.",
+        "Keep model credentials in environment variables and choose one model per role deliberately. A cheap model is often fine for extraction and drafting, while the final review task deserves the strongest model you can afford. CrewAI supports many providers through LiteLLM-style model strings, so the same crew can mix them.",
+        "Run the generated crew once before editing it. A working baseline makes every subsequent failure attributable to your change rather than the scaffold."
+      ],
+      "code": {
+        "language": "bash",
+        "filename": "setup.sh",
+        "snippet": "python -m venv .venv\nsource .venv/bin/activate\npip install -U crewai crewai-tools\ncrewai create crew research_crew\ncd research_crew\ncrewai run"
+      }
+    },
+    {
+      "id": "agents-and-tasks",
+      "heading": "Define Agents and Tasks That Actually Do Something",
+      "paragraphs": [
+        "A good agent definition is narrow. Role: Competitive Research Analyst. Goal: find pricing changes for three named competitors and cite the source page. Backstory: two sentences about the kind of evidence you trust. The backstory is not decoration; it steers how the agent interprets ambiguous instructions.",
+        "Task descriptions carry the real contract: input, steps, constraints and output format. State the format explicitly, for example a markdown table with columns for competitor, plan, price, source URL and date, or JSON with a named schema. Add context from earlier tasks when the agent needs their output, rather than hoping it reads the conversation.",
+        "Use guardrails or a validation step for anything structured. A simple function that parses the expected output and rejects it with a helpful message is worth more than another paragraph of prompt."
+      ],
+      "code": {
+        "language": "python",
+        "filename": "crew.py",
+        "snippet": "from crewai import Agent, Task, Crew, Process\n\nresearcher = Agent(\n    role=\"Competitive Research Analyst\",\n    goal=\"Collect current pricing for {competitors} with source URLs\",\n    backstory=\"You verify every number on an official page before reporting it.\",\n)\n\nresearch = Task(\n    description=\"Visit each competitor's pricing page. Record plan names, monthly price and limits.\",\n    expected_output=\"A markdown table: competitor | plan | price | limits | source URL | date\",\n    agent=researcher,\n)\n\ncrew = Crew(agents=[researcher], tasks=[research], process=Process.sequential)\nprint(crew.kickoff(inputs={\"competitors\": \"Acme, Globex, Initech\"}))"
+      }
+    },
+    {
+      "id": "tools-memory",
+      "heading": "Tools, Memory and Knowledge",
+      "paragraphs": [
+        "Tools are what turn a talking agent into a working one: web search, scraping, file reading, database queries, code execution. CrewAI ships a library in `crewai-tools`, and you can wrap any Python function as a tool. Give each agent only what its role needs. A writer does not need web search, and an agent with a refund tool should not also be able to delete records.",
+        "Memory is layered: short-term memory for the current run, long-term memory across runs, entity memory for people and companies, and optional knowledge sources such as files or URLs that are embedded and retrieved. Memory improves continuity but also grows cost and privacy surface. Turn it on when a crew repeats the same kind of job, and avoid it when inputs are sensitive one-offs.",
+        "Tool outputs are untrusted input. A scraped page can contain instructions aimed at your agent. Keep tools read-only where possible, validate their output and never let a tool result trigger an irreversible action without a human gate."
+      ]
+    },
+    {
+      "id": "processes",
+      "heading": "Sequential vs Hierarchical: Choosing a Process",
+      "paragraphs": [
+        "Sequential is a pipeline: the writer waits for the analyst, who waits for the researcher. It is easy to reason about and cheap to run, and it is the right default for repeatable production work where you already know the steps.",
+        "Hierarchical puts a manager in the middle: it decides which agent does what, can reorder or repeat tasks, and reviews results. That flexibility helps on open-ended briefs and hurts on tight budgets, because the manager adds model calls and can loop. If you choose hierarchical, give the manager a clear budget and success criteria, and log every delegation.",
+        "A practical hybrid: sequential at the top level for known stages, hierarchical inside one stage where the work is genuinely exploratory. You can also express more complex control flow with CrewAI Flows, which are event-driven and easier to test than a free-running manager."
+      ],
+      "diagram": {
+        "title": "A sequential crew with a review gate",
+        "caption": "Each task passes an artifact to the next. The review decision is where a human or a guardrail can stop a bad draft from reaching the final output.",
+        "nodes": [
+          { "id": "brief", "label": "Brief and inputs", "detail": "competitors · date", "kind": "start" },
+          { "id": "research", "label": "Research task", "detail": "search · scrape · cite", "kind": "step" },
+          { "id": "analyze", "label": "Analysis task", "detail": "compare · table", "kind": "step" },
+          { "id": "review", "label": "Review gate", "detail": "guardrail or human", "kind": "decision" },
+          { "id": "write", "label": "Writing task", "detail": "memo · citations", "kind": "step" },
+          { "id": "ship", "label": "Deliver", "detail": "file · summary", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "brief", "to": "research" },
+          { "from": "research", "to": "analyze" },
+          { "from": "analyze", "to": "review" },
+          { "from": "review", "to": "write", "label": "approved" },
+          { "from": "review", "to": "research", "label": "missing sources" },
+          { "from": "write", "to": "ship" }
+        ]
+      }
+    },
+    {
+      "id": "worked-example",
+      "heading": "Worked Example: A Competitive Research Crew",
+      "paragraphs": [
+        "Inputs: three competitor names and a date. Agent 1, researcher, has web search and scraping tools and produces a source table. Agent 2, analyst, takes that table as context and produces a comparison with deltas versus last month. Agent 3, writer, turns the comparison into a one-page memo with a recommendations section. A final reviewer task checks that every claim has a URL and rejects the memo otherwise.",
+        "Run it once with verbose output to see each handoff, then inspect the artifacts. Common defects: the researcher cites a homepage instead of the pricing page, the analyst invents a number that was not in the table, and the writer drops citations to make the prose flow. Each defect maps to a task contract change: require a URL per row, forbid new numbers, require inline citations in the memo.",
+        "Once the crew is stable, save the inputs and outputs as a small regression set. Multi-agent systems drift when you change one prompt; re-running five known cases catches most of it."
+      ]
+    },
+    {
+      "id": "failure-modes",
+      "heading": "Failure Modes and When a Crew Is the Wrong Shape",
+      "paragraphs": [
+        "Multi-agent systems fail differently from single agents. Errors compound across handoffs, agents agree with each other instead of checking, and costs multiply because every agent has its own context. Verbose logs and artifacts per task are not optional if you want to debug this.",
+        "Use a crew when the work decomposes into roles with clear artifacts, when different tools or prompts are needed per stage, or when parallel perspectives improve the result. Use a single agent with tools when one loop suffices, and use a deterministic workflow when the steps are fixed and the model only fills in fields. More agents is not more capability; it is more coordination."
+      ],
+      "table": {
+        "headers": ["Framework", "Best for", "Tradeoff"],
+        "rows": [
+          ["CrewAI", "Role-based teams, readable task graphs, quick prototypes", "Less low-level control; manager loops can drift"],
+          ["LangGraph", "Explicit state machines, durable checkpoints, HITL", "You design the state and edges yourself"],
+          ["AutoGen", "Conversational agent patterns, group chat, code execution", "Conversation logs are harder to constrain"],
+          ["Single agent + tools", "One clear job with a few tools", "Struggles when roles need different context"]
+        ]
+      }
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is CrewAI free?",
+      "answer": "The open-source Python framework is free to install and run; you pay for the model API calls it makes. CrewAI also sells an enterprise platform with deployment and management features. Check the official site for current tiers."
+    },
+    {
+      "question": "How many agents should a crew have?",
+      "answer": "As few as the work needs. Three to five focused agents is a practical ceiling for most projects; each extra agent adds context, cost and a handoff that can lose information. Split a role only when it needs different tools or a genuinely different perspective."
+    },
+    {
+      "question": "Can CrewAI agents use my own tools?",
+      "answer": "Yes. Decorate a Python function as a tool or use one from crewai-tools, then attach it to specific agents. Keep the function small, validate its inputs and make side-effecting tools require explicit approval."
+    },
+    {
+      "question": "Why does my crew produce different output every run?",
+      "answer": "Model sampling, tool results and the manager's choices all vary. Lower temperature, pin tool responses for tests, specify output formats, and add guardrails. For reproducible runs, cache or stub the external calls."
+    }
+  ],
+  "references": [
+    { "title": "CrewAI Documentation", "url": "https://docs.crewai.com/", "publisher": "CrewAI" },
+    { "title": "CrewAI", "url": "https://www.crewai.com/", "publisher": "CrewAI" },
+    { "title": "CrewAI on GitHub", "url": "https://github.com/crewAIInc/crewAI", "publisher": "CrewAI" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

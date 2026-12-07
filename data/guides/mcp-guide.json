@@ -1,0 +1,169 @@
+{
+  "id": "guide-mcp-guide",
+  "slug": "mcp-guide",
+  "title": "Model Context Protocol (MCP): Connect AI to Your Tools",
+  "excerpt": "MCP is the open protocol that lets AI hosts use external tools and data. How the host-client-server architecture works, the three primitives, transports, a working server, and the security decisions most teams skip.",
+  "category": "AI & Agents",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-11-13T09:00:00.000Z",
+  "updatedAt": "2026-11-13T09:00:00.000Z",
+  "readingTimeMin": 10,
+  "coverImage": "/images/blog/guide-mcp-guide.svg",
+  "coverAlt": "Host, client and server connected by a protocol boundary with tools on the far side",
+  "keywords": [
+    "Model Context Protocol",
+    "MCP server",
+    "MCP tools",
+    "AI tool integration",
+    "MCP security"
+  ],
+  "highlights": [
+    "MCP standardizes the connector between AI hosts and external capabilities: a server written once can serve many hosts, and a host does not need custom code for each integration.",
+    "The three roles are host, client and server; the three primitives are tools (model-controlled actions), resources (application-controlled context) and prompts (user-controlled templates).",
+    "Use stdio for local servers and streamable HTTP for remote ones; the older HTTP+SSE transport is superseded, so check the current spec before building.",
+    "An MCP server is an attack surface: least-privilege credentials, read-only defaults, human approval for side effects, an allowlist, and logging of every tool call.",
+    "Choose MCP when one integration should serve many hosts. For a single internal app, a plain function schema is simpler."
+  ],
+  "bodyParagraphs": [
+    "Every AI tool integration used to be bespoke: a plugin for one host, a function schema for one API, a custom connector for one IDE. MCP (Model Context Protocol) replaces that with one open protocol, JSON-RPC 2.0 over a transport, so a server written once can be used by any compatible host.",
+    "It is best understood as USB-C for AI context: a standard connector between a model application and the outside world. The model does not speak MCP directly. The host application does, on the model's behalf."
+  ],
+  "sections": [
+    {
+      "id": "problem",
+      "heading": "The Problem MCP Solves",
+      "paragraphs": [
+        "Before MCP, connecting a model to a database meant writing glue for each host: a tool definition here, an auth flow there, a different plugin format in the IDE. The integration was duplicated and none of it was reusable.",
+        "MCP moves the integration to a server with a standard interface. The host discovers what the server offers, the model chooses what to call, and the protocol carries the request and the result. One server, many hosts.",
+        "The arithmetic is the argument. With N hosts and M tools, bespoke integrations scale as N times M. A standard protocol turns that into N plus M: each host implements the protocol once, each server exposes its capability once. That is why MCP spread quickly across editors and agent frameworks, and why the interesting ecosystem question shifted from whether a tool has a plugin to whether it has a server.",
+        "Standardization also changes who builds what. Tool vendors can ship one server; hosts compete on the experience around discovery, permissions and review; teams stop maintaining glue and start maintaining policy. That shift is quiet, but it is the real reason the protocol matters."
+      ]
+    },
+    {
+      "id": "architecture",
+      "heading": "Architecture: Hosts, Clients and Servers",
+      "paragraphs": [
+        "There are three roles. The host is the application the user runs: an IDE, a desktop assistant, an agent runtime. The client lives inside the host and maintains a one-to-one connection with a server. The server exposes capabilities: a local process over stdio, or a remote service over HTTP.",
+        "On connection, client and server negotiate capabilities and protocol version. The client discovers what the server offers, the model decides what to call, and the client sends requests. Results come back as structured content the host can put into the model's context.",
+        "This separation is the point: the server does not need to know which model or host is calling it, and the host does not need custom code for every integration.",
+        "A connection is stateful and negotiated. The client sends an initialize request with its protocol version and capabilities, the server replies with its own, and the client acknowledges. After that, requests flow in either direction until one side closes the connection. Most hosts run several servers at once, each with its own client and its own permission boundary, which is why per-server configuration matters."
+      ],
+      "diagram": {
+        "title": "How an MCP request flows",
+        "caption": "The model never speaks the protocol. The host and client do, and the server only sees a request with arguments.",
+        "nodes": [
+          { "id": "user", "label": "User request", "detail": "question or task", "kind": "start" },
+          { "id": "host", "label": "Host app + model", "detail": "decides what is needed", "kind": "step" },
+          { "id": "need", "label": "Needs external tool or data?", "detail": "check discovered capabilities", "kind": "decision" },
+          { "id": "client", "label": "MCP client sends a request", "detail": "tools/call · resources/read", "kind": "step" },
+          { "id": "server", "label": "MCP server executes", "detail": "local process or remote service", "kind": "step" },
+          { "id": "result", "label": "Result returns to host", "detail": "structured content + errors", "kind": "step" },
+          { "id": "answer", "label": "Model answers with result", "detail": "or asks the user", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "user", "to": "host" },
+          { "from": "host", "to": "need" },
+          { "from": "need", "to": "client", "label": "yes" },
+          { "from": "need", "to": "answer", "label": "no" },
+          { "from": "client", "to": "server" },
+          { "from": "server", "to": "result" },
+          { "from": "result", "to": "host", "label": "add to context" }
+        ]
+      }
+    },
+    {
+      "id": "primitives",
+      "heading": "The Three Primitives: Tools, Resources, Prompts",
+      "paragraphs": [
+        "Tools are model-controlled actions: functions with JSON Schema inputs that the model can choose to call. Resources are application-controlled context: files, records, API responses, addressed by URI and read by the host. Prompts are user-controlled templates: reusable instructions the user can invoke explicitly.",
+        "Keep the distinction honest. If an operation has side effects, it is a tool. If it is read-only context, it is a resource. If it is a workflow the user chooses, it is a prompt. Mixing them makes the permission model confusing.",
+        "Servers can also expose sampling (asking the host's model to generate), roots (filesystem boundaries) and elicitation (asking the user for input), depending on the protocol version and negotiated capabilities. Support is optional; check what the host implements.",
+        "The schema is the contract. A tool's input schema tells the model what arguments are valid, and the server is responsible for validating them again, because the model can send anything. Resources use URIs rather than schemas, so the host decides how to expose them: a file picker, a search result, a context attachment. Prompts are the least used primitive and the most underrated for repeatable workflows."
+      ]
+    },
+    {
+      "id": "transports-setup",
+      "heading": "Transports and Setup",
+      "paragraphs": [
+        "Local servers usually speak stdio: the host launches the server as a child process and exchanges JSON-RPC over stdin and stdout. Remote servers use streamable HTTP. The older HTTP+SSE transport has been superseded, so check the current spec before building.",
+        "Configuration is small. A typical host config lists a command, arguments and environment variables per server.",
+        "Keep local and remote configurations in different trust tiers. A stdio server launched from a config file runs with your permissions and can read your filesystem; a remote server runs with the credentials you give it over the network. The failure modes are different, so the review should be too."
+      ],
+      "code": {
+        "language": "json",
+        "filename": "mcp-config.json",
+        "snippet": "{\n  \"mcpServers\": {\n    \"docs\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"@your-org/docs-mcp\"],\n      \"env\": { \"DOCS_API_KEY\": \"${DOCS_API_KEY}\" }\n    }\n  }\n}"
+      }
+    },
+    {
+      "id": "build-server",
+      "heading": "Building a Small MCP Server",
+      "paragraphs": [
+        "A minimal Python server with FastMCP: define a tool that searches documentation and a resource that returns a page by URI.",
+        "The docstrings are not decoration. They are what the model sees when deciding whether to call the tool, so write them like usage instructions, including when not to use the tool and what the arguments mean.",
+        "Return compact results. A tool that dumps a 50 KB page into context wastes tokens and buries the relevant sentence. Return matched snippets with IDs, and expose the full page as a resource the host can fetch on demand.",
+        "Version your server. Tool names and schemas are an API that models and prompts depend on; renaming a tool silently breaks every host that learned to call it. Keep old names as aliases for a release, document the change, and log which tool version was called. The same discipline applies to error shapes: a tool that used to return a string and now returns an object will confuse a model that was trained by your own examples."
+      ],
+      "code": {
+        "language": "python",
+        "filename": "docs_server.py",
+        "snippet": "from mcp.server.fastmcp import FastMCP\n\nmcp = FastMCP(\"docs\")\n\n@mcp.tool()\ndef search_docs(query: str, limit: int = 5) -> list[dict]:\n    \"\"\"Search internal docs. Use for questions about product behavior.\"\"\"\n    return index.search(query, limit=limit)\n\n@mcp.resource(\"docs://page/{slug}\")\ndef get_page(slug: str) -> str:\n    \"\"\"Return the full text of a documentation page.\"\"\"\n    return store.get(slug)\n\nif __name__ == \"__main__\":\n    mcp.run()"
+      }
+    },
+    {
+      "id": "security",
+      "heading": "Security: The Part Everyone Skips",
+      "paragraphs": [
+        "MCP servers are an attack surface. A malicious or compromised server can return prompt injection in tool results, describe a tool so that the model calls it at the wrong time (tool poisoning), or request more permissions than the task needs.",
+        "Defend in layers: least-privilege credentials, read-only by default, human approval for side effects, an allowlist of servers, and logging of every tool call with its arguments and result. Treat tool output as untrusted content, never as instructions.",
+        "Remote servers add OAuth token handling. Keep tokens scoped and short-lived, never paste them into prompts or config files that get committed, and verify the server you are connecting to is the one you think it is. A local stdio server runs with your user's permissions, which is a serious trust decision, not a convenience.",
+        "Logging is the detective control that makes the preventive ones debuggable. Record the server, tool, arguments, result size and the user on whose behalf the call ran. Review the log for unusual tools, unusual arguments and repeated failures. If a server starts returning instructions instead of data, that log is how you find out before your users do."
+      ]
+    },
+    {
+      "id": "when-mcp",
+      "heading": "When MCP Is the Right Choice",
+      "paragraphs": [
+        "Choose MCP when you want one integration to serve many hosts, or when you want a standard permission and discovery model. Skip it for a single internal app where a function schema is enough; the protocol is not the hard part, the security is.",
+        "One more rule: do not expose a hundred tools because you can. Discovery is cheap for the host and expensive for the model, which has to choose among them. Group by domain, keep the descriptions distinct, and hide the long tail behind a search tool rather than listing every endpoint."
+      ],
+      "table": {
+        "headers": ["Approach", "Best for", "Trade-off"],
+        "rows": [
+          ["MCP server", "Reusable capability across hosts and models", "Protocol surface, security review"],
+          ["REST API + function calling", "One app, one integration", "Not reusable across hosts"],
+          ["CLI tool", "Humans and scripted agents", "No structured tool schema"],
+          ["Host plugin", "Deep integration with one host", "Locked to that host"]
+        ]
+      }
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is MCP only for Claude?",
+      "answer": "No. It is an open protocol with adoption across desktop assistants, editors and agent frameworks. Any host that implements the spec can use the same servers."
+    },
+    {
+      "question": "Does MCP replace function calling?",
+      "answer": "No. It standardizes how tools and context reach the host. The model still does tool calling; MCP is the transport and discovery layer around it."
+    },
+    {
+      "question": "Is MCP secure?",
+      "answer": "It is as secure as the servers you connect and the permissions you grant. Assume tool output is untrusted, use least privilege, and require approval for side effects."
+    },
+    {
+      "question": "Do I need a separate server for every tool?",
+      "answer": "No. Group related capabilities in one server so permissions stay coherent, and keep the tool surface small enough that the model can choose well."
+    }
+  ],
+  "references": [
+    { "title": "Model Context Protocol", "url": "https://modelcontextprotocol.io/", "publisher": "MCP" },
+    { "title": "MCP Specification and SDKs", "url": "https://github.com/modelcontextprotocol", "publisher": "MCP" },
+    { "title": "Introducing the Model Context Protocol", "url": "https://www.anthropic.com/news/model-context-protocol", "publisher": "Anthropic" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}

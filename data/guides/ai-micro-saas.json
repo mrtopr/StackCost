@@ -1,0 +1,164 @@
+{
+  "id": "guide-ai-micro-saas",
+  "slug": "ai-micro-saas",
+  "title": "Building an AI Micro-SaaS as a Solo Developer: From Niche to First Revenue",
+  "excerpt": "A solo developer's roadmap to a profitable AI micro-SaaS: choosing a narrow problem, scoping an MVP, a lean architecture, unit economics, launch channels, and the operational habits that keep churn low.",
+  "category": "Tech Guide",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-10-22T09:00:00.000Z",
+  "updatedAt": "2026-10-22T09:00:00.000Z",
+  "readingTimeMin": 10,
+  "coverImage": "/images/blog/guide-ai-micro-saas.svg",
+  "coverAlt": "Micro-SaaS build loop from niche selection to MVP, launch and unit economics",
+  "keywords": [
+    "AI micro-SaaS",
+    "solo developer SaaS",
+    "build AI product",
+    "SaaS unit economics",
+    "micro SaaS ideas"
+  ],
+  "highlights": [
+    "The winning niche is usually boring: a recurring workflow a business already pays a person or a spreadsheet to handle.",
+    "Scope the MVP to one job with one output and one payment path; manual onboarding is fine for the first 20 customers.",
+    "Keep model calls behind a single gateway function that logs tokens and cost per request, so you can swap providers without a rewrite.",
+    "Target 70%+ gross margin and know your cost per active user before you advertise; heavy users can silently eat a flat plan.",
+    "Distribution decides survival: pick one channel where the buyer already hangs out and launch before the product feels finished."
+  ],
+  "bodyParagraphs": [
+    "A micro-SaaS is a small software business with one sharp job, a narrow audience and a solo or tiny team. Adding AI does not change the business fundamentals: you still need a painful problem, a reachable buyer, a payment path and a product that keeps working on Monday morning. What AI changes is the build cost: a workflow that once needed a data-science team can now be a prompt, a retrieval step and a validation layer.",
+    "That lower build cost is also a trap. When anyone can ship an AI wrapper in a weekend, the differentiator moves from code to problem selection, distribution and reliability. This guide covers the full path for a solo developer: choosing a niche, scoping the MVP, a lean architecture, unit economics, launch and the operational habits that keep churn low."
+  ],
+  "sections": [
+    {
+      "id": "pick-a-niche",
+      "heading": "Pick a Boring, Narrow Problem",
+      "paragraphs": [
+        "The best micro-SaaS niches sound unglamorous in a pitch deck and obvious in a customer interview. Look for a workflow that already happens every week, already costs money, and already runs on a spreadsheet plus a tired human. Examples: turning discovery-call notes into a CRM update, generating compliant proposal drafts for a specific agency niche, flagging lease clauses a landlord should read, or converting a teacher's unit plan into differentiated worksheets.",
+        "Use four filters before you write code. First, the buyer has budget and authority, ideally a small business owner or a team lead who can pay with a card. Second, the problem recurs, so the product becomes a habit rather than a one-off. Third, you can reach at least a hundred of those buyers without an ad budget. Fourth, you can demo value in under ten minutes. If a niche fails two of these, move on.",
+        "Avoid building for other developers unless you have a strong distribution advantage. Developers compare tools constantly, churn fast and expect generous free tiers. Boring businesses are less exciting, but they renew."
+      ]
+    },
+    {
+      "id": "mvp-scope",
+      "heading": "Scope the MVP to One Job",
+      "paragraphs": [
+        "The MVP is not a smaller version of your roadmap; it is the shortest path from a customer's input to a result they would pay for. One job, one output, one payment path. No teams, no roles, no admin dashboard beyond a database view, no fine-tuning, no mobile app. If a feature does not help the first ten customers get the core result, it waits.",
+        "Charge from day one. Stripe Checkout or Payment Links are enough to start, and a paid pilot tells you more than a hundred free users. Manual onboarding is a feature at this stage: you get to watch where people hesitate, and you can fix the copy before you automate the flow.",
+        "Write the definition of done before you build: a new customer signs up, connects or uploads their data, runs the core action, gets a usable output, and pays, all in under ten minutes without talking to you. If that sentence is not true, the product is not ready for traffic."
+      ]
+    },
+    {
+      "id": "architecture",
+      "heading": "The Lean Architecture: One App, One Database, One Gateway",
+      "paragraphs": [
+        "A solo founder should run as few moving parts as possible. A typical stack is one web app (Next.js or similar), one Postgres database with auth and file storage (Supabase or a managed Postgres), one payment provider (Stripe), and one or two model providers. That is enough for thousands of users and far less operational surface than a microservice split.",
+        "The one piece of architecture worth being deliberate about is the model gateway. Put every model call behind a single function that takes a task name, assembles the prompt, calls the provider, validates the output, records tokens and estimated cost, and returns a typed result. When a provider changes a model or a price, you edit one file and your eval set tells you whether quality moved.",
+        "Log every request with user id, task, model, latency, token counts, cost and success flag. That log becomes your billing safety net, your debugging tool and your pricing data. Add per-user rate limits and a hard monthly cap from the beginning; an unconstrained AI endpoint is a credit-card incident waiting to happen."
+      ],
+      "diagram": {
+        "title": "Request lifecycle in a lean AI micro-SaaS",
+        "caption": "The gateway is the only place that talks to a model provider, which keeps cost tracking and provider swaps in one place.",
+        "nodes": [
+          { "id": "user", "label": "User submits input", "detail": "text, file or connected data", "kind": "start" },
+          { "id": "auth", "label": "Auth and quota check", "detail": "plan limits, rate limit, monthly cap", "kind": "decision" },
+          { "id": "assemble", "label": "Assemble the prompt", "detail": "template plus retrieved context", "kind": "step" },
+          { "id": "model", "label": "Model gateway call", "detail": "provider API with retries", "kind": "step" },
+          { "id": "validate", "label": "Validate the output", "detail": "schema, safety, empty-result check", "kind": "decision" },
+          { "id": "log", "label": "Log usage and cost", "detail": "tokens, latency, success flag", "kind": "step" },
+          { "id": "respond", "label": "Return the result", "detail": "stream to the user and save it", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "user", "to": "auth" },
+          { "from": "auth", "to": "assemble", "label": "within quota" },
+          { "from": "auth", "to": "respond", "label": "limit reached: upgrade prompt" },
+          { "from": "assemble", "to": "model" },
+          { "from": "model", "to": "validate" },
+          { "from": "validate", "to": "model", "label": "retry with repair prompt" },
+          { "from": "validate", "to": "log", "label": "valid" },
+          { "from": "log", "to": "respond" }
+        ]
+      }
+    },
+    {
+      "id": "unit-economics",
+      "heading": "Unit Economics: Know Your Cost per Request",
+      "paragraphs": [
+        "AI products have a variable cost that traditional SaaS does not: every use costs money. Model that before you set a price. Estimate the average input and output tokens per run, multiply by the provider's per-million prices, add a margin for retries and failed generations, and you get a cost per run. Then divide your plan price by the number of runs included.",
+        "A healthy starting point is 70% or better gross margin after model costs and payment fees. Below that, one power user can turn your best customer into your worst month. Use fair-use caps, show usage in the app, and price the top plan high enough that heavy users are profitable rather than tolerated.",
+        "The table below is a sanity-check template, not a recommendation. Plug in your own numbers, including a support allowance of ten minutes per customer per month, which is often bigger than the model bill in the first year."
+      ],
+      "table": {
+        "headers": ["Plan", "Price", "Included runs", "Est. model cost", "Rough margin"],
+        "rows": [
+          ["Trial", "$0", "10 runs", "$0.05", "Acquisition cost"],
+          ["Starter", "$19/mo", "300 runs", "$1.50", "~87%"],
+          ["Pro", "$49/mo", "1,500 runs", "$7.50", "~79%"],
+          ["Team", "$99/mo", "4,000 runs", "$20", "~74%"]
+        ]
+      }
+    },
+    {
+      "id": "launch",
+      "heading": "Launch: Distribution Before Features",
+      "paragraphs": [
+        "Most failed micro-SaaS products are not bad products; they are invisible ones. Pick one channel where the buyer already is: a niche community, LinkedIn outreach, SEO around a job-to-be-done phrase, a marketplace listing, or partnerships with an adjacent tool. Do that channel properly for six weeks before adding a second.",
+        "Your landing page needs one sentence that names the buyer and the outcome, a short demo showing input to output, pricing, and one proof element such as a testimonial or a sample result. Launch when the product can deliver value, not when it is complete. The feedback from the first twenty paying users will rewrite your roadmap anyway.",
+        "Track four numbers weekly: visits, signups, activation (first successful core action) and paid conversion. A leak between signup and activation is a product problem; a leak between activation and payment is a pricing or trust problem. Fix the biggest leak before driving more traffic."
+      ]
+    },
+    {
+      "id": "operations",
+      "heading": "Support, Reliability and the Solo Founder",
+      "paragraphs": [
+        "Reliability is a feature when your product sits inside someone's workflow. Set up error alerts, a status page, daily database backups and a support inbox you actually answer. Pin model versions instead of floating on latest, and keep an eval set of twenty real inputs with expected outputs. Re-run it whenever you change a prompt, a model or a retrieval step.",
+        "Providers deprecate models and change prices. Because all calls go through your gateway, a swap is a config change plus an eval run. Budget for that quarterly maintenance instead of pretending it will not happen.",
+        "Finally, write a simple privacy page that states what you store, what you send to model providers, how long you retain it and how a customer can delete it. Business buyers ask; having the answer ready shortens sales cycles more than another feature."
+      ]
+    },
+    {
+      "id": "mistakes",
+      "heading": "The Mistakes That Kill Micro-SaaS",
+      "paragraphs": [
+        "The first mistake is building for months before talking to a buyer. The second is pricing so low that support eats the margin. The third is adding features to fix churn when the real issue is that the output is not good enough or not trusted. The fourth is ignoring the model bill until a viral post arrives.",
+        "Treat the business as three loops: a product loop (output quality), a growth loop (channel to signup) and a money loop (price, cost, churn). A solo founder can only improve one loop at a time, so pick the one that is currently leaking and ignore the rest for a month."
+      ],
+      "bullets": [
+        "No paid customer after 30 days of launch traffic: the problem or the buyer is wrong.",
+        "Trial to paid under 10%: the first-run experience is too slow or the value is unclear.",
+        "Monthly churn over 8%: the product is a one-off tool, not a habit.",
+        "Model cost above 30% of revenue: raise prices or cap usage.",
+        "Support tickets repeat the same issue: fix onboarding, not the inbox."
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How much does it cost to run an AI micro-SaaS?",
+      "answer": "Early on, hosting and database costs are often $0-50 a month on free or starter tiers, and model costs scale with usage. The bigger cost is your time. Model the per-request cost before launch and keep a hard monthly cap so an abuse spike cannot become a surprise bill."
+    },
+    {
+      "question": "Do I need to train my own model?",
+      "answer": "Almost never for a micro-SaaS. Prompting, retrieval over customer data and output validation solve most narrow problems. Fine-tuning is worth considering only after you have hundreds of real examples and a measured quality gap that prompting cannot close."
+    },
+    {
+      "question": "How long until I make money?",
+      "answer": "A realistic solo timeline is 1-3 months to a paid pilot and 6-12 months to meaningful recurring revenue, with most of the variance in distribution rather than development. Pre-selling or paid pilots shorten it because they force a real buyer into the loop early."
+    },
+    {
+      "question": "What stack should I use?",
+      "answer": "Use what you can operate alone: a full-stack framework, a managed Postgres database, Stripe for billing and one model gateway. Optimize for boring infrastructure and few moving parts, not for the most impressive architecture on social media."
+    }
+  ],
+  "references": [
+    { "title": "Stripe Documentation", "url": "https://docs.stripe.com/", "publisher": "Stripe" },
+    { "title": "Supabase Documentation", "url": "https://supabase.com/docs", "publisher": "Supabase" },
+    { "title": "Vercel Documentation", "url": "https://vercel.com/docs", "publisher": "Vercel" },
+    { "title": "OpenAI Platform Documentation", "url": "https://platform.openai.com/docs", "publisher": "OpenAI" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "SaaS Tool Cost Calculators", "href": "/saas-tools" },
+    { "label": "More Tech Guides", "href": "/blog" }
+  ]
+}

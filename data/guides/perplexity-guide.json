@@ -1,0 +1,167 @@
+{
+  "id": "guide-perplexity-guide",
+  "slug": "perplexity-guide",
+  "title": "How to Use Perplexity for Cited Research",
+  "excerpt": "A practical method for Perplexity: choosing focus modes, asking questions with checkable answers, reading citations instead of trusting them, organizing work in Spaces and running Deep Research with judgment.",
+  "category": "Tech Guide",
+  "automated": false,
+  "author": "StackCost Research Team",
+  "publishedAt": "2026-09-25T09:00:00.000Z",
+  "updatedAt": "2026-09-25T09:00:00.000Z",
+  "readingTimeMin": 9,
+  "coverImage": "/images/blog/guide-perplexity-guide.svg",
+  "coverAlt": "An answer with numbered citation cards branching into a verification checklist",
+  "keywords": [
+    "Perplexity tutorial",
+    "how to use Perplexity",
+    "Perplexity citations",
+    "Perplexity Deep Research",
+    "Perplexity Spaces"
+  ],
+  "highlights": [
+    "Perplexity is an answer engine, not a chat toy: every response is a synthesis of retrieved sources with inline citations, and the citations are the actual product.",
+    "Focus modes constrain the source corpus, so the same question returns different evidence depending on whether you search the web, academic papers, news or social discussion.",
+    "A citation proves a source exists, not that it supports the sentence it is attached to; open the link and check the claim before you repeat it.",
+    "Spaces turn scattered queries into a research workspace with saved threads, uploaded files and standing instructions for how the work should be done.",
+    "Deep Research produces a useful first draft of a literature review or market scan, but its confidence outruns its evidence; treat the report as a reading list with a narrative attached."
+  ],
+  "bodyParagraphs": [
+    "Perplexity is a search-first assistant: you ask a question, it searches a corpus of sources, and it answers with inline numbered citations you can open. That small design choice changes how you should use it. The output is not just text; it is a claim set with a source trail, and your job is to audit the trail rather than admire the prose.",
+    "This guide covers the workflow that makes Perplexity worth using for real research: framing questions that have checkable answers, constraining the source corpus with focus modes, organizing a project in Spaces, and verifying citations before they end up in a memo or a report."
+  ],
+  "sections": [
+    {
+      "id": "mental-model",
+      "heading": "The Mental Model: An Answer Engine With a Source Trail",
+      "paragraphs": [
+        "A chatbot generates from what it learned during training. Perplexity retrieves first, then generates from what it retrieved. That makes it better for current, specific, source-dependent questions and worse for tasks that need no sources at all, such as rewriting a paragraph or brainstorming names.",
+        "The citation list is both the strength and the illusion. Strength, because you can check every claim. Illusion, because a numbered citation looks like proof even when the linked page says something adjacent, older or weaker than the sentence it supports. Researchers call the bad version citation laundering: the link is real, the support is not.",
+        "Use Perplexity when you want an entry point into a topic with pointers, and switch to the primary documents for the final answer. It is a compass, not a court exhibit."
+      ]
+    },
+    {
+      "id": "setup",
+      "heading": "Setup: Account, Focus Modes and Spaces",
+      "paragraphs": [
+        "Perplexity works in the browser at perplexity.ai and in mobile and desktop apps. A free account gives you limited Pro searches per day; paid plans raise the limits, unlock more models and add features such as file uploads and Deep Research. The exact lineup changes, so check the site before you buy.",
+        "Focus modes are source filters. The web focus searches broadly, academic leans on papers and scholarly sources, news favors recent coverage, social surfaces forum and Reddit-style discussion, and finance pulls market data. Names and availability vary by plan and change over time; the principle is stable: constrain the corpus to the kind of evidence you want.",
+        "Spaces are persistent collections where you can group threads, upload files and set instructions for a project. Create one per client, paper, or investigation, and put your standing rules there: preferred source types, output format, things never to assume. It is the difference between a pile of searches and a research workspace.",
+        "If you research on the move, the mobile app is fine for collecting and reading, but do the citation audit on a desktop where you can open several sources side by side. A second monitor, or even two browser windows, is a research tool."
+      ]
+    },
+    {
+      "id": "workflow",
+      "heading": "The Cited Research Loop",
+      "paragraphs": [
+        "Start with a question that has a checkable answer. 'What is the current corporate tax rate for small businesses in Ireland?' is checkable. 'Tell me about Irish business' is not. The more specific the question, the more specific the citations, and the easier your audit becomes.",
+        "Read the answer for its structure before its content: what claims does it make, which ones carry citations, and which ones are doing the work without a source? Then open the citations for the load-bearing claims, not all of them. Two or three genuine checks catch most problems.",
+        "Follow up with disambiguation. If sources disagree, ask Perplexity to lay out the disagreement: who says what, with which sources, and what would resolve it. If the answer is suspiciously tidy, ask for the strongest counter-evidence. Then save the thread into a Space so the next question starts from your collected evidence."
+      ],
+      "diagram": {
+        "title": "Cited research loop",
+        "caption": "The loop is deliberate: retrieval, audit, disambiguation, then synthesis. Saving to a Space keeps the evidence available for the next pass.",
+        "nodes": [
+          { "id": "frame", "label": "Frame a checkable question", "detail": "entity · metric · period · place", "kind": "start" },
+          { "id": "focus", "label": "Choose the source corpus", "detail": "web · academic · news · social · finance", "kind": "step" },
+          { "id": "answer", "label": "Read the structured answer", "detail": "claims · citations · gaps", "kind": "step" },
+          { "id": "audit", "label": "Do the citations support the claims?", "detail": "open the load-bearing ones", "kind": "decision" },
+          { "id": "disambiguate", "label": "Ask about disagreement", "detail": "who says what · what would resolve it", "kind": "step" },
+          { "id": "space", "label": "Save to a Space with notes", "detail": "verified · doubted · open questions", "kind": "step" },
+          { "id": "synthesize", "label": "Write the brief from primary sources", "detail": "cite the originals, not the summary", "kind": "end" }
+        ],
+        "edges": [
+          { "from": "frame", "to": "focus" },
+          { "from": "focus", "to": "answer" },
+          { "from": "answer", "to": "audit" },
+          { "from": "audit", "to": "space", "label": "supported" },
+          { "from": "audit", "to": "disambiguate", "label": "weak or conflicting" },
+          { "from": "disambiguate", "to": "space" },
+          { "from": "space", "to": "synthesize" },
+          { "from": "space", "to": "frame", "label": "next question" }
+        ]
+      }
+    },
+    {
+      "id": "prompting",
+      "heading": "Prompting for Better Sources",
+      "paragraphs": [
+        "Ask for source quality explicitly: 'prefer primary sources: regulator filings, company documents, peer-reviewed papers; avoid SEO listicles'. You will not always get what you asked for, but naming the hierarchy makes the misses visible.",
+        "Ask comparative questions instead of single-fact questions when a topic is contested: 'How do the three largest analyses of X differ in their estimates, and what explains the gap?' This forces Perplexity to bring multiple sources into one answer and makes disagreement the point rather than an accident.",
+        "Constrain time when it matters: 'sources from 2025 or later', 'as of the Q3 filing'. And ask for dates in the answer. A four-year-old number presented without a date is the most common way cited research goes wrong."
+      ],
+      "bullets": [
+        "Name the metric, the period and the geography.",
+        "State the source hierarchy you will accept.",
+        "Ask for dates and entities next to every number.",
+        "Request the strongest counter-evidence after the first answer.",
+        "Ask what is still unknown instead of accepting a tidy conclusion.",
+        "Export or copy the citation list before you close the thread."
+      ]
+    },
+    {
+      "id": "spaces-and-deep-research",
+      "heading": "Spaces, Files and Deep Research",
+      "paragraphs": [
+        "Spaces are best treated as project folders with a memory. Upload the key documents you already trust, write instructions such as 'answer with a table of claims, sources, dates and confidence', and keep every investigation in its own Space. When you return a month later, the source trail is still there.",
+        "Deep Research runs a longer, multi-step investigation and returns a structured report with sections and citations. It is genuinely useful for mapping an unfamiliar field, drafting a competitive scan or assembling a first-pass literature review. It is also the mode most likely to produce authoritative-sounding prose over thin evidence.",
+        "Budget your reading: a Deep Research report is a reading list with a narrative attached. Check the five claims that matter, follow their citations, and rewrite the conclusion yourself. If you would not defend the sentence without the report in front of you, it is not ready to leave your desk.",
+        "Spaces also make collaboration less lossy. Instead of forwarding a long thread, share the Space with a teammate so they see the sources, the instructions and the questions you already ruled out. Be deliberate about what you upload: a shared Space is a shared data boundary."
+      ]
+    },
+    {
+      "id": "verification",
+      "heading": "Fact-Checking and the Failure Modes",
+      "paragraphs": [
+        "The classic Perplexity failure is a real citation attached to a wrong claim. Open the source, search the page for the number, and confirm that the context matches: same entity, same period, same definition. A revenue figure can be right and still answer the wrong question if it is annual instead of quarterly.",
+        "Then check the source itself. SEO pages, content farms and undated blog posts circulate widely in search results and can outrank primary documents. Prefer regulators, filings, official documentation and peer-reviewed work; treat a consensus of aggregators as a single weak source.",
+        "Finally, watch for answer-first bias: a clean paragraph makes a contested topic look settled. Ask 'what do critics say' and 'what would change this conclusion' before you repeat it.",
+        "One quick test before trusting a summary: ask Perplexity to quote the exact sentence from the source that supports a key number. If it cannot produce one, treat the number as unverified no matter how confident the answer sounds."
+      ],
+      "callout": "Keep a simple rule for anything that will be published or sent to a client: every number needs a primary source you personally opened, not just a citation you clicked in a summary."
+    },
+    {
+      "id": "comparison",
+      "heading": "Perplexity vs the Alternatives",
+      "paragraphs": [
+        "Perplexity is the most source-forward of the mainstream assistants; Grok is the most real-time; ChatGPT and Gemini are broader generalists. The right choice depends on whether you need a trail, a live wire or a workshop."
+      ],
+      "table": {
+        "headers": ["Tool", "Strongest at", "Pick it when"],
+        "rows": [
+          ["Perplexity", "Cited web research, academic/news focus, source lists", "You need an answer with a provenance trail"],
+          ["Grok", "Live X posts and breaking events", "The situation is changing by the hour"],
+          ["ChatGPT", "General work, data analysis, files, image generation", "You need to process documents or build something"],
+          ["Gemini", "Google Workspace context, multimodal input", "The evidence already lives in Google apps"]
+        ]
+      }
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is Perplexity free?",
+      "answer": "There is a free tier with limited Pro searches, plus paid individual and enterprise plans. Pro search limits and model access change often, so check perplexity.ai for current pricing."
+    },
+    {
+      "question": "Are Perplexity's citations trustworthy?",
+      "answer": "They are real links to real pages, but they are not proof that the page supports the sentence. Open the load-bearing citations, check the number and context, and prefer primary sources over aggregators."
+    },
+    {
+      "question": "What is the difference between Pro Search and Deep Research?",
+      "answer": "Pro Search is a multi-step answer to a single question. Deep Research runs a longer investigation and returns a structured report. Both synthesize sources; neither replaces your own reading of the primary documents."
+    },
+    {
+      "question": "Can I use Perplexity for academic literature reviews?",
+      "answer": "Usefully, with care. The academic focus surfaces papers, but coverage is not systematic and citations can be incomplete. Use it to map a field, then search a proper database and read the papers yourself."
+    }
+  ],
+  "references": [
+    { "title": "Perplexity", "url": "https://www.perplexity.ai/", "publisher": "Perplexity" },
+    { "title": "Perplexity API Documentation", "url": "https://docs.perplexity.ai/", "publisher": "Perplexity" },
+    { "title": "Perplexity Help Center", "url": "https://help.perplexity.ai/", "publisher": "Perplexity" }
+  ],
+  "relatedLinks": [
+    { "label": "Compare AI Model API Pricing", "href": "/ai-models" },
+    { "label": "AI Cost Calculators", "href": "/calculators" },
+    { "label": "More AI Tool Guides", "href": "/blog" }
+  ]
+}
