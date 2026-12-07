@@ -67,16 +67,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col items-center gap-1 border-t border-[#dcd2bf] pt-6 text-center">
-          <span className="font-signature text-2xl font-semibold text-[#14532d]">
-            Sachin Bhardwaj
-          </span>
-          <span className="text-[11px] italic tracking-wide text-[#6b665c]">
-            built with care · mrtopr
-          </span>
-        </div>
-
-        <div className="mt-6 flex flex-col justify-between gap-3 border-t border-[#dcd2bf] pt-6 text-xs text-[#6b665c] sm:flex-row sm:items-center">
+        <div className="mt-10 flex flex-col justify-between gap-3 border-t border-[#dcd2bf] pt-6 text-xs text-[#6b665c] sm:flex-row sm:items-center">
           <p>
             &copy; {new Date().getFullYear()} {SITE_CONFIG.name}. Pricing data is
             verified automatically &amp; curated for informational use.

@@ -59,10 +59,3 @@ Mount `/app/data` (or set `STACKCOST_DATA_DIR`) so live cron sync updates and ne
 ## Health & Monitoring
 - **Health check:** `GET /api/health` returns JSON catalog counts and last sync timestamp (`200 OK` or `503`).
 - **Security contact:** `/.well-known/security.txt`
-
----
-
-<p align="center">
-  <span style="font-family: 'Segoe Script', 'Brush Script MT', cursive; font-size: 22px; color: #14532d;">Sachin Bhardwaj</span><br />
-  <em>built with care · <a href="https://github.com/mrtopr">mrtopr</a></em>
-</p>
