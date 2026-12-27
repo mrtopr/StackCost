@@ -91,8 +91,8 @@ let updatesCache: {
   data: UpdatePost[];
 } | null = null;
 
-async function readCatalogFromDisk(): Promise<CatalogData> {
-  const filePath = getPaths().catalog;
+async function readBundledJson<T>(name: string): Promise<T> { try { const { getCloudflareContext } = await import("@opennextjs/cloudflare"); const env = getCloudflareContext().env as { ASSETS?: { fetch: (input: string) => Promise<Response> } }; if (env.ASSETS) { const res = await env.ASSETS.fetch(`https://assets.local/data/${name}`); if (res.ok) return (await res.json()) as T; } } catch { /* not on Cloudflare */ } const base = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, ""); if (!base) throw new Error(`Bundled data file ${name} is unavailable`); const res = await fetch(`${base}/data/${name}`); if (!res.ok) throw new Error(`Bundled data file ${name} returned ${res.status}`); return (await res.json()) as T; }  async function readCatalogFromDisk(): Promise<CatalogData> {   try {
+async function readCatalogFromDisk(): Promise<CatalogData> { try { const filePath = getPaths().catalog;
   const stat = await fs.stat(filePath);
   if (
     catalogCache &&
@@ -104,10 +104,10 @@ async function readCatalogFromDisk(): Promise<CatalogData> {
   const raw = await fs.readFile(filePath, "utf-8");
   const parsed = JSON.parse(raw) as CatalogData;
   catalogCache = { path: filePath, mtimeMs: stat.mtimeMs, data: parsed };
-  return parsed;
+  return parsed; } catch { return readBundledJson<CatalogData>("catalog.json"); }
 }
 
-async function readUpdatesFromDisk(): Promise<UpdatePost[]> {
+async function readUpdatesFromDisk(): Promise<UpdatePost[]> { try {
   const { updates: filePath, guides: guidesPath } = getPaths();
   const [stat, guidesStat] = await Promise.all([
     fs.stat(filePath),
@@ -142,7 +142,7 @@ async function readUpdatesFromDisk(): Promise<UpdatePost[]> {
     guidesMtime,
     data: sorted,
   };
-  return sorted;
+  return sorted; } catch { const posts = await readBundledJson<UpdatePost[]>("updates.json"); try { const guides = await readBundledJson<UpdatePost[]>("guides.json"); if (Array.isArray(guides)) posts.push(...guides); } catch { /* guides optional */ } return posts.sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()); }
 }
 
 export const getCatalog = cache(readCatalogFromDisk);
