@@ -9,7 +9,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { ConsentBanner } from "@/components/ConsentBanner";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE_CONFIG.url),
+  metadataBase: new URL(SITE_CONFIG.url), verification: { google: "JH2LY4iatANhYhXr7DziNCLwbZ9meMmdD68G_ukrvFQ" },
   title: {
     default: `${SITE_CONFIG.name} — ${SITE_CONFIG.tagline}`,
     template: `%s | ${SITE_CONFIG.name}`,
