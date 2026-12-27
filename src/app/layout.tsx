@@ -1,3 +1,4 @@
+const GA_ID = process.env.NEXT_PUBLIC_GA_ID || "G-BV6J2YEV5E";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Script from "next/script";
@@ -86,6 +87,10 @@ export default async function RootLayout({
   return (
     <html lang="en">
       <body className="min-h-screen flex flex-col bg-[#f7f3eb] text-[#181715]">
+        <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} nonce={nonce} strategy="afterInteractive" />
+        <Script id="google-analytics" nonce={nonce} strategy="afterInteractive">
+          {`window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', '${GA_ID}');`}
+        </Script>
         {SITE_CONFIG.adsenseId ? (
           <Script
             id="adsense-loader"
