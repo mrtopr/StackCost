@@ -1,5 +1,5 @@
 {
-  "redirects": [{ "source": "/:path*", "destination": "https://stack-cost.pages.dev/:path*", "permanent": true }], "crons": [
+  "redirects": [{ "source": "/", "destination": "https://stack-cost.pages.dev/", "permanent": true }, { "source": "/:path*", "destination": "https://stack-cost.pages.dev/:path*", "permanent": true }], "crons": [
     {
       "path": "/api/cron/sync",
       "schedule": "0 6 * * *"
