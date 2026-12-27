@@ -1,11 +1,13 @@
+const GA_HOSTS =
+  "https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com";
 const ADSENSE_SCRIPT_HOSTS =
-  "https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://adservice.google.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google";
+  "https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://adservice.google.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://www.googletagservices.com";
 const ADSENSE_FRAME_HOSTS =
   "https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://www.google.com";
 
 export function buildCspHeader(
   nonce: string,
-  options: { isDev?: boolean; hasAdsense?: boolean } = {}
+  options: { isDev?: boolean; hasAdsense?: boolean } = {},
 ): string {
   const isDev = options.isDev ?? process.env.NODE_ENV === "development";
   const hasAdsense =
@@ -15,12 +17,14 @@ export function buildCspHeader(
     "'self'",
     `'nonce-${nonce}'`,
     "'strict-dynamic'",
+    GA_HOSTS,
     ...(isDev ? ["'unsafe-eval'"] : []),
     ...(hasAdsense ? [ADSENSE_SCRIPT_HOSTS] : []),
   ].join(" ");
 
   const connectSrc = [
     "'self'",
+    GA_HOSTS,
     ...(hasAdsense ? [ADSENSE_SCRIPT_HOSTS] : []),
   ].join(" ");
 
@@ -28,29 +32,31 @@ export function buildCspHeader(
     "'self'",
     "blob:",
     "data:",
+    GA_HOSTS,
     ...(hasAdsense
       ? [
-          "https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://ep1.adtrafficquality.google",
+          "https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google",
         ]
       : []),
   ].join(" ");
 
-  const frameSrc = hasAdsense ? ADSENSE_FRAME_HOSTS : "'none'";
+  const frameSrc = [
+    "'self'",
+    ...(hasAdsense ? [ADSENSE_FRAME_HOSTS] : []),
+  ].join(" ");
 
-  const directives = [
+  return [
     "default-src 'self'",
     `script-src ${scriptSrc}`,
     "style-src 'self' 'unsafe-inline'",
     `img-src ${imgSrc}`,
-    "font-src 'self'",
+    "font-src 'self' data:",
     `connect-src ${connectSrc}`,
     `frame-src ${frameSrc}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",
-    ...(!isDev ? ["upgrade-insecure-requests"] : []),
-  ];
-
-  return directives.join("; ");
+    "upgrade-insecure-requests",
+  ].join("; ");
 }
